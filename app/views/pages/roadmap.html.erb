@@ -1,0 +1,128 @@
+<%# app/views/pages/roadmap.html.erb %>
+<div class="max-w-5xl mx-auto py-12 px-4" data-controller="drawer">
+    <header class="text-center mb-12">
+        <h1 class="text-4xl font-extrabold text-slate-900 mb-4 tracking-tight">Дорожная карта программиста ПЛК</h1>
+        <p class="text-lg text-slate-600 font-medium">Интерактивный прототип для Rails 8</p>
+        <div class="mt-6 inline-flex items-center gap-2 bg-amber-50 text-amber-800 text-sm px-4 py-2 rounded-full border border-amber-100 shadow-sm transition-all hover:bg-amber-100">
+            <span class="flex h-2 w-2 rounded-full bg-amber-400"></span>
+            💡 Нажми на блок <strong>Modbus</strong> в схеме
+        </div>
+    </header>
+
+    <!-- Контейнер для Mermaid -->
+    <div class="bg-white p-8 rounded-3xl shadow-2xl shadow-slate-200/50 border border-slate-100 overflow-x-auto transition-all hover:shadow-slate-300/50">
+        <pre class="mermaid" 
+             data-controller="mermaid" 
+             data-mermaid-target="chart"
+             data-action="mermaid:node-click->drawer#open">
+            flowchart TD
+                Start((Начало)) --> Foundation[1. Основы электротехники]
+                
+                subgraph Foundation [Фундамент]
+                    F1[Чтение схем Э3]
+                    F2[Цифровая логика AND/OR/NOT]
+                    F3[Промышленные датчики и реле]
+                end
+                
+                Foundation --> Hardware[2. Архитектура ПЛК]
+                
+                subgraph Hardware [Оборудование]
+                    H1[CPU, Модули I/O]
+                    H2[Цикл сканирования ПЛК]
+                    H3[Монтаж и электробезопасность]
+                end
+                
+                Hardware --> IEC[3. Стандарт IEC 61131-3]
+                
+                subgraph IEC [Языки программирования]
+                    L1[LD - Релейные схемы]
+                    L2[FBD - Функциональные блоки]
+                    L3[ST - Структурированный текст]
+                    L4[SFC - Граф шагов]
+                end
+                
+                IEC --> Comms[4. Промышленные сети]
+                
+                subgraph Comms [Связь и протоколы]
+                    C1[Modbus RTU/TCP]
+                    C2[Profibus / Profinet]
+                    C3[EtherCAT]
+                    C4[OPC UA]
+                end
+                
+                Comms --> SCADA[5. Визуализация и HMI]
+                
+                subgraph SCADA [Верхний уровень]
+                    S1[Разработка HMI панелей]
+                    S2[SCADA системы]
+                    S3[Алармы и Тренды]
+                end
+                
+                SCADA --> Advanced((Senior ПЛК Инженер))
+                
+                %% Клики
+                click C1 call handleNodeClick("C1")
+                
+                %% Стилизация
+                style Start fill:#22c55e,stroke:#15803d,color:#fff
+                style Advanced fill:#8b5cf6,stroke:#6d28d9,color:#fff
+                style Foundation fill:#f8fafc,stroke:#3b82f6
+                style Hardware fill:#f8fafc,stroke:#3b82f6
+                style IEC fill:#f1f5f9,stroke:#0f172a
+                style Comms fill:#fff7ed,stroke:#ea580c
+                style SCADA fill:#f0fdf4,stroke:#16a34a
+                style C1 stroke-width:4px,stroke:#ea580c
+        </pre>
+    </div>
+
+    <!-- Backdrop (Затемнение) -->
+    <div id="backdrop" 
+         class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm opacity-0 pointer-events-none transition-all duration-300 z-40" 
+         data-drawer-target="backdrop"
+         data-action="click->drawer#close"></div>
+
+    <!-- Side Drawer (Выезжающая панель) -->
+    <div id="drawer" 
+         class="fixed top-0 right-0 h-full w-full sm:w-[420px] bg-white shadow-2xl translate-x-full transition-transform duration-500 ease-[cubic-bezier(0.4,0,0.2,1)] z-50 flex flex-col"
+         data-drawer-target="panel">
+        <div class="p-8 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
+            <h2 class="text-2xl font-bold text-slate-900 tracking-tight" data-drawer-target="title">Заголовок</h2>
+            <button data-action="click->drawer#close" class="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-xl transition-all">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+        <div class="p-8 flex-grow overflow-y-auto">
+            <div class="prose prose-slate max-w-none">
+                <p class="text-slate-600 leading-relaxed text-lg mb-10" data-drawer-target="description">Описание...</p>
+            </div>
+            
+            <h4 class="text-xs font-bold text-slate-400 uppercase tracking-[0.2em] mb-6">Материалы для изучения</h4>
+            <ul class="space-y-4" data-drawer-target="links">
+                <!-- Ссылки будут здесь -->
+            </ul>
+        </div>
+        <div class="p-8 border-t border-slate-100 bg-slate-50/80 backdrop-blur-md">
+            <button data-action="click->drawer#close" class="w-full py-4 bg-slate-900 text-white rounded-2xl font-bold hover:bg-slate-800 shadow-lg shadow-slate-200 transition-all hover:-translate-y-0.5 active:translate-y-0">
+                Понятно
+            </button>
+        </div>
+    </div>
+</div>
+
+<style>
+    .mermaid {
+        display: flex;
+        justify-content: center;
+        font-family: 'Inter', sans-serif !important;
+    }
+    /* Указатель курсора для кликабельных элементов */
+    .mermaid .node {
+        cursor: pointer !important;
+        transition: filter 0.2s ease-in-out;
+    }
+    .mermaid .node:hover {
+        filter: brightness(0.95);
+    }
+</style>
