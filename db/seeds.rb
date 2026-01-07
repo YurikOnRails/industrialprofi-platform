@@ -1,7 +1,209 @@
 # Seed данные для интерактивной дорожной карты программиста ПЛК
 # Запуск: rails db:seed
 
-puts "🌱 Начинаем заполнение базы данных навыками..."
+puts "🌱 Начинаем заполнение базы данных..."
+
+# ========================================
+# 1️⃣  СОЗДАНИЕ ПОЛЬЗОВАТЕЛЕЙ
+# ========================================
+puts "\n👤 Создаем пользователей..."
+
+# Очищаем старые данные (опционально, раскомментируйте при необходимости)
+# User.destroy_all
+# Organization.destroy_all
+# puts "🗑️  Очищены старые данные пользователей и организаций"
+
+# Создаем тестовых пользователей
+users_data = [
+  {
+    email: 'admin@industrialprofi.com',
+    password: 'password123',
+    role_description: 'Супер-администратор платформы'
+  },
+  {
+    email: 'engineer@example.com',
+    password: 'password123',
+    role_description: 'Обычный инженер (employee)'
+  },
+  {
+    email: 'manager@example.com',
+    password: 'password123',
+    role_description: 'Менеджер компании (admin)'
+  },
+  {
+    email: 'owner@factory.com',
+    password: 'password123',
+    role_description: 'Владелец компании (owner)'
+  },
+  {
+    email: 'student@test.com',
+    password: 'password123',
+    role_description: 'Студент без организации'
+  }
+]
+
+created_users = []
+
+users_data.each do |user_data|
+  user = User.find_or_initialize_by(email_address: user_data[:email])
+  
+  if user.new_record?
+    user.password = user_data[:password]
+    user.password_confirmation = user_data[:password]
+    
+    if user.save
+      created_users << user
+      puts "  ✅ Создан: #{user.email_address} — #{user_data[:role_description]}"
+      puts "     🔑 Пароль: #{user_data[:password]}"
+    else
+      puts "  ❌ Ошибка создания #{user_data[:email]}: #{user.errors.full_messages.join(', ')}"
+    end
+  else
+    created_users << user
+    puts "  ⏭️  Уже существует: #{user.email_address}"
+  end
+end
+
+# ========================================
+# 2️⃣  СОЗДАНИЕ ОРГАНИЗАЦИЙ
+# ========================================
+puts "\n🏢 Создаем организации..."
+
+organizations_data = [
+  {
+    name: 'ООО "ПромАвтоматика"',
+    inn: '7701234567',
+    tier: 2  # Pro тариф
+  },
+  {
+    name: 'АО "ЗаводЭнерго"',
+    inn: '7702345678',
+    tier: 3  # Enterprise тариф
+  },
+  {
+    name: 'ИП Иванов (Фриланс)',
+    inn: '503456789012',
+    tier: 1  # Базовый тариф
+  }
+]
+
+created_organizations = []
+
+organizations_data.each do |org_data|
+  org = Organization.find_or_initialize_by(name: org_data[:name])
+  
+  if org.new_record?
+    org.inn = org_data[:inn]
+    org.tier = org_data[:tier]
+    org.paid_until = 1.year.from_now  # Оплачено на год вперед
+    
+    if org.save
+      created_organizations << org
+      puts "  ✅ Создана: #{org.name} (ИНН: #{org.inn}, Tier: #{org.tier})"
+    else
+      puts "  ❌ Ошибка создания организации: #{org.errors.full_messages.join(', ')}"
+    end
+  else
+    created_organizations << org
+    puts "  ⏭️  Уже существует: #{org.name}"
+  end
+end
+
+# ========================================
+# 3️⃣  СОЗДАНИЕ ЧЛЕНСТВ (MEMBERSHIPS)
+# ========================================
+puts "\n🔗 Связываем пользователей с организациями..."
+
+# Находим пользователей
+admin_user = User.find_by(email_address: 'admin@industrialprofi.com')
+engineer_user = User.find_by(email_address: 'engineer@example.com')
+manager_user = User.find_by(email_address: 'manager@example.com')
+owner_user = User.find_by(email_address: 'owner@factory.com')
+
+# Находим организации
+prom_org = Organization.find_by(name: 'ООО "ПромАвтоматика"')
+factory_org = Organization.find_by(name: 'АО "ЗаводЭнерго"')
+freelance_org = Organization.find_by(name: 'ИП Иванов (Фриланс)')
+
+# Создаем членства
+memberships_data = [
+  # Администратор платформы = owner в главной организации
+  { user: admin_user, organization: prom_org, role: :owner },
+  
+  # Инженер = employee в организации
+  { user: engineer_user, organization: prom_org, role: :employee },
+  
+  # Менеджер = admin в организации
+  { user: manager_user, organization: prom_org, role: :admin },
+  
+  # Владелец завода = owner
+  { user: owner_user, organization: factory_org, role: :owner },
+  
+  # Администратор также работает на заводе как консультант
+  { user: admin_user, organization: factory_org, role: :admin }
+]
+
+memberships_data.each do |membership_data|
+  next unless membership_data[:user] && membership_data[:organization]
+  
+  membership = Membership.find_or_initialize_by(
+    user: membership_data[:user],
+    organization: membership_data[:organization]
+  )
+  
+  if membership.new_record?
+    membership.role = membership_data[:role]
+    
+    if membership.save
+      puts "  ✅ #{membership_data[:user].email_address} → #{membership_data[:organization].name} (#{membership_data[:role]})"
+    else
+      puts "  ❌ Ошибка: #{membership.errors.full_messages.join(', ')}"
+    end
+  else
+    puts "  ⏭️  Уже существует: #{membership_data[:user].email_address} в #{membership_data[:organization].name}"
+  end
+end
+
+puts "\n" + "="*60
+puts "📊 СТАТИСТИКА ПОЛЬЗОВАТЕЛЕЙ:"
+puts "="*60
+puts "Всего пользователей: #{User.count}"
+puts "Всего организаций: #{Organization.count}"
+puts "Всего членств: #{Membership.count}"
+puts ""
+puts "👥 Учетные данные для входа:"
+puts "-" * 60
+puts "1. Супер-админ:"
+puts "   Email: admin@industrialprofi.com"
+puts "   Пароль: password123"
+puts "   Роль: Owner в 'ООО ПромАвтоматика', Admin на 'ЗаводЭнерго'"
+puts ""
+puts "2. Менеджер компании:"
+puts "   Email: manager@example.com"
+puts "   Пароль: password123"
+puts "   Роль: Admin в 'ООО ПромАвтоматика'"
+puts ""
+puts "3. Обычный инженер:"
+puts "   Email: engineer@example.com"
+puts "   Пароль: password123"
+puts "   Роль: Employee в 'ООО ПромАвтоматика'"
+puts ""
+puts "4. Владелец завода:"
+puts "   Email: owner@factory.com"
+puts "   Пароль: password123"
+puts "   Роль: Owner в 'АО ЗаводЭнерго'"
+puts ""
+puts "5. Студент (без организации):"
+puts "   Email: student@test.com"
+puts "   Пароль: password123"
+puts "   Роль: Нет организации"
+puts "="*60
+puts ""
+
+# ========================================
+# 4️⃣  СОЗДАНИЕ НАВЫКОВ (SKILL NODES)
+# ========================================
+puts "\n🎯 Создаем навыки для дорожной карты..."
 
 # Очищаем старые данные (опционально, раскомментируйте если нужно)
 # SkillNode.destroy_all
@@ -149,4 +351,4 @@ skills_data.each do |skill_data|
 end
 
 puts "\n🎉 Готово! Создано #{SkillNode.count} навыков."
-puts "🚀 Перейдите на /roadmap чтобы увидеть результат!"
+puts "🚀 Перейдите на /plc-developer чтобы увидеть результат!"

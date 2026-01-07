@@ -2,7 +2,7 @@
 module Admin
   class SkillNodesController < ApplicationController
     # Требуем аутентификацию для доступа к админке
-    before_action :set_skill_node, only: [:show, :edit, :update, :destroy]
+    before_action :set_skill_node, only: [:edit, :update, :destroy]
     
     # GET /admin/skill_nodes
     # Список всех навыков

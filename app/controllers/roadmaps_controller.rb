@@ -1,16 +1,16 @@
-# Контроллер для отображения интерактивной дорожной карты
+# Контроллер для отображения интерактивной дорожной карты программиста ПЛК
 class RoadmapsController < ApplicationController
   # Разрешаем неавторизованный доступ к просмотру карты
   allow_unauthenticated_access
   
-  # GET /roadmap
+  # GET /plc-developer
   # Отображает основную страницу с SVG-картой
   def index
     # Загружаем все навыки для передачи в JS (опционально, если нужны данные на клиенте)
     @skill_nodes = SkillNode.all
   end
   
-  # GET /roadmap/skills/:key
+  # GET /plc-developer/skills/:key
   # Возвращает детальную информацию о конкретном навыке через Turbo Frame
   def show
     # Ищем навык по ключу (например 'modbus')
