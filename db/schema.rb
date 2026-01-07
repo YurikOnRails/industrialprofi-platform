@@ -10,85 +10,134 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_01_07_170612) do
+ActiveRecord::Schema[8.1].define(version: 2026_01_07_211838) do
+  create_table "action_text_rich_texts", force: :cascade do |t|
+    t.text "body"
+    t.datetime "created_at", null: false
+    t.string "name", null: false
+    t.bigint "record_id", null: false
+    t.string "record_type", null: false
+    t.datetime "updated_at", null: false
+    t.index ["record_type", "record_id", "name"], name: "index_action_text_rich_texts_uniqueness", unique: true
+  end
+
+  create_table "active_storage_attachments", force: :cascade do |t|
+    t.bigint "blob_id", null: false
+    t.datetime "created_at", null: false
+    t.string "name", null: false
+    t.bigint "record_id", null: false
+    t.string "record_type", null: false
+    t.index ["blob_id"], name: "index_active_storage_attachments_on_blob_id"
+    t.index ["record_type", "record_id", "name", "blob_id"], name: "index_active_storage_attachments_uniqueness", unique: true
+  end
+
+  create_table "active_storage_blobs", force: :cascade do |t|
+    t.bigint "byte_size", null: false
+    t.string "checksum"
+    t.string "content_type"
+    t.datetime "created_at", null: false
+    t.string "filename", null: false
+    t.string "key", null: false
+    t.text "metadata"
+    t.string "service_name", null: false
+    t.index ["key"], name: "index_active_storage_blobs_on_key", unique: true
+  end
+
+  create_table "active_storage_variant_records", force: :cascade do |t|
+    t.bigint "blob_id", null: false
+    t.string "variation_digest", null: false
+    t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
+  end
+
   create_table "invites", force: :cascade do |t|
-    t.string "email"
-    t.string "token"
-    t.integer "organization_id", null: false
-    t.integer "role"
     t.datetime "accepted_at"
     t.datetime "created_at", null: false
+    t.string "email"
+    t.integer "organization_id", null: false
+    t.integer "role"
+    t.string "token"
     t.datetime "updated_at", null: false
     t.index ["organization_id"], name: "index_invites_on_organization_id"
   end
 
   create_table "memberships", force: :cascade do |t|
-    t.integer "user_id", null: false
+    t.datetime "created_at", null: false
     t.integer "organization_id", null: false
     t.integer "role"
-    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "user_id", null: false
     t.index ["organization_id"], name: "index_memberships_on_organization_id"
     t.index ["user_id"], name: "index_memberships_on_user_id"
   end
 
   create_table "organizations", force: :cascade do |t|
-    t.string "name"
+    t.datetime "created_at", null: false
     t.string "inn"
+    t.string "name"
     t.datetime "paid_until"
     t.integer "tier"
-    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
   end
 
   create_table "roadmaps", force: :cascade do |t|
-    t.string "title"
+    t.datetime "created_at", null: false
+    t.text "description"
     t.string "slug"
     t.string "svg_filename"
-    t.text "description"
-    t.datetime "created_at", null: false
+    t.string "title"
     t.datetime "updated_at", null: false
   end
 
   create_table "sessions", force: :cascade do |t|
-    t.integer "user_id", null: false
-    t.string "ip_address"
-    t.string "user_agent"
     t.datetime "created_at", null: false
+    t.string "ip_address"
     t.datetime "updated_at", null: false
+    t.string "user_agent"
+    t.integer "user_id", null: false
     t.index ["user_id"], name: "index_sessions_on_user_id"
   end
 
+  create_table "skill_nodes", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "key", null: false
+    t.json "position_data"
+    t.string "title", null: false
+    t.datetime "updated_at", null: false
+    t.index ["key"], name: "index_skill_nodes_on_key", unique: true
+  end
+
   create_table "topics", force: :cascade do |t|
-    t.string "title"
-    t.string "slug"
-    t.integer "roadmap_id", null: false
-    t.integer "position"
     t.text "content"
     t.datetime "created_at", null: false
+    t.integer "position"
+    t.integer "roadmap_id", null: false
+    t.string "slug"
+    t.string "title"
     t.datetime "updated_at", null: false
     t.index ["roadmap_id"], name: "index_topics_on_roadmap_id"
   end
 
   create_table "user_progresses", force: :cascade do |t|
-    t.integer "user_id", null: false
-    t.integer "topic_id", null: false
-    t.integer "status"
-    t.integer "verified_by"
     t.datetime "created_at", null: false
+    t.integer "status"
+    t.integer "topic_id", null: false
     t.datetime "updated_at", null: false
+    t.integer "user_id", null: false
+    t.integer "verified_by"
     t.index ["topic_id"], name: "index_user_progresses_on_topic_id"
     t.index ["user_id"], name: "index_user_progresses_on_user_id"
   end
 
   create_table "users", force: :cascade do |t|
+    t.datetime "created_at", null: false
     t.string "email_address", null: false
     t.string "password_digest", null: false
-    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
   end
 
+  add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "invites", "organizations"
   add_foreign_key "memberships", "organizations"
   add_foreign_key "memberships", "users"
