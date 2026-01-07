@@ -1,0 +1,13 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  user: one
+  topic: one
+  status: 1
+  verified_by: 1
+
+two:
+  user: two
+  topic: two
+  status: 1
+  verified_by: 1
