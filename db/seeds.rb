@@ -203,12 +203,12 @@ puts "="*60
 puts ""
 
 # ========================================
-# 4️⃣  СОЗДАНИЕ НАВЫКОВ (SKILL NODES)
+# 4️⃣  СОЗДАНИЕ НАВЫКОВ (SKILLS)
 # ========================================
 puts "\n🎯 Создаем навыки для дорожной карты..."
 
 # Очищаем старые данные (опционально, раскомментируйте если нужно)
-# SkillNode.destroy_all
+# Skill.destroy_all
 # puts "🗑️  Очищены старые данные"
 
 # Массив навыков для roadmap
@@ -216,6 +216,9 @@ skills_data = [
   {
     key: 'basics',
     title: 'Основы автоматизации',
+    category: 'basics',
+    difficulty: 1,
+    estimated_hours: 20,
     content: <<~HTML
       <h2>Фундамент профессии программиста ПЛК</h2>
       <p>Понимание принципов управления — это первый шаг в освоении программирования промышленных контроллеров. На этом этапе вы изучите:</p>
@@ -231,6 +234,9 @@ skills_data = [
   {
     key: 'hardware',
     title: 'Аппаратное обеспечение ПЛК',
+    category: 'basics',
+    difficulty: 2,
+    estimated_hours: 30,
     content: <<~HTML
       <h2>Изучение "железа"</h2>
       <p>ПЛК — это не магия, это конкретное оборудование со своей архитектурой. Вы узнаете:</p>
@@ -246,6 +252,9 @@ skills_data = [
   {
     key: 'iec',
     title: 'Языки стандарта МЭК 61131-3',
+    category: 'languages',
+    difficulty: 3,
+    estimated_hours: 60,
     content: <<~HTML
       <h2>Международный стандарт программирования ПЛК</h2>
       <p>Стандарт <strong>МЭК 61131-3</strong> описывает 5 языков программирования для промышленных контроллеров. Освоив их, вы сможете работать с любым производителем ПЛК:</p>
@@ -262,6 +271,9 @@ skills_data = [
   {
     key: 'ide',
     title: 'Среды разработки (IDE)',
+    category: 'ide',
+    difficulty: 2,
+    estimated_hours: 40,
     content: <<~HTML
       <h2>Инструменты для написания кода</h2>
       <p>Каждый производитель ПЛК предоставляет свою среду разработки. Основные:</p>
@@ -276,6 +288,9 @@ skills_data = [
   {
     key: 'modbus',
     title: 'Modbus RTU / TCP',
+    category: 'protocols',
+    difficulty: 3,
+    estimated_hours: 25,
     content: <<~HTML
       <h2>Самый популярный протокол в промышленности</h2>
       <p><strong>Modbus</strong> — это открытый протокол связи, который используется повсеместно для обмена данными между ПЛК, датчиками и SCADA-системами.</p>
@@ -306,6 +321,9 @@ skills_data = [
   {
     key: 'protocols',
     title: 'Промышленные сети и протоколы',
+    category: 'protocols',
+    difficulty: 4,
+    estimated_hours: 50,
     content: <<~HTML
       <h2>Как устройства общаются между собой</h2>
       <p>Кроме Modbus, существуют и другие протоколы для промышленной автоматизации:</p>
@@ -321,6 +339,9 @@ skills_data = [
   {
     key: 'advanced',
     title: 'Продвинутые функции и интеграция',
+    category: 'advanced',
+    difficulty: 5,
+    estimated_hours: 80,
     content: <<~HTML
       <h2>Переход на следующий уровень</h2>
       <p>После освоения базовых навыков, можно углубиться в специализированные области:</p>
@@ -341,16 +362,19 @@ skills_data = [
 
 # Создаем навыки
 skills_data.each do |skill_data|
-  skill = SkillNode.find_or_initialize_by(key: skill_data[:key])
+  skill = Skill.find_or_initialize_by(key: skill_data[:key])
   skill.title = skill_data[:title]
   skill.content = skill_data[:content]
+  skill.category = skill_data[:category]
+  skill.difficulty = skill_data[:difficulty]
+  skill.estimated_hours = skill_data[:estimated_hours]
   
   if skill.save
-    puts "✅ Создан/обновлен навык: #{skill.title} (#{skill.key})"
+    puts "✅ Создан/обновлен навык: #{skill.title} (#{skill.key}) — #{skill.difficulty_label}, ~#{skill.estimated_hours}ч"
   else
     puts "❌ Ошибка при создании навыка #{skill_data[:key]}: #{skill.errors.full_messages.join(', ')}"
   end
 end
 
-puts "\n🎉 Готово! Создано #{SkillNode.count} навыков."
+puts "\n🎉 Готово! Создано #{Skill.count} навыков."
 puts "🚀 Перейдите на /plc-developer чтобы увидеть результат!"

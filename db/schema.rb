@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_01_07_230245) do
+ActiveRecord::Schema[8.1].define(version: 2026_01_07_234310) do
   create_table "action_text_rich_texts", force: :cascade do |t|
     t.text "body"
     t.datetime "created_at", null: false
@@ -97,13 +97,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_07_230245) do
     t.index ["user_id"], name: "index_sessions_on_user_id"
   end
 
-  create_table "skill_nodes", force: :cascade do |t|
+  create_table "skills", force: :cascade do |t|
+    t.string "category"
     t.datetime "created_at", null: false
+    t.integer "difficulty", default: 1
+    t.integer "estimated_hours"
     t.string "key", null: false
     t.json "position_data"
     t.string "title", null: false
     t.datetime "updated_at", null: false
-    t.index ["key"], name: "index_skill_nodes_on_key", unique: true
+    t.index ["category"], name: "index_skills_on_category"
+    t.index ["key"], name: "index_skills_on_key", unique: true
   end
 
   create_table "topics", force: :cascade do |t|
@@ -118,13 +122,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_07_230245) do
   end
 
   create_table "user_progresses", force: :cascade do |t|
+    t.datetime "completed_at"
     t.datetime "created_at", null: false
+    t.text "notes"
+    t.integer "skill_id", null: false
     t.integer "status"
-    t.integer "topic_id", null: false
     t.datetime "updated_at", null: false
     t.integer "user_id", null: false
+    t.datetime "verified_at"
     t.integer "verified_by"
-    t.index ["topic_id"], name: "index_user_progresses_on_topic_id"
+    t.index ["skill_id"], name: "index_user_progresses_on_skill_id"
+    t.index ["status"], name: "index_user_progresses_on_status"
+    t.index ["user_id", "skill_id"], name: "index_user_progresses_on_user_id_and_skill_id", unique: true
     t.index ["user_id"], name: "index_user_progresses_on_user_id"
   end
 
@@ -143,6 +152,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_07_230245) do
   add_foreign_key "memberships", "users"
   add_foreign_key "sessions", "users"
   add_foreign_key "topics", "roadmaps"
-  add_foreign_key "user_progresses", "topics"
+  add_foreign_key "user_progresses", "skills"
   add_foreign_key "user_progresses", "users"
+  add_foreign_key "user_progresses", "users", column: "verified_by"
 end
