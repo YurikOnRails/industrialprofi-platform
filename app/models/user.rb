@@ -40,4 +40,36 @@ class User < ApplicationRecord
   def member_organizations
     organizations.joins(:memberships).where(memberships: { user_id: id, role: :member })
   end
+  
+  # === МЕТОДЫ ДЛЯ РАБОТЫ С НАВЫКАМИ ===
+  
+  # Получить прогресс по конкретному навыку
+  def progress_for_skill(skill)
+    user_progresses.find_by(skill: skill)
+  end
+  
+  # Количество завершенных навыков
+  def completed_skills_count
+    user_progresses.completed.count
+  end
+  
+  # Процент изученных навыков
+  def skills_progress_percentage
+    total = Skill.count
+    return 0 if total.zero?
+    
+    completed = completed_skills_count
+    (completed.to_f / total * 100).round
+  end
+  
+  # Навыки, ожидающие подтверждения (для админа)
+  def skills_pending_verification_in_organization(organization)
+    # Получаем всех пользователей организации
+    org_user_ids = organization.users.pluck(:id)
+    
+    # Находим все навыки, ожидающие подтверждения
+    UserProgress.where(user_id: org_user_ids)
+                .pending_verification
+                .includes(:user, :skill)
+  end
 end
