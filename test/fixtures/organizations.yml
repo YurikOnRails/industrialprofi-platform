@@ -1,0 +1,13 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  name: MyString
+  inn: MyString
+  paid_until: 2026-01-07 19:54:00
+  tier: 1
+
+two:
+  name: MyString
+  inn: MyString
+  paid_until: 2026-01-07 19:54:00
+  tier: 1
