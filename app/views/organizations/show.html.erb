@@ -1,0 +1,63 @@
+<div class="lg:flex lg:items-center lg:justify-between mb-8">
+  <div class="min-w-0 flex-1">
+    <nav class="flex" aria-label="Breadcrumb">
+      <ol role="list" class="flex items-center space-x-4">
+        <li>
+          <div class="flex">
+            <a href="<%= organizations_path %>" class="text-sm font-medium text-gray-500 hover:text-gray-700">Организации</a>
+          </div>
+        </li>
+        <li>
+          <div class="flex items-center">
+            <svg class="h-5 w-5 flex-shrink-0 text-gray-300" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M5.555 17.776l8-16 .894.448-8 16-.894-.448z" />
+            </svg>
+            <span class="ml-4 text-sm font-medium text-gray-500" aria-current="page"><%= @organization.name %></span>
+          </div>
+        </li>
+      </ol>
+    </nav>
+    <h2 class="mt-2 text-2xl font-bold leading-7 text-gray-900 sm:truncate sm:text-3xl sm:tracking-tight"><%= @organization.name %></h2>
+  </div>
+  <div class="mt-5 flex lg:ml-4 lg:mt-0">
+    <span class="hidden sm:block">
+      <%= link_to "Редактировать", edit_organization_path(@organization), class: "inline-flex items-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50" %>
+    </span>
+    <span class="ml-3 hidden sm:block">
+      <%= button_to "Удалить", @organization, method: :delete, form: { data: { turbo_confirm: "Вы уверены?" } }, class: "inline-flex items-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-red-600 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-red-50" %>
+    </span>
+  </div>
+</div>
+
+<div class="overflow-hidden bg-white shadow sm:rounded-lg border border-gray-200">
+  <div class="px-4 py-5 sm:px-6">
+    <h3 class="text-base font-semibold leading-6 text-gray-900">Детали организации</h3>
+    <p class="mt-1 max-w-2xl text-sm text-gray-500">Юридическая информация и статус подписки.</p>
+  </div>
+  <div class="border-t border-gray-200">
+    <dl>
+      <div class="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+        <dt class="text-sm font-medium text-gray-500">Название</dt>
+        <dd class="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0"><%= @organization.name %></dd>
+      </div>
+      <div class="bg-white px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+        <dt class="text-sm font-medium text-gray-500">ИНН</dt>
+        <dd class="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0"><%= @organization.inn %></dd>
+      </div>
+      <div class="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+        <dt class="text-sm font-medium text-gray-500">Оплачено до</dt>
+        <dd class="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0">
+           <% if @organization.paid_until %>
+             <%= @organization.paid_until.strftime("%d.%m.%Y") %>
+           <% else %>
+             <span class="text-gray-400 italic">Нет данных</span>
+           <% end %>
+        </dd>
+      </div>
+      <div class="bg-white px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+        <dt class="text-sm font-medium text-gray-500">Tier (Уровень)</dt>
+        <dd class="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0"><%= @organization.tier %></dd>
+      </div>
+    </dl>
+  </div>
+</div>
