@@ -18,27 +18,27 @@ users_data = [
   {
     email: 'admin@industrialprofi.com',
     password: 'password123',
-    role_description: 'Супер-администратор платформы'
+    role_description: 'Менеджер компании (admin)'
   },
   {
     email: 'engineer@example.com',
     password: 'password123',
-    role_description: 'Обычный инженер (employee)'
+    role_description: 'Инженер (member)'
   },
   {
-    email: 'manager@example.com',
+    email: 'manager@factory.com',
     password: 'password123',
-    role_description: 'Менеджер компании (admin)'
-  },
-  {
-    email: 'owner@factory.com',
-    password: 'password123',
-    role_description: 'Владелец компании (owner)'
+    role_description: 'Менеджер завода (admin)'
   },
   {
     email: 'student@test.com',
     password: 'password123',
-    role_description: 'Студент без организации'
+    role_description: 'Свободный агент (без организации)'
+  },
+  {
+    email: 'freelancer@example.com',
+    password: 'password123',
+    role_description: 'Фрилансер'
   }
 ]
 
@@ -110,37 +110,38 @@ organizations_data.each do |org_data|
 end
 
 # ========================================
-# 3️⃣  СОЗДАНИЕ ЧЛЕНСТВ (MEMBERSHIPS)
+# 3️⃣  СОЗДАНИЕ ЧЛЕНСТВ (MEMBERSHIPS) — НОВАЯ СХЕМА
 # ========================================
-puts "\n🔗 Связываем пользователей с организациями..."
+puts "\n🔗 Связываем пользователей с организациями (упрощенная схема: admin/member)..."
 
 # Находим пользователей
 admin_user = User.find_by(email_address: 'admin@industrialprofi.com')
 engineer_user = User.find_by(email_address: 'engineer@example.com')
-manager_user = User.find_by(email_address: 'manager@example.com')
-owner_user = User.find_by(email_address: 'owner@factory.com')
+manager_user = User.find_by(email_address: 'manager@factory.com')
+freelancer_user = User.find_by(email_address: 'freelancer@example.com')
+# student@test.com остается свободным агентом (без организации)
 
 # Находим организации
 prom_org = Organization.find_by(name: 'ООО "ПромАвтоматика"')
 factory_org = Organization.find_by(name: 'АО "ЗаводЭнерго"')
 freelance_org = Organization.find_by(name: 'ИП Иванов (Фриланс)')
 
-# Создаем членства
+# Создаем членства по НОВОЙ схеме
 memberships_data = [
-  # Администратор платформы = owner в главной организации
-  { user: admin_user, organization: prom_org, role: :owner },
+  # admin@industrialprofi.com = admin (менеджер) в ПромАвтоматике
+  { user: admin_user, organization: prom_org, role: :admin },
   
-  # Инженер = employee в организации
-  { user: engineer_user, organization: prom_org, role: :employee },
+  # engineer@example.com = member (инженер) в ПромАвтоматике
+  { user: engineer_user, organization: prom_org, role: :member },
   
-  # Менеджер = admin в организации
-  { user: manager_user, organization: prom_org, role: :admin },
+  # manager@factory.com = admin (менеджер) на ЗаводЭнерго
+  { user: manager_user, organization: factory_org, role: :admin },
   
-  # Владелец завода = owner
-  { user: owner_user, organization: factory_org, role: :owner },
+  # admin@industrialprofi.com также консультирует завод как member
+  { user: admin_user, organization: factory_org, role: :member },
   
-  # Администратор также работает на заводе как консультант
-  { user: admin_user, organization: factory_org, role: :admin }
+  # freelancer@example.com = admin своего ИП
+  { user: freelancer_user, organization: freelance_org, role: :admin }
 ]
 
 memberships_data.each do |membership_data|
@@ -165,38 +166,39 @@ memberships_data.each do |membership_data|
 end
 
 puts "\n" + "="*60
-puts "📊 СТАТИСТИКА ПОЛЬЗОВАТЕЛЕЙ:"
+puts "📊 СТАТИСТИКА (УПРОЩЕННАЯ СХЕМА):"
 puts "="*60
 puts "Всего пользователей: #{User.count}"
 puts "Всего организаций: #{Organization.count}"
 puts "Всего членств: #{Membership.count}"
+puts "Свободных агентов: #{User.all.select(&:free_agent?).count}"
 puts ""
 puts "👥 Учетные данные для входа:"
 puts "-" * 60
-puts "1. Супер-админ:"
+puts "1. Менеджер компании (admin):"
 puts "   Email: admin@industrialprofi.com"
 puts "   Пароль: password123"
-puts "   Роль: Owner в 'ООО ПромАвтоматика', Admin на 'ЗаводЭнерго'"
+puts "   Роль: Admin в 'ООО ПромАвтоматика', Member на 'ЗаводЭнерго'"
 puts ""
-puts "2. Менеджер компании:"
-puts "   Email: manager@example.com"
+puts "2. Менеджер завода (admin):"
+puts "   Email: manager@factory.com"
 puts "   Пароль: password123"
-puts "   Роль: Admin в 'ООО ПромАвтоматика'"
+puts "   Роль: Admin в 'АО ЗаводЭнерго'"
 puts ""
-puts "3. Обычный инженер:"
+puts "3. Инженер (member):"
 puts "   Email: engineer@example.com"
 puts "   Пароль: password123"
-puts "   Роль: Employee в 'ООО ПромАвтоматика'"
+puts "   Роль: Member в 'ООО ПромАвтоматика'"
 puts ""
-puts "4. Владелец завода:"
-puts "   Email: owner@factory.com"
+puts "4. Фрилансер (admin своего ИП):"
+puts "   Email: freelancer@example.com"
 puts "   Пароль: password123"
-puts "   Роль: Owner в 'АО ЗаводЭнерго'"
+puts "   Роль: Admin в 'ИП Иванов (Фриланс)'"
 puts ""
-puts "5. Студент (без организации):"
+puts "5. Свободный агент (студент):"
 puts "   Email: student@test.com"
 puts "   Пароль: password123"
-puts "   Роль: Нет организации"
+puts "   Роль: Нет организации (free agent)"
 puts "="*60
 puts ""
 
