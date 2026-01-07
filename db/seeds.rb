@@ -1,9 +1,152 @@
-# This file should ensure the existence of records required to run the application in every environment (production,
-# development, test). The code here should be idempotent so that it can be executed at any point in every environment.
-# The data can then be loaded with the bin/rails db:seed command (or created alongside the database with db:setup).
-#
-# Example:
-#
-#   ["Action", "Comedy", "Drama", "Horror"].each do |genre_name|
-#     MovieGenre.find_or_create_by!(name: genre_name)
-#   end
+# Seed данные для интерактивной дорожной карты программиста ПЛК
+# Запуск: rails db:seed
+
+puts "🌱 Начинаем заполнение базы данных навыками..."
+
+# Очищаем старые данные (опционально, раскомментируйте если нужно)
+# SkillNode.destroy_all
+# puts "🗑️  Очищены старые данные"
+
+# Массив навыков для roadmap
+skills_data = [
+  {
+    key: 'basics',
+    title: 'Основы автоматизации',
+    content: <<~HTML
+      <h2>Фундамент профессии программиста ПЛК</h2>
+      <p>Понимание принципов управления — это первый шаг в освоении программирования промышленных контроллеров. На этом этапе вы изучите:</p>
+      <ul>
+        <li><strong>Разомкнутые и замкнутые системы управления</strong> — в чем разница и где применяются</li>
+        <li><strong>Обратная связь</strong> — как контроллер получает данные от процесса</li>
+        <li><strong>Дискретные и аналоговые сигналы</strong> — типы входов и выходов ПЛК</li>
+        <li><strong>Базовые понятия АСУ ТП</strong> — автоматизированные системы управления технологическими процессами</li>
+      </ul>
+      <p><em>Этот этап обычно занимает 2-4 недели интенсивного обучения.</em></p>
+    HTML
+  },
+  {
+    key: 'hardware',
+    title: 'Аппаратное обеспечение ПЛК',
+    content: <<~HTML
+      <h2>Изучение "железа"</h2>
+      <p>ПЛК — это не магия, это конкретное оборудование со своей архитектурой. Вы узнаете:</p>
+      <ul>
+        <li><strong>Процессорные модули (CPU)</strong> — мозг контроллера, выполняющий вашу программу</li>
+        <li><strong>Модули ввода-вывода (I/O)</strong> — как ПЛК взаимодействует с датчиками и исполнительными механизмами</li>
+        <li><strong>Корзины расширения</strong> — масштабирование системы под большие проекты</li>
+        <li><strong>Блоки питания и заземление</strong> — безопасность и надежность</li>
+      </ul>
+      <p>Важно уметь читать электрические схемы и понимать, какие сигналы приходят на входы ПЛК.</p>
+    HTML
+  },
+  {
+    key: 'iec',
+    title: 'Языки стандарта МЭК 61131-3',
+    content: <<~HTML
+      <h2>Международный стандарт программирования ПЛК</h2>
+      <p>Стандарт <strong>МЭК 61131-3</strong> описывает 5 языков программирования для промышленных контроллеров. Освоив их, вы сможете работать с любым производителем ПЛК:</p>
+      <ul>
+        <li><strong>LD (Ladder Diagram)</strong> — релейная логика, самый популярный язык</li>
+        <li><strong>FBD (Function Block Diagram)</strong> — программирование функциональными блоками</li>
+        <li><strong>ST (Structured Text)</strong> — процедурный язык, похожий на Pascal</li>
+        <li><strong>IL (Instruction List)</strong> — низкоуровневый ассемблероподобный язык (устаревает)</li>
+        <li><strong>SFC (Sequential Function Chart)</strong> — последовательные схемы для сложных процессов</li>
+      </ul>
+      <p>Большинство проектов используют комбинацию LD и ST.</p>
+    HTML
+  },
+  {
+    key: 'ide',
+    title: 'Среды разработки (IDE)',
+    content: <<~HTML
+      <h2>Инструменты для написания кода</h2>
+      <p>Каждый производитель ПЛК предоставляет свою среду разработки. Основные:</p>
+      <ul>
+        <li><strong>TIA Portal (Siemens)</strong> — самая популярная IDE в мире, используется на 70% предприятий в Европе</li>
+        <li><strong>Studio 5000 (Rockwell/Allen-Bradley)</strong> — стандарт для Северной Америки</li>
+        <li><strong>CODESYS</strong> — универсальная среда для российских (Овен, Болид) и европейских контроллеров (Wago, Beckhoff)</li>
+      </ul>
+      <p>Начинайте с той IDE, которая используется на вашем предприятии или в учебном центре.</p>
+    HTML
+  },
+  {
+    key: 'modbus',
+    title: 'Modbus RTU / TCP',
+    content: <<~HTML
+      <h2>Самый популярный протокол в промышленности</h2>
+      <p><strong>Modbus</strong> — это открытый протокол связи, который используется повсеместно для обмена данными между ПЛК, датчиками и SCADA-системами.</p>
+      
+      <h3>📡 Modbus RTU (последовательный интерфейс)</h3>
+      <ul>
+        <li>Работает через <strong>RS-485</strong> (двухпроводная линия)</li>
+        <li>Важно настроить: скорость (Baud Rate), четность (Parity), стоп-биты</li>
+        <li>Используется в локальных сетях на расстоянии до 1200 метров</li>
+      </ul>
+      
+      <h3>🌐 Modbus TCP (Ethernet)</h3>
+      <ul>
+        <li>Использует стандартный <strong>Ethernet</strong> и IP-адреса</li>
+        <li>Порт по умолчанию: <code>502</code></li>
+        <li>Позволяет подключаться к устройствам через локальную сеть или интернет</li>
+      </ul>
+      
+      <h3>🛠️ Инструменты для тестирования</h3>
+      <ul>
+        <li><a href="https://www.modbustools.com/modbus_poll.html" target="_blank">Modbus Poll</a> — симулятор Master устройства</li>
+        <li><a href="https://www.wireshark.org/" target="_blank">Wireshark</a> — анализатор трафика для отладки Modbus TCP</li>
+      </ul>
+      
+      <p><em>💡 90% промышленных объектов используют Modbus. Это must-have навык!</em></p>
+    HTML
+  },
+  {
+    key: 'protocols',
+    title: 'Промышленные сети и протоколы',
+    content: <<~HTML
+      <h2>Как устройства общаются между собой</h2>
+      <p>Кроме Modbus, существуют и другие протоколы для промышленной автоматизации:</p>
+      <ul>
+        <li><strong>PROFINET</strong> — от Siemens, используется в автомобильной промышленности</li>
+        <li><strong>EtherNet/IP</strong> — от Rockwell, стандарт для Северной Америки</li>
+        <li><strong>PROFIBUS</strong> — устаревающий, но всё ещё используется на старых установках</li>
+        <li><strong>OPC UA</strong> — современный стандарт для Индустрии 4.0 и IoT</li>
+      </ul>
+      <p>Изучите хотя бы один протокол глубоко, остальные поймете по аналогии.</p>
+    HTML
+  },
+  {
+    key: 'advanced',
+    title: 'Продвинутые функции и интеграция',
+    content: <<~HTML
+      <h2>Переход на следующий уровень</h2>
+      <p>После освоения базовых навыков, можно углубиться в специализированные области:</p>
+      
+      <h3>🎛️ ПИД-регулирование</h3>
+      <p>Автоматическое управление температурой, давлением, уровнем жидкости. Используется в химической промышленности, энергетике, пищевой индустрии.</p>
+      
+      <h3>🛡️ Safety ПЛК (Контроллеры безопасности)</h3>
+      <p>Системы, отвечающие за безопасность людей. Требуют сертификации по стандартам SIL (Safety Integrity Level). Зарплаты выше на 30-50%.</p>
+      
+      <h3>🖥️ HMI/SCADA интеграция</h3>
+      <p>Создание графических интерфейсов для операторов. Связывание ПЛК с системами визуализации (WinCC, FactoryTalk, Zenon).</p>
+      
+      <p><strong>Совет:</strong> Выберите одну специализацию и станьте в ней экспертом — это ваша дорога к высокой зарплате и интересным проектам.</p>
+    HTML
+  }
+]
+
+# Создаем навыки
+skills_data.each do |skill_data|
+  skill = SkillNode.find_or_initialize_by(key: skill_data[:key])
+  skill.title = skill_data[:title]
+  skill.content = skill_data[:content]
+  
+  if skill.save
+    puts "✅ Создан/обновлен навык: #{skill.title} (#{skill.key})"
+  else
+    puts "❌ Ошибка при создании навыка #{skill_data[:key]}: #{skill.errors.full_messages.join(', ')}"
+  end
+end
+
+puts "\n🎉 Готово! Создано #{SkillNode.count} навыков."
+puts "🚀 Перейдите на /roadmap чтобы увидеть результат!"

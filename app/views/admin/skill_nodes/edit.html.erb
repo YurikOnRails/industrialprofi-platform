@@ -1,0 +1,22 @@
+<% content_for :title, "Редактировать #{@skill_node.title} - Админка" %>
+
+<div class="min-h-screen bg-slate-50 py-12">
+  <div class="max-w-4xl mx-auto px-4">
+    
+    <!-- Header -->
+    <div class="mb-8">
+      <div class="flex items-center gap-3 text-sm font-semibold text-slate-600 mb-4">
+        <%= link_to "← Назад к списку", admin_skill_nodes_path, class: "hover:text-indigo-600" %>
+      </div>
+      <h1 class="text-3xl font-black text-slate-900">Редактировать навык</h1>
+      <p class="text-slate-600 mt-2">
+        <code class="bg-indigo-100 text-indigo-800 px-2 py-1 rounded font-mono text-sm"><%= @skill_node.key %></code>
+        — <%= @skill_node.title %>
+      </p>
+    </div>
+
+    <!-- Форма -->
+    <%= render 'form', skill_node: @skill_node %>
+
+  </div>
+</div>

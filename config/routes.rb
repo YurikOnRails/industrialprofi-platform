@@ -1,9 +1,9 @@
 Rails.application.routes.draw do
+  # Ресурсы организаций, сессий и паролей
   resources :organizations
   resource :session
   resources :passwords, param: :token
-  # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
-
+  
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
   # Can be used by load balancers and uptime monitors to verify that the app is live.
   get "up" => "rails/health#show", as: :rails_health_check
@@ -12,8 +12,18 @@ Rails.application.routes.draw do
   # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
   # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
 
-  get "roadmap" => "pages#roadmap", as: :roadmap
+  # === ROADMAP ROUTES (Интерактивная дорожная карта) ===
+  # Главная страница roadmap
+  get "roadmap", to: "roadmaps#index", as: :roadmap
+  # Детали конкретного навыка (используется Turbo Frame для загрузки sidebar)
+  get "roadmap/skills/:key", to: "roadmaps#show", as: :roadmap_skill
+  
+  # === ADMIN ROUTES (Управление контентом) ===
+  namespace :admin do
+    resources :skill_nodes
+  end
 
-  # Defines the root path route ("/")
+  # Главная страница
   root "pages#home"
 end
+

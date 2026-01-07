@@ -1,0 +1,68 @@
+<!-- Паршел для отображения деталей навыка в боковой панели (Sidebar) -->
+<!-- Рендерится через Turbo Frame при клике на элемент SVG -->
+
+<turbo-frame id="skill_details">
+  <!-- Header панели -->
+  <div class="p-6 border-b border-slate-200 bg-gradient-to-r from-indigo-50 to-white flex justify-between items-start">
+    <div class="flex-1">
+      <div class="flex items-center gap-3 mb-2">
+        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700 uppercase tracking-wide">
+          <%= skill.key %>
+        </span>
+      </div>
+      <h2 class="text-2xl font-black text-slate-900"><%= skill.title %></h2>
+    </div>
+    
+    <!-- Кнопка закрытия -->
+    <button data-action="click->roadmap#close" 
+            class="text-slate-400 hover:text-slate-600 transition p-2 hover:bg-slate-100 rounded-lg">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Body панели (прокручиваемый контент) -->
+  <div class="flex-1 overflow-y-auto p-6 space-y-6">
+    
+    <!-- Основное описание (Rich Text из ActionText) -->
+    <div class="prose prose-slate max-w-none">
+      <% if skill.content.present? %>
+        <%= skill.content %>
+      <% else %>
+        <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4 text-sm text-yellow-800">
+          <p class="font-semibold mb-1">⚠️ Контент в разработке</p>
+          <p>Описание для этого навыка пока не добавлено. Вы можете добавить его через <%= link_to "админку", admin_skill_nodes_path, class: "underline font-bold" %>.</p>
+        </div>
+      <% end %>
+    </div>
+
+  </div>
+
+  <!-- Footer панели -->
+  <div class="p-6 border-t border-slate-200 bg-slate-50 space-y-3">
+    <!-- Кнопка: Пометить как изученное -->
+    <button data-roadmap-target="markBtn" 
+            data-action="click->roadmap#toggleDone"
+            data-node-id="node-<%= skill.key %>"
+            class="w-full bg-slate-900 text-white py-4 rounded-xl shadow-lg hover:bg-slate-800 transition font-bold text-sm uppercase tracking-wide flex items-center justify-center gap-2">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+      </svg>
+      <span>Пометить как изученное</span>
+    </button>
+    
+    <!-- Кнопка редактирования (только для авторизованных) -->
+    <% if defined?(authenticated?) && authenticated? %>
+      <% 
+        # Находим ID записи в БД для редактирования
+        skill_record = SkillNode.find_by(key: skill.key)
+      %>
+      <% if skill_record %>
+        <%= link_to edit_admin_skill_node_path(skill_record), class: "block w-full text-center py-3 rounded-xl border-2 border-slate-300 text-slate-700 font-semibold hover:bg-slate-100 transition text-sm" do %>
+          <span>✏️ Редактировать контент</span>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+</turbo-frame>

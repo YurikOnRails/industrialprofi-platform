@@ -1,0 +1,75 @@
+<% content_for :title, "Управление навыками - Админка" %>
+
+<div class="min-h-screen bg-slate-50 py-12">
+  <div class="max-w-6xl mx-auto px-4">
+    
+    <!-- Header -->
+    <div class="mb-8 flex items-center justify-between">
+      <div>
+        <h1 class="text-3xl font-black text-slate-900">Управление навыками</h1>
+        <p class="text-slate-600 mt-2">Редактируйте контент для интерактивной дорожной карты</p>
+      </div>
+      <%= link_to new_admin_skill_node_path, class: "px-6 py-3 bg-indigo-600 text-white rounded-lg font-semibold hover:bg-indigo-700 transition shadow-lg" do %>
+        ➕ Создать навык
+      <% end %>
+    </div>
+
+    <!-- Навигация -->
+    <div class="mb-6 flex gap-4 text-sm font-semibold">
+      <%= link_to "← Вернуться к карте", roadmap_path, class: "text-indigo-600 hover:underline" %>
+      <%= link_to "← Главная", root_path, class: "text-slate-600 hover:text-indigo-600" %>
+    </div>
+
+    <!-- Список навыков -->
+    <div class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
+      <table class="w-full">
+        <thead class="bg-slate-50 border-b border-slate-200">
+          <tr>
+            <th class="px-6 py-4 text-left text-xs font-bold text-slate-700 uppercase tracking-wider">Ключ</th>
+            <th class="px-6 py-4 text-left text-xs font-bold text-slate-700 uppercase tracking-wider">Название</th>
+            <th class="px-6 py-4 text-left text-xs font-bold text-slate-700 uppercase tracking-wider">Контент</th>
+            <th class="px-6 py-4 text-right text-xs font-bold text-slate-700 uppercase tracking-wider">Действия</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          <% if @skill_nodes.any? %>
+            <% @skill_nodes.each do |skill| %>
+              <tr class="hover:bg-slate-50 transition">
+                <td class="px-6 py-4">
+                  <code class="px-2 py-1 bg-slate-100 text-slate-800 rounded text-sm font-mono"><%= skill.key %></code>
+                </td>
+                <td class="px-6 py-4 font-semibold text-slate-900"><%= skill.title %></td>
+                <td class="px-6 py-4">
+                  <% if skill.content.present? %>
+                    <span class="text-green-600 text-sm">✓ Заполнено</span>
+                  <% else %>
+                    <span class="text-amber-500 text-sm">⚠ Пусто</span>
+                  <% end %>
+                </td>
+                <td class="px-6 py-4 text-right space-x-2">
+                  <%= link_to "Редактировать", edit_admin_skill_node_path(skill), class: "text-indigo-600 hover:underline font-semibold text-sm" %>
+                  <%= button_to "Удалить", admin_skill_node_path(skill), method: :delete, 
+                      data: { turbo_confirm: "Вы уверены? Это действие нельзя отменить." },
+                      class: "text-red-600 hover:underline font-semibold text-sm" %>
+                </td>
+              </tr>
+            <% end %>
+          <% else %>
+            <tr>
+              <td colspan="4" class="px-6 py-12 text-center">
+                <div class="text-slate-400">
+                  <svg class="w-16 h-16 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"></path>
+                  </svg>
+                  <p class="font-semibold text-lg mb-2">Навыки не найдены</p>
+                  <p class="text-sm">Создайте первый навык для дорожной карты</p>
+                </div>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</div>
