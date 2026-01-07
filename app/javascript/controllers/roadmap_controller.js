@@ -33,8 +33,8 @@ export default class extends Controller {
         // Обновляем src у Turbo Frame, чтобы загрузить контент с сервера
         const turboFrame = document.getElementById('skill_details')
         if (turboFrame) {
-            // Формируем URL: /roadmap/skills/modbus
-            turboFrame.src = `/roadmap/skills/${key}`
+            // Формируем URL: /plc-developer/skills/modbus
+            turboFrame.src = `/plc-developer/skills/${key}`
 
             // Показываем боковую панель и backdrop
             this.showDrawer()
