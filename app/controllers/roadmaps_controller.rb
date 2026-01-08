@@ -6,6 +6,8 @@ class RoadmapsController < ApplicationController
   # GET /roadmaps
   # Каталог всех дорожных карт (выбор профессии)
   def catalog
+    # Кэшируем страницу в браузере на 5 минут, чтобы разгрузить сервер от Turbo-запросов
+    expires_in 5.minutes, public: true
     # Здесь можно добавить логику для загрузки доступных карт из БД
     # Пока статический контент
   end
@@ -41,6 +43,9 @@ class RoadmapsController < ApplicationController
     end
 
     @roadmap_data = get_mockup_data(@profession_id)
+    
+    # Кэшируем результат на 5 минут
+    expires_in 5.minutes, public: true
   end
 
   private
