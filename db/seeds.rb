@@ -46,11 +46,11 @@ created_users = []
 
 users_data.each do |user_data|
   user = User.find_or_initialize_by(email_address: user_data[:email])
-  
+
   if user.new_record?
     user.password = user_data[:password]
     user.password_confirmation = user_data[:password]
-    
+
     if user.save
       created_users << user
       puts "  ✅ Создан: #{user.email_address} — #{user_data[:role_description]}"
@@ -91,12 +91,12 @@ created_organizations = []
 
 organizations_data.each do |org_data|
   org = Organization.find_or_initialize_by(name: org_data[:name])
-  
+
   if org.new_record?
     org.inn = org_data[:inn]
     org.tier = org_data[:tier]
     org.paid_until = 1.year.from_now  # Оплачено на год вперед
-    
+
     if org.save
       created_organizations << org
       puts "  ✅ Создана: #{org.name} (ИНН: #{org.inn}, Tier: #{org.tier})"
@@ -130,31 +130,31 @@ freelance_org = Organization.find_by(name: 'ИП Иванов (Фриланс)')
 memberships_data = [
   # admin@industrialprofi.com = admin (менеджер) в ПромАвтоматике
   { user: admin_user, organization: prom_org, role: :admin },
-  
+
   # engineer@example.com = member (инженер) в ПромАвтоматике
   { user: engineer_user, organization: prom_org, role: :member },
-  
+
   # manager@factory.com = admin (менеджер) на ЗаводЭнерго
   { user: manager_user, organization: factory_org, role: :admin },
-  
+
   # admin@industrialprofi.com также консультирует завод как member
   { user: admin_user, organization: factory_org, role: :member },
-  
+
   # freelancer@example.com = admin своего ИП
   { user: freelancer_user, organization: freelance_org, role: :admin }
 ]
 
 memberships_data.each do |membership_data|
   next unless membership_data[:user] && membership_data[:organization]
-  
+
   membership = Membership.find_or_initialize_by(
     user: membership_data[:user],
     organization: membership_data[:organization]
   )
-  
+
   if membership.new_record?
     membership.role = membership_data[:role]
-    
+
     if membership.save
       puts "  ✅ #{membership_data[:user].email_address} → #{membership_data[:organization].name} (#{membership_data[:role]})"
     else
@@ -294,27 +294,27 @@ skills_data = [
     content: <<~HTML
       <h2>Самый популярный протокол в промышленности</h2>
       <p><strong>Modbus</strong> — это открытый протокол связи, который используется повсеместно для обмена данными между ПЛК, датчиками и SCADA-системами.</p>
-      
+
       <h3>📡 Modbus RTU (последовательный интерфейс)</h3>
       <ul>
         <li>Работает через <strong>RS-485</strong> (двухпроводная линия)</li>
         <li>Важно настроить: скорость (Baud Rate), четность (Parity), стоп-биты</li>
         <li>Используется в локальных сетях на расстоянии до 1200 метров</li>
       </ul>
-      
+
       <h3>🌐 Modbus TCP (Ethernet)</h3>
       <ul>
         <li>Использует стандартный <strong>Ethernet</strong> и IP-адреса</li>
         <li>Порт по умолчанию: <code>502</code></li>
         <li>Позволяет подключаться к устройствам через локальную сеть или интернет</li>
       </ul>
-      
+
       <h3>🛠️ Инструменты для тестирования</h3>
       <ul>
         <li><a href="https://www.modbustools.com/modbus_poll.html" target="_blank">Modbus Poll</a> — симулятор Master устройства</li>
         <li><a href="https://www.wireshark.org/" target="_blank">Wireshark</a> — анализатор трафика для отладки Modbus TCP</li>
       </ul>
-      
+
       <p><em>💡 90% промышленных объектов используют Modbus. Это must-have навык!</em></p>
     HTML
   },
@@ -345,16 +345,16 @@ skills_data = [
     content: <<~HTML
       <h2>Переход на следующий уровень</h2>
       <p>После освоения базовых навыков, можно углубиться в специализированные области:</p>
-      
+
       <h3>🎛️ ПИД-регулирование</h3>
       <p>Автоматическое управление температурой, давлением, уровнем жидкости. Используется в химической промышленности, энергетике, пищевой индустрии.</p>
-      
+
       <h3>🛡️ Safety ПЛК (Контроллеры безопасности)</h3>
       <p>Системы, отвечающие за безопасность людей. Требуют сертификации по стандартам SIL (Safety Integrity Level). Зарплаты выше на 30-50%.</p>
-      
+
       <h3>🖥️ HMI/SCADA интеграция</h3>
       <p>Создание графических интерфейсов для операторов. Связывание ПЛК с системами визуализации (WinCC, FactoryTalk, Zenon).</p>
-      
+
       <p><strong>Совет:</strong> Выберите одну специализацию и станьте в ней экспертом — это ваша дорога к высокой зарплате и интересным проектам.</p>
     HTML
   }
@@ -368,7 +368,7 @@ skills_data.each do |skill_data|
   skill.category = skill_data[:category]
   skill.difficulty = skill_data[:difficulty]
   skill.estimated_hours = skill_data[:estimated_hours]
-  
+
   if skill.save
     puts "✅ Создан/обновлен навык: #{skill.title} (#{skill.key}) — #{skill.difficulty_label}, ~#{skill.estimated_hours}ч"
   else

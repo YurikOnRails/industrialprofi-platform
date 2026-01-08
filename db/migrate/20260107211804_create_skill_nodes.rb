@@ -7,7 +7,7 @@ class CreateSkillNodes < ActiveRecord::Migration[8.1]
 
       t.timestamps
     end
-    
+
     # Добавляем индекс для быстрого поиска по ключу
     add_index :skill_nodes, :key, unique: true
   end
