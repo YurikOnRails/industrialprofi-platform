@@ -7,8 +7,8 @@ class Avo::Resources::Roadmap < Avo::BaseResource
     field :title, as: :text
     field :slug, as: :text
     field :description, as: :textarea
-    
-    # Управление топиками/навыками. 
+
+    # Управление топиками/навыками.
     # Если в модели Roadmap есть has_many :topics, то это работает.
     # Если мы хотим управлять Skills, то нужна связь through (topics -> skills) или прямая.
     # В текущей схеме: Roadmap has_many Topics. Topic has rich text content.

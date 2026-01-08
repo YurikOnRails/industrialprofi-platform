@@ -9,10 +9,10 @@ class Avo::Resources::User < Avo::BaseResource
     field :id, as: :id
     # Аватарка (если есть ActiveStorage, иначе можно заглушку или gravatar)
     # field :avatar, as: :file, is_image: true, rounded: true
-    
+
     field :email_address, as: :text, link_to_resource: true
     field :super_admin, as: :boolean, name: "Супер-Админ"
-    
+
     field :organizations, as: :has_many
   end
 end
