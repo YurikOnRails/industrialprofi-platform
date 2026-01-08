@@ -53,7 +53,7 @@
     
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
       <!-- Engineering Core Card -->
-      <%= link_to "#", class: "lg:col-span-2 roadmap-card group relative flex flex-col sm:flex-row items-center gap-6 bg-slate-900 rounded-xl p-8 border border-slate-700 hover:border-indigo-500 overflow-hidden" do %>
+      <%= link_to profession_roadmap_path("engineering-core"), class: "lg:col-span-2 roadmap-card group relative flex flex-col sm:flex-row items-center gap-6 bg-slate-900 rounded-xl p-8 border border-slate-700 hover:border-indigo-500 overflow-hidden" do %>
         <!-- Decor element -->
         <div class="absolute right-0 top-0 h-full w-1/3 bg-white/5 skew-x-12 translate-x-12 group-hover:translate-x-8 transition-transform duration-500"></div>
         
@@ -109,7 +109,7 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
       
       <!-- Card: Охрана Труда -->
-      <%= link_to "#", class: "roadmap-card group flex flex-col bg-white border border-slate-200 rounded-xl p-6 hover:border-blue-500" do %>
+      <%= link_to profession_roadmap_path("safety-engineer"), class: "roadmap-card group flex flex-col bg-white border border-slate-200 rounded-xl p-6 hover:border-blue-500" do %>
         <div class="flex justify-between items-start mb-4">
           <div class="w-10 h-10 bg-blue-50 rounded-lg flex items-center justify-center text-blue-600 group-hover:bg-blue-600 group-hover:text-white transition-colors">
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
@@ -126,7 +126,7 @@
       <% end %>
 
       <!-- Card: Сварщик -->
-      <%= link_to "#", class: "roadmap-card group flex flex-col bg-white border border-slate-200 rounded-xl p-6 hover:border-blue-500" do %>
+      <%= link_to profession_roadmap_path("welder"), class: "roadmap-card group flex flex-col bg-white border border-slate-200 rounded-xl p-6 hover:border-blue-500" do %>
         <div class="flex justify-between items-start mb-4">
           <div class="w-10 h-10 bg-blue-50 rounded-lg flex items-center justify-center text-blue-600 group-hover:bg-blue-600 group-hover:text-white transition-colors">
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
@@ -143,7 +143,7 @@
       <% end %>
 
       <!-- Card: Электрик -->
-      <%= link_to "#", class: "roadmap-card group flex flex-col bg-white border border-slate-200 rounded-xl p-6 hover:border-blue-500" do %>
+      <%= link_to profession_roadmap_path("industrial-electrician"), class: "roadmap-card group flex flex-col bg-white border border-slate-200 rounded-xl p-6 hover:border-blue-500" do %>
         <div class="flex justify-between items-start mb-4">
           <div class="w-10 h-10 bg-blue-50 rounded-lg flex items-center justify-center text-blue-600 group-hover:bg-blue-600 group-hover:text-white transition-colors">
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
@@ -159,7 +159,7 @@
       <% end %>
 
       <!-- Card: Механик -->
-      <%= link_to "#", class: "roadmap-card group flex flex-col bg-white border border-slate-200 rounded-xl p-6 hover:border-blue-500" do %>
+      <%= link_to profession_roadmap_path("mechanic"), class: "roadmap-card group flex flex-col bg-white border border-slate-200 rounded-xl p-6 hover:border-blue-500" do %>
         <div class="flex justify-between items-start mb-4">
           <div class="w-10 h-10 bg-blue-50 rounded-lg flex items-center justify-center text-blue-600 group-hover:bg-blue-600 group-hover:text-white transition-colors">
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
@@ -173,7 +173,7 @@
       <% end %>
 
       <!-- Card: ЧПУ -->
-      <%= link_to "#", class: "roadmap-card group flex flex-col bg-white border border-slate-200 rounded-xl p-6 hover:border-blue-500" do %>
+      <%= link_to profession_roadmap_path("cnc-operator"), class: "roadmap-card group flex flex-col bg-white border border-slate-200 rounded-xl p-6 hover:border-blue-500" do %>
         <div class="flex justify-between items-start mb-4">
           <div class="w-10 h-10 bg-blue-50 rounded-lg flex items-center justify-center text-blue-600 group-hover:bg-blue-600 group-hover:text-white transition-colors">
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
@@ -187,7 +187,7 @@
       <% end %>
 
       <!-- Card: Мастер -->
-      <%= link_to "#", class: "roadmap-card group flex flex-col bg-white border border-slate-200 rounded-xl p-6 hover:border-blue-500" do %>
+      <%= link_to profession_roadmap_path("foreman"), class: "roadmap-card group flex flex-col bg-white border border-slate-200 rounded-xl p-6 hover:border-blue-500" do %>
         <div class="flex justify-between items-start mb-4">
           <div class="w-10 h-10 bg-blue-50 rounded-lg flex items-center justify-center text-blue-600 group-hover:bg-blue-600 group-hover:text-white transition-colors">
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
@@ -215,7 +215,7 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
       
       <!-- Card: КИПиА -->
-      <%= link_to "#", class: "roadmap-card group flex flex-col bg-white border border-slate-200 rounded-xl p-6 hover:border-emerald-500" do %>
+      <%= link_to profession_roadmap_path("instrumentation-engineer"), class: "roadmap-card group flex flex-col bg-white border border-slate-200 rounded-xl p-6 hover:border-emerald-500" do %>
         <div class="flex justify-between items-start mb-4">
           <div class="w-10 h-10 bg-emerald-50 rounded-lg flex items-center justify-center text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white transition-colors">
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
@@ -228,7 +228,7 @@
       <% end %>
 
       <!-- Card: Инженер-Конструктор -->
-      <%= link_to "#", class: "roadmap-card group flex flex-col bg-white border border-slate-200 rounded-xl p-6 hover:border-emerald-500" do %>
+      <%= link_to profession_roadmap_path("design-engineer"), class: "roadmap-card group flex flex-col bg-white border border-slate-200 rounded-xl p-6 hover:border-emerald-500" do %>
         <div class="flex justify-between items-start mb-4">
           <div class="w-10 h-10 bg-emerald-50 rounded-lg flex items-center justify-center text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white transition-colors">
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
@@ -255,7 +255,7 @@
       <% end %>
 
       <!-- Card: SCADA -->
-      <%=link_to "#", class: "roadmap-card group flex flex-col bg-white border border-slate-200 rounded-xl p-6 hover:border-emerald-500" do %>
+      <%= link_to profession_roadmap_path("scada-developer"), class: "roadmap-card group flex flex-col bg-white border border-slate-200 rounded-xl p-6 hover:border-emerald-500" do %>
         <div class="flex justify-between items-start mb-4">
           <div class="w-10 h-10 bg-emerald-50 rounded-lg flex items-center justify-center text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white transition-colors">
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
@@ -268,7 +268,7 @@
       <% end %>
 
       <!-- Card: Робототехник -->
-      <%= link_to "#", class: "roadmap-card group flex flex-col bg-white border border-slate-200 rounded-xl p-6 hover:border-emerald-500" do %>
+      <%= link_to profession_roadmap_path("robotics-engineer"), class: "roadmap-card group flex flex-col bg-white border border-slate-200 rounded-xl p-6 hover:border-emerald-500" do %>
         <div class="flex justify-between items-start mb-4">
           <div class="w-10 h-10 bg-emerald-50 rounded-lg flex items-center justify-center text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white transition-colors">
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
@@ -296,7 +296,7 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
       
       <!-- Card: Сетевой инженер -->
-      <%= link_to "#", class: "roadmap-card group flex flex-col bg-white border border-slate-200 rounded-xl p-6 hover:border-amber-500" do %>
+      <%= link_to profession_roadmap_path("network-engineer"), class: "roadmap-card group flex flex-col bg-white border border-slate-200 rounded-xl p-6 hover:border-amber-500" do %>
         <div class="flex justify-between items-start mb-4">
           <div class="w-10 h-10 bg-amber-50 rounded-lg flex items-center justify-center text-amber-600 group-hover:bg-amber-600 group-hover:text-white transition-colors">
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
@@ -309,7 +309,7 @@
       <% end %>
 
       <!-- Card: Архитектор MES -->
-      <%= link_to "#", class: "roadmap-card group flex flex-col bg-white border border-slate-200 rounded-xl p-6 hover:border-amber-500" do %>
+      <%= link_to profession_roadmap_path("mes-architect"), class: "roadmap-card group flex flex-col bg-white border border-slate-200 rounded-xl p-6 hover:border-amber-500" do %>
         <div class="flex justify-between items-start mb-4">
           <div class="w-10 h-10 bg-amber-50 rounded-lg flex items-center justify-center text-amber-600 group-hover:bg-amber-600 group-hover:text-white transition-colors">
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
@@ -323,7 +323,7 @@
       <% end %>
 
       <!-- Card: Security -->
-      <%= link_to "#", class: "roadmap-card group flex flex-col bg-white border border-slate-200 rounded-xl p-6 hover:border-amber-500" do %>
+      <%= link_to profession_roadmap_path("ics-security"), class: "roadmap-card group flex flex-col bg-white border border-slate-200 rounded-xl p-6 hover:border-amber-500" do %>
         <div class="flex justify-between items-start mb-4">
           <div class="w-10 h-10 bg-amber-50 rounded-lg flex items-center justify-center text-amber-600 group-hover:bg-amber-600 group-hover:text-white transition-colors">
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
