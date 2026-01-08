@@ -18,6 +18,15 @@ Rails.application.routes.draw do
   # Детали конкретного навыка (используется Turbo Frame для загрузки sidebar)
   get "plc-developer/skills/:key", to: "roadmaps#show", as: :plc_developer_skill
   
+  # === USER PROGRESS ROUTES (Отслеживание прогресса навыков) ===
+  resources :user_progresses, only: [:create, :destroy] do
+    member do
+      patch :mark_completed  # Инженер отмечает "Изучено"
+      patch :verify          # Менеджер подтверждает
+      patch :reject          # Менеджер отклоняет
+    end
+  end
+  
   # === ADMIN ROUTES (Управление контентом) ===
   namespace :admin do
     resources :skill_nodes
