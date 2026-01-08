@@ -10,26 +10,26 @@ class UserProgress < ApplicationRecord
   # - submitted: Отметил как изученное (ждет подтверждения админа)
   # - completed: Подтверждено админом / завершено
   enum :status, { not_started: 0, in_progress: 1, submitted: 2, completed: 3 }
-  
+
   # Валидации
   validates :user_id, uniqueness: { scope: :skill_id, message: "уже имеет прогресс по этому навыку" }
   validates :status, presence: true
-  
+
   # Скоупы
   scope :pending_verification, -> { where(status: :submitted, verified_by: nil) }
   scope :verified, -> { where(status: :completed).where.not(verified_by: nil) }
   scope :by_organization, ->(org) { joins(user: :memberships).where(memberships: { organization_id: org.id }) }
-  
+
   # Callbacks
   before_update :set_completed_at, if: :will_save_change_to_status?
-  
+
   # Helper методы
-  
+
   # Проверяет, ждет ли навык подтверждения админом
   def pending_verification?
     submitted? && verified_by.nil?
   end
-  
+
   # Подтверждает навык (вызывается админом)
   def verify!(admin_user)
     update!(
@@ -38,7 +38,7 @@ class UserProgress < ApplicationRecord
       verified_at: Time.current
     )
   end
-  
+
   # Отклоняет подтверждение (возвращает в процесс)
   def reject!
     update!(
@@ -47,25 +47,25 @@ class UserProgress < ApplicationRecord
       verified_at: nil
     )
   end
-  
+
   # Статус для отображения (с иконкой)
   def status_badge
     case status.to_sym
     when :not_started
-      { color: 'gray', icon: '○', label: 'Не начато' }
+      { color: "gray", icon: "○", label: "Не начато" }
     when :in_progress
-      { color: 'yellow', icon: '◐', label: 'В процессе' }
+      { color: "yellow", icon: "◐", label: "В процессе" }
     when :submitted
-      { color: 'orange', icon: '◎', label: 'Ожидает подтверждения' }
+      { color: "orange", icon: "◎", label: "Ожидает подтверждения" }
     when :completed
-      { color: 'green', icon: '●', label: 'Подтверждено' }
+      { color: "green", icon: "●", label: "Подтверждено" }
     end
   end
-  
+
   private
-  
+
   def set_completed_at
-    if status == 'submitted' && completed_at.nil?
+    if status == "submitted" && completed_at.nil?
       self.completed_at = Time.current
     end
   end

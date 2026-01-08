@@ -3,7 +3,7 @@ Rails.application.routes.draw do
   resources :organizations
   resource :session
   resources :passwords, param: :token
-  
+
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
   # Can be used by load balancers and uptime monitors to verify that the app is live.
   get "up" => "rails/health#show", as: :rails_health_check
@@ -19,16 +19,16 @@ Rails.application.routes.draw do
   get "plc-developer", to: "roadmaps#index", as: :plc_developer
   # Детали конкретного навыка (используется Turbo Frame для загрузки sidebar)
   get "plc-developer/skills/:key", to: "roadmaps#show", as: :plc_developer_skill
-  
+
   # === USER PROGRESS ROUTES (Отслеживание прогресса навыков) ===
-  resources :user_progresses, only: [:create, :destroy] do
+  resources :user_progresses, only: [ :create, :destroy ] do
     member do
       patch :mark_completed  # Инженер отмечает "Изучено"
       patch :verify          # Менеджер подтверждает
       patch :reject          # Менеджер отклоняет
     end
   end
-  
+
   # === ADMIN ROUTES (Управление контентом) ===
   namespace :admin do
     resources :skill_nodes
@@ -37,4 +37,3 @@ Rails.application.routes.draw do
   # Главная страница
   root "pages#home"
 end
-
