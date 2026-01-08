@@ -3,11 +3,18 @@ class RoadmapsController < ApplicationController
   # Разрешаем неавторизованный доступ к просмотру карты
   allow_unauthenticated_access
   
+  # GET /roadmaps
+  # Каталог всех дорожных карт (выбор профессии)
+  def catalog
+    # Здесь можно добавить логику для загрузки доступных карт из БД
+    # Пока статический контент
+  end
+  
   # GET /plc-developer
-  # Отображает основную страницу с SVG-картой
+  # Отображает основную страницу с SVG-картой для ПЛК программиста
   def index
-    # Загружаем все навыки для передачи в JS (опционально, если нужны данные на клиенте)
-    @skill_nodes = SkillNode.all
+    # Загружаем все навыки для передачи в JS
+    @skill_nodes = Skill.all
   end
   
   # GET /plc-developer/skills/:key
