@@ -1,4 +1,5 @@
 Rails.application.routes.draw do
+  mount_avo
   # Ресурсы организаций, сессий и паролей
   resources :organizations
   resource :session
@@ -32,10 +33,7 @@ Rails.application.routes.draw do
     end
   end
 
-  # === ADMIN ROUTES (Управление контентом) ===
-  namespace :admin do
-    resources :skill_nodes
-  end
+
 
   # Главная страница
   root "pages#home"
