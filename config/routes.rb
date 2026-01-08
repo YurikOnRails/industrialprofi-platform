@@ -20,7 +20,7 @@ Rails.application.routes.draw do
   get "plc-developer", to: "roadmaps#index", as: :plc_developer
   # Детали конкретного навыка (используется Turbo Frame для загрузки sidebar)
   get "plc-developer/skills/:key", to: "roadmaps#show", as: :plc_developer_skill
-  
+
   # Динамический роут для остальных профессий (Show Roadmap for Profession)
   get "roadmaps/:profession_id", to: "roadmaps#show_profession", as: :profession_roadmap
 
