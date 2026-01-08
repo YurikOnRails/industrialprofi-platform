@@ -31,36 +31,28 @@
   </div>
 
   <!-- === ROADMAP TIMELINE (ВРЕМЕННАЯ СХЕМА) === -->
-  <main class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+  <main class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
     <div class="relative">
-      <!-- Вертикальная линия -->
-      <div class="absolute left-1/2 -ml-px h-full w-0.5 bg-slate-200" aria-hidden="true"></div>
+      <!-- Вертикальная линия: Слева на мобильном (left-6), по центру на десктопе (sm:left-1/2) -->
+      <div class="absolute left-6 sm:left-1/2 -ml-px h-full w-0.5 bg-slate-200" aria-hidden="true"></div>
 
-      <div class="space-y-12">
+      <div class="space-y-8 sm:space-y-12">
         <% @roadmap_data[:steps].each_with_index do |step, index| %>
-          <div class="relative flex items-center group cursor-pointer"
+          <div class="relative flex flex-col sm:flex-row items-start sm:items-center group cursor-pointer"
                data-action="click->roadmap-drawer#open"
                data-title="<%= step[:title] %>"
                data-description="<%= step[:description] %>"
                data-status="<%= step[:status] %>">
             
-            <!-- Левая часть (чётные) -->
-            <div class="flex-1 text-right pr-8 <%= index.even? ? 'block' : 'hidden sm:block sm:invisible' %>">
-              <% if index.even? %>
-                <h3 class="text-lg font-bold text-slate-900 group-hover:text-indigo-600 transition-colors"><%= step[:title] %></h3>
-                <p class="text-sm text-slate-500 mt-1 line-clamp-2">Нажмите для деталей</p>
-              <% end %>
-            </div>
-
-            <!-- Центральный маркер -->
-            <div class="absolute left-1/2 transform -translate-x-1/2 flex items-center justify-center">
+            <!-- Центральный маркер: Слева на мобильном, по центру на десктопе -->
+            <div class="absolute left-6 sm:left-1/2 transform -translate-x-1/2 flex items-center justify-center top-0 sm:top-auto pt-1 sm:pt-0">
               <% status_colors = case step[:status]
                  when 'done' then 'bg-green-500 ring-green-200'
                  when 'in_progress' then 'bg-amber-500 ring-amber-200'
                  else 'bg-slate-300 ring-slate-100'
                  end %>
               
-              <div class="w-8 h-8 rounded-full <%= status_colors %> ring-4 border-2 border-white shadow-sm flex items-center justify-center group-hover:scale-110 transition-transform duration-200 z-10">
+              <div class="w-8 h-8 rounded-full <%= status_colors %> ring-4 border-2 border-white shadow-sm flex items-center justify-center group-hover:scale-110 transition-transform duration-200 z-10 shrink-0">
                 <% if step[:status] == 'done' %>
                   <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
@@ -73,17 +65,28 @@
               </div>
             </div>
 
-            <!-- Правая часть (нечётные) -->
-            <div class="flex-1 pl-8 <%= index.odd? ? 'block' : 'hidden sm:block sm:invisible' %>">
+            <!-- DESKTOP CONTENT (Чередование лево/право) - Скрыто на мобильном -->
+            
+            <!-- Левая часть (для четных) -->
+            <div class="hidden sm:block flex-1 text-right pr-12">
+              <% if index.even? %>
+                <h3 class="text-lg font-bold text-slate-900 group-hover:text-indigo-600 transition-colors"><%= step[:title] %></h3>
+                <p class="text-sm text-slate-500 mt-1 line-clamp-2">Нажмите для деталей</p>
+              <% end %>
+            </div>
+
+            <!-- Правая часть (для нечетных) -->
+            <div class="hidden sm:block flex-1 pl-12 text-left">
               <% if index.odd? %>
                 <h3 class="text-lg font-bold text-slate-900 group-hover:text-indigo-600 transition-colors"><%= step[:title] %></h3>
                  <p class="text-sm text-slate-500 mt-1 line-clamp-2">Нажмите для деталей</p>
               <% end %>
             </div>
             
-            <!-- Мобильная адаптация: всегда текст справа, если экран маленький -->
-            <div class="flex-1 pl-8 sm:hidden mt-2 <%= index.even? ? 'block' : 'hidden' %>">
-               <h3 class="text-lg font-bold text-slate-900"><%= step[:title] %></h3>
+            <!-- MOBILE CONTENT (Всегда справа от маркера) - Видно только на мобильном -->
+            <div class="block sm:hidden pl-16 w-full min-h-[40px] flex flex-col justify-center">
+               <h3 class="text-lg font-bold text-slate-900 group-hover:text-indigo-600"><%= step[:title] %></h3>
+               <p class="text-sm text-slate-500 mt-0.5 line-clamp-2">Нажмите для деталей</p>
             </div>
 
           </div>
@@ -91,8 +94,8 @@
         
         <!-- Финиш -->
         <div class="relative flex items-center justify-center pt-8">
-           <div class="absolute left-1/2 -ml-px top-0 h-8 w-0.5 bg-slate-200"></div>
-           <div class="relative z-10 bg-indigo-600 text-white px-6 py-2 rounded-full font-bold shadow-lg ring-4 ring-indigo-100">
+           <div class="absolute left-6 sm:left-1/2 -ml-px top-0 h-8 w-0.5 bg-slate-200"></div>
+           <div class="relative z-10 bg-indigo-600 text-white px-6 py-2 rounded-full font-bold shadow-lg ring-4 ring-indigo-100 ml-12 sm:ml-0">
              Профессионал
            </div>
         </div>
@@ -109,7 +112,7 @@
          data-action="click->roadmap-drawer#close"
          class="fixed inset-0 bg-slate-900/50 transition-opacity duration-500 ease-in-out opacity-0 backdrop-blur-sm"></div>
 
-    <div class="fixed inset-0 overflow-hidden">
+    <div class="fixed inset-0 overflow-hidden pointer-events-none">
       <div class="absolute inset-0 overflow-hidden">
         <div class="pointer-events-none fixed inset-y-0 right-0 flex max-w-full pl-10">
           <!-- Panel -->
@@ -122,15 +125,6 @@
                   <h2 data-roadmap-drawer-target="title" class="text-xl font-bold leading-6 text-white" id="slide-over-title">
                     Заголовок навыка
                   </h2>
-                  <div class="ml-3 flex h-7 items-center">
-                    <button type="button" data-action="click->roadmap-drawer#close" class="relative rounded-md text-indigo-200 hover:text-white focus:outline-none focus:ring-2 focus:ring-white">
-                      <span class="absolute -inset-2.5"></span>
-                      <span class="sr-only">Закрыть</span>
-                      <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-                      </svg>
-                    </button>
-                  </div>
                 </div>
                 <!-- Status Badge mock -->
                 <div class="mt-2">
