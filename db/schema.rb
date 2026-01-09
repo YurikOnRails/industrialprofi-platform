@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_01_08_043522) do
+ActiveRecord::Schema[8.1].define(version: 2026_01_09_032351) do
   create_table "action_text_rich_texts", force: :cascade do |t|
     t.text "body"
     t.datetime "created_at", null: false
@@ -105,9 +105,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_08_043522) do
     t.string "key", null: false
     t.json "position_data"
     t.string "title", null: false
+    t.integer "topic_id"
     t.datetime "updated_at", null: false
     t.index ["category"], name: "index_skills_on_category"
     t.index ["key"], name: "index_skills_on_key", unique: true
+    t.index ["topic_id"], name: "index_skills_on_topic_id"
   end
 
   create_table "topics", force: :cascade do |t|
@@ -152,6 +154,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_08_043522) do
   add_foreign_key "memberships", "organizations"
   add_foreign_key "memberships", "users"
   add_foreign_key "sessions", "users"
+  add_foreign_key "skills", "topics"
   add_foreign_key "topics", "roadmaps"
   add_foreign_key "user_progresses", "skills"
   add_foreign_key "user_progresses", "users"
