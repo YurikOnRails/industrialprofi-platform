@@ -11,7 +11,9 @@ class Avo::Resources::Skill < Avo::BaseResource
     field :topic, as: :belongs_to
     
     field :category, as: :text, help: "Например: basics, advanced, tools (используется для цвета)"
+    field :difficulty, as: :number, min: 1, max: 5
     field :estimated_hours, as: :number
+    field :position, as: :number, hide_on: [:show]
 
     field :content, as: :trix, always_show: true
     
