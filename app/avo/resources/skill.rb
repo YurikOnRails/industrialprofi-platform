@@ -1,19 +1,20 @@
 class Avo::Resources::Skill < Avo::BaseResource
   self.title = :title
-  self.includes = []
+  self.includes = [:topic]
+  self.search_query = -> { scope.ransack(title_cont: params[:q], key_cont: params[:q], m: "or").result(distinct: false) }
 
   def fields
     field :id, as: :id
-    field :title, as: :text
-    field :key, as: :text, help: "Уникальный ключ URL"
+    field :title, as: :text, link_to_resource: true
+    field :key, as: :text, help: "Unique URL key (slug)", hide_on: [:index]
+    
+    field :topic, as: :belongs_to
+    
+    field :category, as: :text, help: "Например: basics, advanced, tools (используется для цвета)"
+    field :estimated_hours, as: :number
 
-    # Интеграция с Trix для контента (ActionText) (поле content не в базе, а в rich_text)
     field :content, as: :trix, always_show: true
-
-    field :category, as: :text
-    field :difficulty, as: :number
-
-    # Поля position_data JSON
-    field :position_data, as: :code, language: "json"
+    
+    field :position_data, as: :code, language: 'json', hide_on: [:index]
   end
 end

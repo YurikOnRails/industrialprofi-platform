@@ -1,3 +1,3 @@
 class Roadmap < ApplicationRecord
-  has_many :topics, dependent: :destroy
+  has_many :topics, -> { order(:position) }, dependent: :destroy
 end
