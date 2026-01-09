@@ -49,17 +49,20 @@ Avo.configure do |config|
   config.per_page = 24
   config.per_page_steps = [12, 24, 48, 96]
   
-  # Отключаем branding (можно включить для отображения логотипа)
-  config.branding = {
-    colors: {
-      background: "248 246 242",
-      400 => "#6B7280",
-      500 => "#374151",
-      600 => "#1F2937",
-    },
-    chart_colors: ["#0EA5E9", "#22C55E", "#F59E0B", "#EF4444", "#8B5CF6", "#EC4899"],
-    logo: "/logo.png",
-    logomark: "/logomark.png",
-    placeholder: "/placeholder.svg",
-  }
+  # === BRANDING ===
+  # Если хотите кастомные логотипы, раскомментируйте и добавьте файлы в app/assets/images/
+  # config.branding = {
+  #   colors: {
+  #     background: "248 246 242",
+  #     100 => "#CEE7F8",
+  #     400 => "#399EE5",
+  #     500 => "#0886DE",
+  #     600 => "#066BB2",
+  #   },
+  #   chart_colors: ["#0B8AE2", "#34C683", "#2AB1EE", "#34C6A8"],
+  #   logo: "/logo.png",
+  #   logomark: "/logomark.png",
+  #   placeholder: "/placeholder.svg",
+  #   favicon: "/favicon.ico"
+  # }
 end
