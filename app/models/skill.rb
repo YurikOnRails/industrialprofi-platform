@@ -14,8 +14,18 @@ class Skill < ApplicationRecord
             format: { with: /\A[a-z0-9_-]+\z/, message: "только строчные латинские буквы, цифры, дефис и подчеркивание" }
   validates :title, presence: true
   validates :category, presence: true
-  validates :difficulty, numericality: { only_integer: true, in: 1..5 }, allow_nil: true
-  validates :estimated_hours, numericality: { only_integer: true, greater_than: 0 }, allow_nil: true
+  validates :estimated_hours, numericality: { greater_than_or_equal_to: 0 }, allow_nil: true
+  validates :difficulty, numericality: { only_integer: true, greater_than_or_equal_to: 1, less_than_or_equal_to: 5 }
+  
+  # === RANSACK CONFIGURATION ===
+  # Разрешенные атрибуты для поиска через Ransack
+  def self.ransackable_attributes(auth_object = nil)
+    ["id", "key", "title", "category", "difficulty", "estimated_hours", "position", "created_at", "updated_at"]
+  end
+  
+  def self.ransackable_associations(auth_object = nil)
+    ["topic", "user_progresses"]
+  end
 
   # Скоупы для удобной работы
   scope :ordered, -> { order(:position, :title) }

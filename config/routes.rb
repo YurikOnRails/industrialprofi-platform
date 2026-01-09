@@ -1,5 +1,8 @@
 Rails.application.routes.draw do
-  mount_avo
+  # Монтируем Avo Engine (админ-панель)
+  # Аутентификация и авторизация настроены в config/initializers/avo.rb
+  mount Avo::Engine, at: Avo.configuration.root_path
+  
   # Ресурсы организаций, сессий и паролей
   resources :organizations
   resource :session
