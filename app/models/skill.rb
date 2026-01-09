@@ -16,15 +16,15 @@ class Skill < ApplicationRecord
   validates :category, presence: true
   validates :estimated_hours, numericality: { greater_than_or_equal_to: 0 }, allow_nil: true
   validates :difficulty, numericality: { only_integer: true, greater_than_or_equal_to: 1, less_than_or_equal_to: 5 }
-  
+
   # === RANSACK CONFIGURATION ===
   # Разрешенные атрибуты для поиска через Ransack
   def self.ransackable_attributes(auth_object = nil)
-    ["id", "key", "title", "category", "difficulty", "estimated_hours", "position", "created_at", "updated_at"]
+    [ "id", "key", "title", "category", "difficulty", "estimated_hours", "position", "created_at", "updated_at" ]
   end
-  
+
   def self.ransackable_associations(auth_object = nil)
-    ["topic", "user_progresses"]
+    [ "topic", "user_progresses" ]
   end
 
   # Скоупы для удобной работы

@@ -16,13 +16,13 @@ class Membership < ApplicationRecord
   # Scopes
   scope :admins, -> { where(role: :admin) }
   scope :members, -> { where(role: :member) }
-  
+
   # === RANSACK CONFIGURATION ===
   def self.ransackable_attributes(auth_object = nil)
-    ["id", "role", "created_at", "updated_at"]
+    [ "id", "role", "created_at", "updated_at" ]
   end
-  
+
   def self.ransackable_associations(auth_object = nil)
-    ["user", "organization"]
+    [ "user", "organization" ]
   end
 end

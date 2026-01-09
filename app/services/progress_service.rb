@@ -15,7 +15,7 @@ class ProgressService
   # Возвращает обновленный объект прогресса
   def toggle_completion!(skill)
     progress = @user.user_progresses.find_or_initialize_by(skill: skill)
-    
+
     if progress.completed? || progress.submitted?
       # Если уже готово - сбрасываем (или делаем логику "нельзя отменить", зависит от требований)
       # Пока разрешаем сбрасывать в ноль
@@ -40,9 +40,9 @@ class ProgressService
     completed_skills = @user.user_progresses
                             .joins(skill: :topic)
                             .where(topics: { roadmap_id: roadmap.id })
-                            .where(status: [:submitted, :completed])
+                            .where(status: [ :submitted, :completed ])
                             .count
-    
+
     (completed_skills.to_f / total_skills * 100).round
   end
 end

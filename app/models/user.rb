@@ -4,22 +4,22 @@ class User < ApplicationRecord
   has_many :memberships, dependent: :destroy
   has_many :organizations, through: :memberships
   has_many :user_progresses, dependent: :destroy
-  
+
   # Active Storage для аватарок с максимальным сжатием
   has_one_attached :avatar do |attachable|
     # Предельно маленькие размеры для минимума памяти
     # thumb - для списков в AVO (32x32, quality 70)
-    attachable.variant :thumb, resize_to_fill: [32, 32, { crop: :center }], 
+    attachable.variant :thumb, resize_to_fill: [ 32, 32, { crop: :center } ],
                                preprocessed: true,
                                saver: { quality: 70, strip: true }
-    
+
     # small - для карточек (64x64, quality 75)
-    attachable.variant :small, resize_to_fill: [64, 64, { crop: :center }],
+    attachable.variant :small, resize_to_fill: [ 64, 64, { crop: :center } ],
                                preprocessed: true,
                                saver: { quality: 75, strip: true }
-    
+
     # medium - для профилей (96x96, quality 80)
-    attachable.variant :medium, resize_to_fill: [96, 96, { crop: :center }],
+    attachable.variant :medium, resize_to_fill: [ 96, 96, { crop: :center } ],
                                 preprocessed: true,
                                 saver: { quality: 80, strip: true }
   end
@@ -27,34 +27,34 @@ class User < ApplicationRecord
   normalizes :email_address, with: ->(e) { e.strip.downcase }
 
   validates :email_address, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP }
-  
+
   # Валидация аватарки
   validate :avatar_validation
-  
+
   private
-  
+
   def avatar_validation
     return unless avatar.attached?
-    
+
     # Только изображения
     unless avatar.content_type.in?(%w[image/jpeg image/jpg image/png image/gif image/webp])
-      errors.add(:avatar, 'должен быть изображением (JPG, PNG, GIF, WebP)')
+      errors.add(:avatar, "должен быть изображением (JPG, PNG, GIF, WebP)")
     end
-    
+
     # Максимум 2 МБ (для минимизации нагрузки)
     if avatar.byte_size > 2.megabytes
-      errors.add(:avatar, 'не должен превышать 2 МБ')
+      errors.add(:avatar, "не должен превышать 2 МБ")
     end
   end
-  
+
   # === RANSACK CONFIGURATION ===
   # Разрешенные атрибуты для поиска (исключаем password_digest!)
   def self.ransackable_attributes(auth_object = nil)
-    ["id", "email_address", "super_admin", "created_at", "updated_at"]
+    [ "id", "email_address", "super_admin", "created_at", "updated_at" ]
   end
-  
+
   def self.ransackable_associations(auth_object = nil)
-    ["sessions", "memberships", "organizations", "user_progresses"]
+    [ "sessions", "memberships", "organizations", "user_progresses" ]
   end
 
   # === HELPER МЕТОДЫ ДЛЯ ПРОВЕРКИ СТАТУСА ===
