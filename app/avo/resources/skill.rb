@@ -1,7 +1,7 @@
 class Avo::Resources::Skill < Avo::BaseResource
   self.title = :title
   self.includes = [:topic]
-  self.search_query = -> { scope.ransack(title_cont: params[:q], key_cont: params[:q], m: "or").result(distinct: false) }
+  # self.search_query = -> { scope.ransack(title_cont: params[:q], key_cont: params[:q], m: "or").result(distinct: false) }
 
   def fields
     field :id, as: :id
