@@ -3,7 +3,7 @@
 Avo.configure do |config|
   # Путь к админке
   config.root_path = "/avo"
-  
+
   # === АВТОРИЗАЦИЯ ===
   # Используем Current.user для получения текущего пользователя
   # Это работает с вашей кастомной системой аутентификации
@@ -41,14 +41,14 @@ Avo.configure do |config|
   # === ДОПОЛНИТЕЛЬНЫЕ НАСТРОЙКИ ===
   # Кликабельные строки для быстрого просмотра
   config.click_row_to_view_record = true
-  
+
   # ID ссылки на ресурс
   config.id_links_to_resource = true
-  
+
   # Количество элементов на странице
   config.per_page = 24
-  config.per_page_steps = [12, 24, 48, 96]
-  
+  config.per_page_steps = [ 12, 24, 48, 96 ]
+
   # === BRANDING ===
   # Если хотите кастомные логотипы, раскомментируйте и добавьте файлы в app/assets/images/
   # config.branding = {
