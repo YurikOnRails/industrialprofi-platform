@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_01_09_040435) do
+ActiveRecord::Schema[8.1].define(version: 2026_01_09_233703) do
   create_table "action_text_rich_texts", force: :cascade do |t|
     t.text "body"
     t.datetime "created_at", null: false
@@ -83,7 +83,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_09_040435) do
     t.datetime "created_at", null: false
     t.text "description"
     t.string "slug"
-    t.string "svg_filename"
     t.string "title"
     t.datetime "updated_at", null: false
   end
@@ -97,19 +96,35 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_09_040435) do
     t.index ["user_id"], name: "index_sessions_on_user_id"
   end
 
+  create_table "skill_edges", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "edge_type", default: "prerequisite", null: false
+    t.integer "roadmap_id", null: false
+    t.integer "source_skill_id", null: false
+    t.integer "target_skill_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["roadmap_id"], name: "index_skill_edges_on_roadmap_id"
+    t.index ["source_skill_id", "target_skill_id"], name: "index_skill_edges_on_source_and_target", unique: true
+    t.index ["source_skill_id"], name: "index_skill_edges_on_source_skill_id"
+    t.index ["target_skill_id"], name: "index_skill_edges_on_target_skill_id"
+  end
+
   create_table "skills", force: :cascade do |t|
     t.string "category"
+    t.text "content"
     t.datetime "created_at", null: false
     t.integer "difficulty", default: 1
     t.integer "estimated_hours"
     t.string "key", null: false
     t.integer "position"
     t.json "position_data"
+    t.integer "roadmap_id"
     t.string "title", null: false
     t.integer "topic_id"
     t.datetime "updated_at", null: false
     t.index ["category"], name: "index_skills_on_category"
     t.index ["key"], name: "index_skills_on_key", unique: true
+    t.index ["roadmap_id"], name: "index_skills_on_roadmap_id"
     t.index ["topic_id"], name: "index_skills_on_topic_id"
   end
 
@@ -155,6 +170,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_09_040435) do
   add_foreign_key "memberships", "organizations"
   add_foreign_key "memberships", "users"
   add_foreign_key "sessions", "users"
+  add_foreign_key "skill_edges", "roadmaps"
+  add_foreign_key "skill_edges", "skills", column: "source_skill_id"
+  add_foreign_key "skill_edges", "skills", column: "target_skill_id"
+  add_foreign_key "skills", "roadmaps"
   add_foreign_key "skills", "topics"
   add_foreign_key "topics", "roadmaps"
   add_foreign_key "user_progresses", "skills"

@@ -1,0 +1,28 @@
+{
+    "name": "industrialprofi-platform",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "dev": "bin/vite dev",
+        "build": "bin/vite build",
+        "preview": "vite preview"
+    },
+    "dependencies": {
+        "@inertiajs/react": "^1.0.0",
+        "@rails/actioncable": "^7.0.0",
+        "@rails/activestorage": "^7.0.0",
+        "react": "^18.2.0",
+        "react-dom": "^18.2.0",
+        "react-markdown": "^9.0.0",
+        "reactflow": "^11.10.0",
+        "remark-gfm": "^4.0.0"
+    },
+    "devDependencies": {
+        "@vitejs/plugin-react": "^4.2.0",
+        "autoprefixer": "^10.4.16",
+        "postcss": "^8.4.32",
+        "tailwindcss": "^3.4.0",
+        "vite": "^5.4.21",
+        "vite-plugin-ruby": "^5.1.2"
+    }
+}
