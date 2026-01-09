@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_01_09_032351) do
+ActiveRecord::Schema[8.1].define(version: 2026_01_09_040435) do
   create_table "action_text_rich_texts", force: :cascade do |t|
     t.text "body"
     t.datetime "created_at", null: false
@@ -103,6 +103,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_09_032351) do
     t.integer "difficulty", default: 1
     t.integer "estimated_hours"
     t.string "key", null: false
+    t.integer "position"
     t.json "position_data"
     t.string "title", null: false
     t.integer "topic_id"
