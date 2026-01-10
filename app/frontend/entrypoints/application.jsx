@@ -2,6 +2,8 @@ import React from 'react'
 import { createRoot } from 'react-dom/client'
 import { createInertiaApp } from '@inertiajs/react'
 
+// Импорт CSS для Tailwind и React Flow
+import './application.css'
 // Динамический импорт страниц
 const pages = import.meta.glob('../Pages/**/*.jsx', { eager: true })
 
