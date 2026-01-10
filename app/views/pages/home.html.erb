@@ -9,7 +9,10 @@
   <%= csrf_meta_tags %>
   <%= csp_meta_tag %>
 
-  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Vite CSS (Tailwind) -->
+  <%= vite_client_tag %>
+  <%= vite_stylesheet_tag 'application.css', dir: 'entrypoints' %>
+
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
     body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
@@ -39,7 +42,7 @@
               
               <!-- Красивая кнопка: Дорожные карты -->
               <li>
-                <%= link_to roadmaps_path, class: "relative inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold text-sm shadow-md hover:shadow-lg hover:from-indigo-700 hover:to-purple-700 transition-all transform hover:-translate-y-0.5" do %>
+                <%= link_to catalog_roadmaps_path, class: "relative inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold text-sm shadow-md hover:shadow-lg hover:from-indigo-700 hover:to-purple-700 transition-all transform hover:-translate-y-0.5" do %>
                   <!-- Иконка карты -->
                   <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0  013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
@@ -95,7 +98,7 @@
             </p>
             <div class="mt-12 flex flex-col sm:flex-row items-center gap-4">
               <!-- Ссылка на действие меняется в зависимости от авторизации -->
-              <a href="<%= authenticated? ? plc_developer_path : new_session_path %>" class="w-full sm:w-auto text-center rounded-xl bg-indigo-600 px-10 py-5 text-lg font-bold text-white shadow-xl shadow-indigo-200 hover:bg-indigo-700 transition-all">
+              <a href="<%= authenticated? ? catalog_roadmaps_path : new_session_path %>" class="w-full sm:w-auto text-center rounded-xl bg-indigo-600 px-10 py-5 text-lg font-bold text-white shadow-xl shadow-indigo-200 hover:bg-indigo-700 transition-all">
                 Попробовать бесплатно
               </a>
               <p class="text-sm text-slate-400 font-medium italic">

@@ -23,5 +23,8 @@ module TestMermaid
     #
     # config.time_zone = "Central Time (US & Canada)"
     # config.eager_load_paths << Rails.root.join("extras")
+
+    # Inertia.js middleware для связи Rails и React
+    config.middleware.use InertiaRails::Middleware
   end
 end

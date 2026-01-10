@@ -1,101 +1,93 @@
-# Контроллер для отображения интерактивной дорожной карты программиста ПЛК
+# Контроллер для отображения интерактивной дорожной карты с React Flow
 class RoadmapsController < ApplicationController
-  # Разрешаем неавторизованный доступ к просмотру карты
-  allow_unauthenticated_access
+  # Разрешаем неавторизованный доступ к просмотру карт
+  allow_unauthenticated_access only: [:catalog, :show]
 
-  # GET /roadmaps
-  # Каталог всех дорожных карт (выбор профессии)
+  # GET /roadmaps/catalog - каталог всех дорожных карт
   def catalog
-    # Кэшируем страницу в браузере на 5 минут, чтобы разгрузить сервер от Turbo-запросов
-    expires_in 5.minutes, public: true
-    # Здесь можно добавить логику для загрузки доступных карт из БД
-    # Пока статический контент
+    roadmaps = Roadmap.includes(:topics, :skills).all
+    
+    render inertia: "Roadmaps/Catalog", props: {
+      roadmaps: roadmaps.map { |r| roadmap_summary(r) }
+    }
   end
 
-  # GET /plc-developer
-  # Отображает основную страницу с SVG-картой для ПЛК программиста
-  def index
-    # Загружаем все навыки для передачи в JS
-    @skill_nodes = Skill.all
-  end
-
-  # GET /plc-developer/skills/:key
-  # Возвращает детальную информацию о конкретном навыке через Turbo Frame
+  # GET /roadmaps/:slug - отображение конкретной дорожной карты
   def show
-    # Ищем навык по ключу (например 'modbus')
-    @skill_node = Skill.find_by!(key: params[:key])
-
-    # Рендерим только паршел для Turbo Frame (без layout)
-    render partial: "skill_details", locals: { skill: @skill_node }
-  rescue ActiveRecord::RecordNotFound
-    # Если навык не найден, показываем заглушку
-    render partial: "skill_not_found", status: :not_found
+    roadmap = Roadmap.includes(
+      skills: [:topic, :user_progresses], 
+      topics: :skills, 
+      skill_edges: [:source_skill, :target_skill]
+    ).find_by!(slug: params[:slug])
+    
+    # Получаем прогресс текущего пользователя (если авторизован)
+    user_progress = if authenticated?
+      UserProgress.where(user: Current.user, skill_id: roadmap.all_skills.pluck(:id))
+                   .index_by(&:skill_id)
+                   .transform_values { |p| { status: p.status, completedAt: p.completed_at } }
+    else
+      {}
+    end
+    
+    render inertia: "Roadmaps/Show", props: {
+      roadmap: {
+        id: roadmap.id,
+        title: roadmap.title,
+        description: roadmap.description,
+        slug: roadmap.slug
+      },
+      graph: roadmap.to_react_flow_data,
+      userProgress: user_progress,
+      authenticated: authenticated?,
+      highlightSkillKey: params[:skill] # Для глубоких ссылок
+    }
   end
 
-  # GET /roadmaps/:profession_id
-  # Показ дорожной карты конкретной профессии (Timeline style)
-  def show_profession
-    @profession_id = params[:profession_id]
+  # GET /roadmaps/:id/edit_layout - визуальный редактор позиций (только для админов)
+  def edit_layout
+    # Проверка прав доступа
+    redirect_to root_path, alert: "Доступ запрещён" unless Current.user&.super_admin?
+    
+    roadmap = Roadmap.includes(:skills, :skill_edges).find(params[:id])
+    
+    render inertia: "Roadmaps/LayoutEditor", props: {
+      roadmap: {
+        id: roadmap.id,
+        title: roadmap.title
+      },
+      graph: roadmap.to_react_flow_data
+    }
+  end
 
-    if @profession_id == "plc-developer"
-      redirect_to plc_developer_path
-      return
+  # PATCH /roadmaps/:id/update_positions - сохранение позиций узлов
+  def update_positions
+    redirect_to root_path, alert: "Доступ запрещён" unless Current.user&.super_admin?
+    
+    roadmap = Roadmap.find(params[:id])
+    positions = params[:positions] # { skill_key: { x: 100, y: 200 }, ... }
+    
+    Skill.transaction do
+      positions.each do |skill_key, position|
+        skill = roadmap.all_skills.find_by!(key: skill_key)
+        skill.update!(position_data: position)
+      end
     end
-
-    @roadmap_data = get_mockup_data(@profession_id)
-
-    # Кэшируем результат на 5 минут
-    expires_in 5.minutes, public: true
+    
+    head :ok
+  rescue => e
+    render json: { error: e.message }, status: :unprocessable_entity
   end
 
   private
 
-  def get_mockup_data(profession_id)
-    # Общие данные
-    common_structure = [
-      {
-        title: "Введение в профессию",
-        description: "<p>Роль специалиста на современном предприятии. Обязанности, карьерный трек и техника безопасности.</p>",
-        status: "done",
-        resources: [ { title: "Видео-лекция", url: "#" } ]
-      }
-    ]
-
-    case profession_id
-    when "industrial-electrician"
-      {
-        title: "Промышленный электрик",
-        description: "Мастер по монтажу, обслуживанию и ремонту электрооборудования.",
-        steps: [
-          { title: "Основы электротехники", description: "<p>Закон Ома, Кирхгофа. Мощность, ток, напряжение. Переменный и постоянный ток.</p>", status: "done" },
-          { title: "Чтение электросхем", description: "<p>Условные графические обозначения (УГО). Принципиальные, монтажные и однолинейные схемы.</p>", status: "done" },
-          { title: "Электробезопасность", description: "<p>Группы допуска (II-V). Средства индивидуальной защиты (СИЗ). Заземление и зануление.</p>", status: "in_progress" },
-          { title: "Монтажный инструмент", description: "<p>Работа с мультиметром, мегаомметром. Обжим наконечников, маркировка проводов, работа с шинами.</p>", status: "pending" },
-          { title: "Пускорегулирующая аппаратура", description: "<p>Контакторы, автоматические выключатели, УЗО, тепловые реле. Принцип действия и выбор номинала.</p>", status: "pending" },
-          { title: "Электродвигатели", description: "<p>Асинхронные двигатели с короткозамкнутым ротором. Схемы подключения «Звезда» и «Треугольник». Поиск неисправностей.</p>", status: "pending" },
-          { title: "Частотные преобразователи (ПЧ)", description: "<p>Базовая настройка ПЧ для управления скоростью двигателя (Danfoss, Schneider, Delta).</p>", status: "pending" }
-        ]
-      }
-    when "safety-engineer"
-      {
-        title: "Специалист по Охране Труда",
-        description: "Обеспечение безопасности на производстве.",
-        steps: common_structure + [
-          { title: "Законодательная база", description: "<p>Трудовой кодекс РФ. Приказы Минтруда. Ответственность работодателя и работника.</p>", status: "in_progress" },
-          { title: "Спецоценка условий труда (СОУТ)", description: "<p>Классы вредности. Компенсации и льготы.</p>", status: "pending" },
-          { title: "Расследование несчастных случаев", description: "<p>Порядок действий, оформление акта Н-1.</p>", status: "pending" }
-        ]
-      }
-    else
-      # Дефолтная заглушка
-      {
-        title: profession_id.humanize.titleize,
-        description: "Эта дорожная карта находится в активной разработке методистами.",
-        steps: common_structure + [
-          { title: "Базовый модуль", description: "<p>Изучение основных понятий и терминологии.</p>", status: "pending" },
-          { title: "Профессиональный модуль", description: "<p>Углубленное изучение технологий.</p>", status: "pending" }
-        ]
-      }
-    end
+  def roadmap_summary(roadmap)
+    {
+      id: roadmap.id,
+      title: roadmap.title,
+      slug: roadmap.slug,
+      description: roadmap.description,
+      skillsCount: roadmap.all_skills.count,
+      topicsCount: roadmap.topics.count
+    }
   end
 end
