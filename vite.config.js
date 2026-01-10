@@ -6,9 +6,7 @@ export default defineConfig({
     plugins: [
         RubyPlugin(),
         react({
-            // Явно включаем JSX Runtime
             jsxRuntime: 'automatic',
-            // Включаем Fast Refresh
             fastRefresh: true,
         }),
     ],
