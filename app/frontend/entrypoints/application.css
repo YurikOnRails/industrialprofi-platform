@@ -1,13 +1,12 @@
+/* Импорты должны быть ПЕРВЫМИ */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+@import 'reactflow/dist/style.css';
+
+/* Tailwind директивы */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* Подключаем Google Fonts - Inter */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
-
-/* React Flow базовые стили */
-@import 'reactflow/dist/style.css';
-
 body {
-    font-family: 'Inter', system-ui, sans-serif;
+    font-family: 'Inter', sans-serif;
 }

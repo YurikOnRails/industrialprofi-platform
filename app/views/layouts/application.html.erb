@@ -23,14 +23,12 @@
 
     <%# Vite asset tags для CSS и JS %>
     <%= vite_client_tag %>
-    <%= vite_stylesheet_tag 'application' %>
-    <%= vite_javascript_tag 'application' %>
+    <%= vite_stylesheet_tag 'application.css', dir: 'entrypoints' %>
+    <%= vite_javascript_tag 'application.jsx', dir: 'entrypoints' %>
   </head>
 
   <body class="bg-slate-50">
     <%# Inertia.js требует специальный div с data-page %>
     <%= tag.div id: 'app', data: { page: inertia_page.to_json } %>
-  </body>
-
   </body>
 </html>

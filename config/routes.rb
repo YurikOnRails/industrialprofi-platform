@@ -1,4 +1,7 @@
 Rails.application.routes.draw do
+  # Test route для проверки React + Inertia
+  get '/test-react', to: 'test#show'
+  
   # Монтируем Avo Engine (админ-панель)
   # Аутентификация и авторизация настроены в config/initializers/avo.rb
   mount Avo::Engine, at: Avo.configuration.root_path

@@ -5,11 +5,11 @@ import react from '@vitejs/plugin-react'
 export default defineConfig({
     plugins: [
         RubyPlugin(),
-        react(),
+        react({
+            // Явно включаем JSX Runtime
+            jsxRuntime: 'automatic',
+            // Включаем Fast Refresh
+            fastRefresh: true,
+        }),
     ],
-    server: {
-        hmr: {
-            host: 'localhost',
-        },
-    },
 })
