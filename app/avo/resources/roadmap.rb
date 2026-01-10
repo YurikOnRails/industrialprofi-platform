@@ -1,6 +1,6 @@
 class Avo::Resources::Roadmap < Avo::BaseResource
   self.title = :title
-  self.includes = [ :topics ]
+  self.includes = [:topics, :skills, :skill_edges]
 
   # Поиск по названию и slug
   self.search = {
@@ -30,7 +30,7 @@ class Avo::Resources::Roadmap < Avo::BaseResource
       as: :text,
       required: true,
       help: "URL-адрес для roadmap (например: plc-programmer)",
-      hide_on: [ :index ]
+      hide_on: [:index]
 
     # Описание
     field :description,
@@ -39,13 +39,31 @@ class Avo::Resources::Roadmap < Avo::BaseResource
       help: "Краткое описание дорожной карты"
 
     # Даты создания и обновления
-    field :created_at, as: :date_time, only_on: [ :show ]
-    field :updated_at, as: :date_time, only_on: [ :show ]
+    field :created_at, as: :date_time, only_on: [:show]
+    field :updated_at, as: :date_time, only_on: [:show]
 
     # Связи
     field :topics,
       as: :has_many,
       searchable: true,
       help: "Темы и разделы этой дорожной карты"
+    
+    # Прямые навыки (не через topics)
+    field :skills,
+      as: :has_many,
+      searchable: true,
+      help: "Навыки, принадлежащие этой карте напрямую (без привязки к темам)"
+    
+    # Связи между навыками (граф)
+    field :skill_edges,
+      as: :has_many,
+      searchable: true,
+      help: "Связи между навыками (пререквизиты, зависимости)"
+  end
+  
+  # === ДЕЙСТВИЯ (ACTIONS) ===
+  def actions
+    action Avo::Actions::OpenLayoutEditor
   end
 end
+
