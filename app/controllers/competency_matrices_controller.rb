@@ -90,7 +90,12 @@ class CompetencyMatricesController < ApplicationController
   end
 
   def filter_params
-    params.permit(:position, :category_id, :role, :show_gaps)
+    {
+      role: params[:role],
+      category_id: params[:category_id],
+      position: params[:position],
+      show_gaps: params[:show_gaps]
+    }
   end
 
   def competency_params
