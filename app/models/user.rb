@@ -107,31 +107,47 @@ class User < ApplicationRecord
   end
 
   # === МЕТОДЫ ДЛЯ DASHBOARD ===
+  # Примечание: Базовая статистика вынесена в UserStatisticsService
 
-  # Количество навыков, ожидающих подтверждения
-  def pending_verification_count
-    user_progresses.pending_verification.count
-  end
-
-  # Средняя сложность изученных навыков
-  def average_skill_difficulty
-    completed_progresses = user_progresses.completed.includes(:skill)
-    return 0 if completed_progresses.empty?
-
-    total_difficulty = completed_progresses.sum { |progress| progress.skill.difficulty }
-    (total_difficulty.to_f / completed_progresses.count).round(1)
-  end
-
-  # Роадмапы, по которым есть прогресс
+  # Роадмапы, по которым есть прогресс (оптимизированный запрос)
   def active_roadmaps
     Roadmap.joins(topics: { skills: :user_progresses })
            .where(user_progresses: { user_id: id })
            .distinct
-           .includes(:topics)
   end
 
-  # Процент прогресса по конкретному роадмапу
+  # Процент прогресса по конкретному роадмапу (оптимизированный запрос)
   def roadmap_progress(roadmap)
+    # Кешируем результат для избежания повторных запросов
+    @roadmap_progress ||= {}
+    @roadmap_progress[roadmap.id] ||= calculate_roadmap_progress(roadmap)
+  end
+
+  # Количество завершенных топиков в роадмапе
+  # Упрощенная версия для лучшей совместимости с SQLite
+  def completed_topics_in_roadmap(roadmap)
+    # Загружаем топики с навыками одним запросом (eager loading)
+    topics_with_skills = roadmap.topics.includes(:skills)
+    
+    # Получаем ID всех завершенных навыков пользователя в этом роадмапе
+    completed_skill_ids = user_progresses.completed
+                                         .joins(skill: :topic)
+                                         .where(topics: { roadmap_id: roadmap.id })
+                                         .pluck(:skill_id)
+    
+    # Считаем топики где все навыки завершены
+    topics_with_skills.count do |topic|
+      skill_ids = topic.skills.pluck(:id)
+      next false if skill_ids.empty?
+      
+      # Проверяем: все ли навыки топика в списке завершенных?
+      (skill_ids - completed_skill_ids).empty?
+    end
+  end
+
+  private
+
+  def calculate_roadmap_progress(roadmap)
     total_skills = roadmap.topics.joins(:skills).count('skills.id')
     return 0 if total_skills.zero?
 
@@ -142,29 +158,6 @@ class User < ApplicationRecord
 
     ((completed_skills.to_f / total_skills) * 100).round
   end
-
-  # Количество завершенных топиков в роадмапе
-  def completed_topics_in_roadmap(roadmap)
-    roadmap.topics.select do |topic|
-      topic_skills_count = topic.skills.count
-      next false if topic_skills_count.zero?
-
-      completed_count = user_progresses.completed
-                                       .where(skill_id: topic.skills.pluck(:id))
-                                       .count
-      completed_count == topic_skills_count
-    end.count
-  end
-
-  # Последние активности пользователя
-  def recent_activities(limit = 10)
-    user_progresses.where.not(status: :not_started)
-                   .order(updated_at: :desc)
-                   .limit(limit)
-                   .includes(:skill)
-  end
-
-  private
 
   def avatar_validation
     return unless avatar.attached?

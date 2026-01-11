@@ -67,8 +67,10 @@ class UserProgress < ApplicationRecord
   private
 
   def set_completed_at
-    if status == "submitted" && completed_at.nil?
+    # Используем символ вместо строки для сравнения
+    if submitted? && completed_at.nil?
       self.completed_at = Time.current
     end
   end
 end
+
