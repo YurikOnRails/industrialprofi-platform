@@ -14,8 +14,11 @@
   <style>
     body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
   </style>
+  
+  <%# JavaScript для Stimulus контроллеров %>
+  <%= javascript_importmap_tags %>
 </head>
-<body class="flex flex-col min-h-screen">
+<body class="flex flex-col min-h-screen" data-controller="mobile-menu">
 
   <!-- НАВИГАЦИЯ -->
   <header class="bg-white/90 backdrop-blur-md sticky top-0 z-50 border-b border-slate-200">
@@ -68,18 +71,78 @@
               <span>Личный кабинет</span>
             <% end %>
             
-            <%= button_to "Выход", session_path, method: :delete, class: "rounded-full bg-slate-100 px-6 py-3 text-sm font-bold text-slate-900 shadow-sm hover:bg-slate-200 transition" %>
+            <%= button_to "Выход", session_path, method: :delete, class: "hidden sm:block rounded-full bg-slate-100 px-6 py-3 text-sm font-bold text-slate-900 shadow-sm hover:bg-slate-200 transition" %>
           <% else %>
             <!-- Если гость -->
             <%= link_to "Войти", new_session_path, class: "hidden sm:block text-sm font-semibold text-slate-600 hover:text-indigo-600" %>
             
-            <%= link_to "Запросить демо", new_session_path, class: "rounded-full bg-slate-900 px-6 py-3 text-sm font-bold text-white shadow-lg hover:bg-slate-800 transition transform hover:-translate-y-0.5" %>
+            <%= link_to "Запросить демо", new_session_path, class: "hidden sm:block rounded-full bg-slate-900 px-6 py-3 text-sm font-bold text-white shadow-lg hover:bg-slate-800 transition transform hover:-translate-y-0.5" %>
           <% end %>
+          
+          <!-- Mobile Menu Button (Hamburger) -->
+          <button type="button" class="lg:hidden -m-2.5 inline-flex items-center justify-center rounded-md p-2.5 text-gray-700" data-action="click->mobile-menu#open">
+            <span class="sr-only">Открыть меню</span>
+            <svg class="size-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+            </svg>
+          </button>
         </div>
 
       </div>
     </div>
   </header>
+  
+  <!-- Mobile Menu Overlay & Panel - OUTSIDE header for proper z-index -->
+  <div data-mobile-menu-target="overlay" class="lg:hidden hidden" role="dialog" aria-modal="true">
+    <!-- Background backdrop with higher z-index -->
+    <div class="fixed inset-0 z-[60] bg-gray-900/80 transition-opacity" data-action="click->mobile-menu#close"></div>
+    
+    <!-- Mobile menu panel with highest z-index -->
+    <div data-mobile-menu-target="sidebar" class="fixed inset-y-0 right-0 z-[70] w-full overflow-y-auto bg-white px-6 py-6 sm:max-w-sm sm:ring-1 sm:ring-gray-900/10 transform translate-x-full transition-transform duration-300 ease-in-out">
+      <div class="flex items-center justify-between">
+        <a href="/" class="flex items-center gap-2">
+          <div class="bg-indigo-600 p-1.5 rounded-lg">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+            </svg>
+          </div>
+          <span class="text-xl font-black tracking-tight text-slate-900">industrial<span class="text-indigo-600">PROFI</span></span>
+        </a>
+        <button type="button" class="-m-2.5 rounded-md p-2.5 text-gray-700" data-action="click->mobile-menu#close">
+          <span class="sr-only">Закрыть меню</span>
+          <svg class="size-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      
+      <div class="mt-6 flow-root">
+        <div class="-my-6 divide-y divide-gray-500/10">
+          <div class="space-y-2 py-6">
+            <a href="#features" class="-mx-3 block rounded-lg px-3 py-2 text-base font-semibold text-gray-900 hover:bg-gray-50" data-action="click->mobile-menu#close">Возможности</a>
+            <a href="#how-it-works" class="-mx-3 block rounded-lg px-3 py-2 text-base font-semibold text-gray-900 hover:bg-gray-50" data-action="click->mobile-menu#close">Как это работает</a>
+            <a href="#pricing" class="-mx-3 block rounded-lg px-3 py-2 text-base font-semibold text-gray-900 hover:bg-gray-50" data-action="click->mobile-menu#close">Тарифы</a>
+            <a href="#faq" class="-mx-3 block rounded-lg px-3 py-2 text-base font-semibold text-gray-900 hover:bg-gray-50" data-action="click->mobile-menu#close">FAQ</a>
+            <%= link_to roadmaps_path, class: "-mx-3 block rounded-lg px-3 py-2 text-base font-semibold text-indigo-600 hover:bg-gray-50", data: { action: "click->mobile-menu#close" } do %>
+              🗺️ Дорожные карты
+            <% end %>
+          </div>
+          <div class="py-6">
+            <% if authenticated? %>
+              <%= link_to dashboard_path, class: "-mx-3 block rounded-lg px-3 py-2.5 text-base font-semibold text-gray-900 hover:bg-gray-50", data: { action: "click->mobile-menu#close" } do %>
+                👤 Личный кабинет
+              <% end %>
+              <%= button_to "Выход", session_path, method: :delete, class: "-mx-3 block rounded-lg px-3 py-2.5 text-base font-semibold text-red-600 hover:bg-gray-50" %>
+            <% else %>
+              <%= link_to "Войти", new_session_path, class: "-mx-3 block rounded-lg px-3 py-2.5 text-base font-semibold text-gray-900 hover:bg-gray-50" %>
+              <%= link_to "Запросить демо", new_session_path, class: "mt-4 block w-full text-center rounded-xl bg-indigo-600 px-4 py-3 text-base font-bold text-white shadow-lg hover:bg-indigo-700" %>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
 
   <main class="flex-grow">
     
