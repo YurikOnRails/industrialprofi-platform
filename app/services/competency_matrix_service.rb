@@ -33,7 +33,7 @@ class CompetencyMatrixService
     progresses = UserProgress.where(user: user, skill_id: skills.pluck(:id))
     
     {
-      achieved: progresses.where('competency_level >= 3').count,
+      achieved: progresses.achieved.count,
       total: skills.count,
       expiring_soon: progresses.expiring_soon.count,
       expired: progresses.expired.count
@@ -52,7 +52,7 @@ class CompetencyMatrixService
       
       requirements.each do |req|
         progress = employee_progresses[req.skill_id]
-        current_level = progress&.competency_level || 0
+        current_level = progress&.competency_level_value || 0
         
         if current_level < req.required_level
           gaps << {
@@ -112,15 +112,15 @@ class CompetencyMatrixService
     all_progresses = competencies_map.values.flat_map(&:values)
     
     # Фильтруем только записи с компетенциями (уровень > 0)
-    progresses_with_competency = all_progresses.select { |p| p.competency_level.to_i > 0 }
+    progresses_with_competency = all_progresses.select { |p| p.competency_level_value > 0 }
     
     {
       total_competencies: progresses_with_competency.count,
-      achieved: all_progresses.count { |p| p.competency_level.to_i >= 3 },
-      experts: all_progresses.count { |p| p.competency_level.to_i >= 4 },
+      achieved: all_progresses.count(&:competency_achieved?),
+      experts: all_progresses.count(&:competency_expert?),
       expiring_soon: all_progresses.count(&:certificate_expiring_soon?),
       expired: all_progresses.count(&:certificate_expired?),
-      average_level: progresses_with_competency.any? ? (progresses_with_competency.sum { |p| p.competency_level.to_i }.to_f / progresses_with_competency.count).round(1) : 0
+      average_level: progresses_with_competency.any? ? (progresses_with_competency.sum(&:competency_level_value).to_f / progresses_with_competency.count).round(1) : 0
     }
   end
 end
