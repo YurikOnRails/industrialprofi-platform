@@ -1,89 +1,136 @@
+<%# Competency Matrix - Manager Dashboard - Modern Corporate Design %>
 <%= render "dashboards/sidebar" %>
 
 <div class="lg:pl-72">
-  <!-- Header -->
-  <div class="sticky top-0 z-40 flex h-16 shrink-0 items-center gap-x-4 border-b border-slate-200 bg-white px-4 shadow-sm sm:gap-x-6 sm:px-6 lg:px-8">
-    <div class="flex flex-1 gap-x-4 self-stretch lg:gap-x-6 items-center">
-      <h2 class="text-sm font-semibold leading-6 text-slate-900">
-        Матрица компетенций
-        <span class="text-slate-400 font-normal">/ <%= @organization.name %></span>
-      </h2>
-    </div>
-    
-    <!-- Фильтры -->
-    <div class="flex items-center gap-x-4 lg:gap-x-6">
-      <%= link_to "Показать пробелы", competency_matrix_path(show_gaps: true), 
-          class: "text-sm font-semibold text-blue-600 hover:text-blue-700" %>
-    </div>
-  </div>
+  <%# Top Navigation Bar %>
+  <header class="sticky top-0 z-40 flex h-16 shrink-0 items-center gap-x-4 border-b border-gray-200 bg-white px-4 shadow-sm sm:gap-x-6 sm:px-6 lg:px-8">
+    <button type="button" class="-m-2.5 p-2.5 text-gray-700 lg:hidden">
+      <span class="sr-only">Открыть меню</span>
+      <svg class="size-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+      </svg>
+    </button>
 
-  <main class="py-10">
-    <div class="px-4 sm:px-6 lg:px-8">
-      
-      <!-- Статистика -->
-      <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <div class="relative overflow-hidden rounded-lg bg-white px-4 pb-12 pt-5 shadow sm:px-6 sm:pt-6">
-          <dt>
-            <div class="absolute rounded-md bg-blue-600 p-3">
-              <svg class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-            </div>
-            <p class="ml-16 truncate text-sm font-medium text-slate-500 uppercase tracking-wide">Достигнуто</p>
-          </dt>
-          <dd class="ml-16 flex items-baseline pb-6 sm:pb-7">
-            <p class="text-2xl font-semibold text-slate-900"><%= @matrix_data[:statistics][:achieved] %></p>
-          </dd>
-        </div>
+    <div class="h-6 w-px bg-gray-200 lg:hidden" aria-hidden="true"></div>
 
-        <div class="relative overflow-hidden rounded-lg bg-white px-4 pb-12 pt-5 shadow sm:px-6 sm:pt-6">
-          <dt>
-            <div class="absolute rounded-md bg-purple-600 p-3">
-              <svg class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-              </svg>
-            </div>
-            <p class="ml-16 truncate text-sm font-medium text-slate-500 uppercase tracking-wide">Экспертов</p>
-          </dt>
-          <dd class="ml-16 flex items-baseline pb-6 sm:pb-7">
-            <p class="text-2xl font-semibold text-slate-900"><%= @matrix_data[:statistics][:experts] %></p>
-          </dd>
-        </div>
-
-        <div class="relative overflow-hidden rounded-lg bg-white px-4 pb-12 pt-5 shadow sm:px-6 sm:pt-6">
-          <dt>
-            <div class="absolute rounded-md bg-amber-500 p-3">
-              <svg class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-            </div>
-            <p class="ml-16 truncate text-sm font-medium text-slate-500 uppercase tracking-wide">Истекает скоро</p>
-          </dt>
-          <dd class="ml-16 flex items-baseline pb-6 sm:pb-7">
-            <p class="text-2xl font-semibold text-slate-900"><%= @matrix_data[:statistics][:expiring_soon] %></p>
-          </dd>
-        </div>
-
-        <div class="relative overflow-hidden rounded-lg bg-white px-4 pb-12 pt-5 shadow sm:px-6 sm:pt-6">
-          <dt>
-            <div class="absolute rounded-md bg-red-600 p-3">
-              <svg class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
-              </svg>
-            </div>
-            <p class="ml-16 truncate text-sm font-medium text-slate-500 uppercase tracking-wide">Истекло</p>
-          </dt>
-          <dd class="ml-16 flex items-baseline pb-6 sm:pb-7">
-            <p class="text-2xl font-semibold text-slate-900"><%= @matrix_data[:statistics][:expired] %></p>
-          </dd>
-        </div>
+    <div class="flex flex-1 gap-x-4 self-stretch lg:gap-x-6">
+      <div class="flex items-center">
+        <nav class="flex" aria-label="Breadcrumb">
+          <ol role="list" class="flex items-center space-x-2">
+            <li>
+              <span class="text-sm font-medium text-gray-500">Руководителю</span>
+            </li>
+            <li>
+              <div class="flex items-center">
+                <svg class="size-5 shrink-0 text-gray-400" viewBox="0 0 20 20" fill="currentColor">
+                  <path fill-rule="evenodd" d="M8.22 5.22a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.75.75 0 0 1-1.06-1.06L11.94 10 8.22 6.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd" />
+                </svg>
+                <span class="ml-2 text-sm font-medium text-gray-900">Матрица компетенций</span>
+              </div>
+            </li>
+          </ol>
+        </nav>
       </div>
-      
-      <!-- Матрица компетенций -->
+
+      <div class="ml-auto flex items-center gap-x-4 lg:gap-x-6">
+        <%= link_to competency_matrix_path(show_gaps: true), class: "inline-flex items-center gap-x-1.5 rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50" do %>
+          <svg class="-ml-0.5 size-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 0 1 6 3.75h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6ZM3.75 15.75A2.25 2.25 0 0 1 6 13.5h2.25a2.25 2.25 0 0 1 2.25 2.25V18a2.25 2.25 0 0 1-2.25 2.25H6A2.25 2.25 0 0 1 3.75 18v-2.25ZM13.5 6a2.25 2.25 0 0 1 2.25-2.25H18A2.25 2.25 0 0 1 20.25 6v2.25A2.25 2.25 0 0 1 18 10.5h-2.25a2.25 2.25 0 0 1-2.25-2.25V6ZM13.5 15.75a2.25 2.25 0 0 1 2.25-2.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-2.25A2.25 2.25 0 0 1 13.5 18v-2.25Z" />
+          </svg>
+          Показать пробелы
+        <% end %>
+      </div>
+    </div>
+  </header>
+
+  <%# Main Content %>
+  <main class="py-8">
+    <div class="px-4 sm:px-6 lg:px-8">
+      <%# Organization Header %>
+      <div class="mb-8">
+        <h1 class="text-2xl font-bold text-gray-900"><%= @organization.name %></h1>
+        <p class="mt-1 text-sm text-gray-500">Обзор компетенций сотрудников организации</p>
+      </div>
+
+      <%# Stats Cards %>
+      <div class="mb-8">
+        <dl class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <%# Achieved %>
+          <div class="relative overflow-hidden rounded-xl bg-white px-4 py-5 shadow ring-1 ring-gray-900/5 sm:px-6 sm:py-6">
+            <dt>
+              <div class="absolute rounded-lg bg-green-600 p-3">
+                <svg class="size-6 text-white" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                </svg>
+              </div>
+              <p class="ml-16 truncate text-sm font-medium text-gray-500">Достигнуто</p>
+            </dt>
+            <dd class="ml-16 flex items-baseline">
+              <p class="text-2xl font-semibold text-gray-900"><%= @matrix_data[:statistics][:achieved] %></p>
+            </dd>
+          </div>
+
+          <%# Experts %>
+          <div class="relative overflow-hidden rounded-xl bg-white px-4 py-5 shadow ring-1 ring-gray-900/5 sm:px-6 sm:py-6">
+            <dt>
+              <div class="absolute rounded-lg bg-indigo-600 p-3">
+                <svg class="size-6 text-white" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
+                </svg>
+              </div>
+              <p class="ml-16 truncate text-sm font-medium text-gray-500">Экспертов</p>
+            </dt>
+            <dd class="ml-16 flex items-baseline">
+              <p class="text-2xl font-semibold text-gray-900"><%= @matrix_data[:statistics][:experts] %></p>
+            </dd>
+          </div>
+
+          <%# Expiring Soon %>
+          <div class="relative overflow-hidden rounded-xl bg-white px-4 py-5 shadow ring-1 ring-gray-900/5 sm:px-6 sm:py-6">
+            <dt>
+              <div class="absolute rounded-lg bg-yellow-500 p-3">
+                <svg class="size-6 text-white" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                </svg>
+              </div>
+              <p class="ml-16 truncate text-sm font-medium text-gray-500">Истекает скоро</p>
+            </dt>
+            <dd class="ml-16 flex items-baseline">
+              <p class="text-2xl font-semibold text-gray-900"><%= @matrix_data[:statistics][:expiring_soon] %></p>
+              <% if @matrix_data[:statistics][:expiring_soon].positive? %>
+                <span class="ml-2 inline-flex items-center rounded-md bg-yellow-50 px-2 py-1 text-xs font-medium text-yellow-800 ring-1 ring-inset ring-yellow-600/20">
+                  Внимание
+                </span>
+              <% end %>
+            </dd>
+          </div>
+
+          <%# Expired %>
+          <div class="relative overflow-hidden rounded-xl bg-white px-4 py-5 shadow ring-1 ring-gray-900/5 sm:px-6 sm:py-6">
+            <dt>
+              <div class="absolute rounded-lg bg-red-600 p-3">
+                <svg class="size-6 text-white" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z" />
+                </svg>
+              </div>
+              <p class="ml-16 truncate text-sm font-medium text-gray-500">Истекло</p>
+            </dt>
+            <dd class="ml-16 flex items-baseline">
+              <p class="text-2xl font-semibold text-gray-900"><%= @matrix_data[:statistics][:expired] %></p>
+              <% if @matrix_data[:statistics][:expired].positive? %>
+                <span class="ml-2 inline-flex items-center rounded-md bg-red-50 px-2 py-1 text-xs font-medium text-red-700 ring-1 ring-inset ring-red-600/20">
+                  Критично
+                </span>
+              <% end %>
+            </dd>
+          </div>
+        </dl>
+      </div>
+
+      <%# Competency Matrix Table %>
       <%= turbo_frame_tag "competency_matrix" do %>
         <%= render "matrix_table", matrix_data: @matrix_data %>
       <% end %>
-      
     </div>
   </main>
 </div>

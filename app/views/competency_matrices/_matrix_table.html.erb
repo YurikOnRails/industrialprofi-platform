@@ -1,54 +1,71 @@
-<div class="mt-8 flow-root">
-  <div class="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
-    <div class="inline-block min-w-full py-2 align-middle sm:px-6 lg:px-8">
-      <div class="overflow-hidden shadow ring-1 ring-black ring-opacity-5 sm:rounded-lg">
-        <table class="min-w-full divide-y divide-slate-300">
-          <thead class="bg-slate-50">
-            <tr>
-              <th scope="col" class="sticky left-0 z-10 bg-slate-50 py-3.5 pl-4 pr-3 text-left text-xs font-bold text-slate-900 sm:pl-6 uppercase tracking-wider">
-                Сотрудник
-              </th>
+<%# Competency Matrix Table - Modern Corporate Design %>
+<div class="overflow-hidden rounded-xl bg-white shadow ring-1 ring-gray-900/5">
+  <div class="border-b border-gray-200 bg-gray-50 px-6 py-4">
+    <h3 class="text-base font-semibold text-gray-900">Матрица навыков</h3>
+    <p class="mt-1 text-sm text-gray-500">Уровень компетенций каждого сотрудника по навыкам</p>
+  </div>
+
+  <div class="overflow-x-auto">
+    <table class="min-w-full divide-y divide-gray-300">
+      <thead class="bg-gray-50">
+        <tr>
+          <th scope="col" class="sticky left-0 z-10 bg-gray-50 py-3.5 pl-4 pr-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500 sm:pl-6">
+            Сотрудник
+          </th>
+          <% matrix_data[:skills].each do |skill| %>
+            <th scope="col" class="px-2 py-3.5 text-center text-xs font-medium text-gray-600">
+              <div class="w-20 truncate" title="<%= skill.title %>">
+                <%= skill.title %>
+              </div>
+            </th>
+          <% end %>
+          <th scope="col" class="border-l border-gray-300 px-3 py-3.5 text-center text-xs font-semibold uppercase tracking-wide text-gray-500">
+            Итого
+          </th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-200 bg-white">
+        <% if matrix_data[:employees].empty? %>
+          <tr>
+            <td colspan="<%= matrix_data[:skills].count + 2 %>" class="px-6 py-14 text-center">
+              <svg class="mx-auto size-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke-width="1" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 0 0 3.741-.479 3 3 0 0 0-4.682-2.72m.94 3.198.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0 1 12 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 0 1 6 18.719m12 0a5.971 5.971 0 0 0-.941-3.197m0 0A5.995 5.995 0 0 0 12 12.75a5.995 5.995 0 0 0-5.058 2.772m0 0a3 3 0 0 0-4.681 2.72 8.986 8.986 0 0 0 3.74.477m.94-3.197a5.971 5.971 0 0 0-.94 3.197M15 6.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm6 3a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Zm-13.5 0a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Z" />
+              </svg>
+              <h3 class="mt-4 text-sm font-semibold text-gray-900">Нет сотрудников</h3>
+              <p class="mt-2 text-sm text-gray-500">В организации пока нет сотрудников для отображения</p>
+            </td>
+          </tr>
+        <% else %>
+          <% matrix_data[:employees].each do |employee| %>
+            <tr class="hover:bg-gray-50">
+              <td class="sticky left-0 z-10 bg-white whitespace-nowrap py-4 pl-4 pr-3 sm:pl-6">
+                <div class="flex items-center gap-x-3">
+                  <% if employee.avatar.attached? %>
+                    <%= image_tag employee.avatar.variant(:small), class: "size-9 rounded-full" %>
+                  <% else %>
+                    <div class="flex size-9 items-center justify-center rounded-full bg-indigo-600 text-sm font-medium text-white">
+                      <%= employee.full_name.first(2).upcase %>
+                    </div>
+                  <% end %>
+                  <div class="min-w-0">
+                    <p class="text-sm font-medium text-gray-900 truncate"><%= employee.full_name %></p>
+                    <p class="text-xs text-gray-500 truncate"><%= employee.email_address %></p>
+                  </div>
+                </div>
+              </td>
               <% matrix_data[:skills].each do |skill| %>
-                <th scope="col" class="px-2 py-2 text-center text-xs font-medium text-slate-600">
-                  <div class="w-24 truncate" title="<%= skill.title %>">
-                    <%= skill.title %>
-                  </div>
-                </th>
+                <% progress = matrix_data[:competencies][employee.id]&.[](skill.id) %>
+                <%= render "competency_cell", progress: progress, employee: employee, skill: skill %>
               <% end %>
-              <th scope="col" class="px-3 py-3.5 text-center text-xs font-bold text-slate-900 uppercase tracking-wider border-l-2 border-slate-300">
-                Достигнуто
-              </th>
+              <td class="border-l border-gray-300 px-3 py-4 text-center">
+                <span class="inline-flex items-center rounded-md bg-green-50 px-2 py-1 text-xs font-medium text-green-700 ring-1 ring-inset ring-green-600/20">
+                  <%= matrix_data[:competencies][employee.id]&.values&.count(&:competency_achieved?) || 0 %>
+                </span>
+              </td>
             </tr>
-          </thead>
-          <tbody class="divide-y divide-slate-200 bg-white">
-            <% matrix_data[:employees].each do |employee| %>
-              <tr class="hover:bg-slate-50">
-                <td class="sticky left-0 z-10 bg-white whitespace-nowrap py-4 pl-4 pr-3 text-sm font-semibold text-slate-900 sm:pl-6">
-                  <div class="flex items-center gap-3">
-                    <% if employee.avatar.attached? %>
-                      <%= image_tag employee.avatar.variant(:small), class: "h-8 w-8 rounded-full" %>
-                    <% else %>
-                      <div class="h-8 w-8 rounded-full bg-blue-600 flex items-center justify-center text-white text-xs font-bold">
-                        <%= employee.email_address[0].upcase %>
-                      </div>
-                    <% end %>
-                    <span><%= employee.email_address.split('@').first %></span>
-                  </div>
-                </td>
-                <% matrix_data[:skills].each do |skill| %>
-                  <% progress = matrix_data[:competencies][employee.id]&.[](skill.id) %>
-                  <%= render "competency_cell", progress: progress, employee: employee, skill: skill %>
-                <% end %>
-                <td class="px-3 py-4 text-center text-sm border-l-2 border-slate-300">
-                  <span class="inline-flex items-center rounded-full bg-green-50 px-2 py-1 text-xs font-medium text-green-700 ring-1 ring-inset ring-green-600/20">
-                    <%= matrix_data[:competencies][employee.id]&.values&.count(&:competency_achieved?) || 0 %>
-                  </span>
-                </td>
-              </tr>
-            <% end %>
-          </tbody>
-        </table>
-      </div>
-    </div>
+          <% end %>
+        <% end %>
+      </tbody>
+    </table>
   </div>
 </div>

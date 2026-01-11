@@ -1,216 +1,259 @@
-<div class="min-h-screen bg-slate-50">
-  <div class="flex">
-    <%= render "dashboards/sidebar" %>
-    
-    <main class="flex-1 p-8">
-      <!-- Заголовок -->
+<%# Certificates Page - Modern Corporate Design %>
+<%= render "dashboards/sidebar" %>
+
+<div class="lg:pl-72">
+  <%# Top Navigation Bar %>
+  <header class="sticky top-0 z-40 flex h-16 shrink-0 items-center gap-x-4 border-b border-gray-200 bg-white px-4 shadow-sm sm:gap-x-6 sm:px-6 lg:px-8">
+    <button type="button" class="-m-2.5 p-2.5 text-gray-700 lg:hidden">
+      <span class="sr-only">Открыть меню</span>
+      <svg class="size-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+      </svg>
+    </button>
+
+    <div class="h-6 w-px bg-gray-200 lg:hidden" aria-hidden="true"></div>
+
+    <div class="flex flex-1 gap-x-4 self-stretch lg:gap-x-6">
+      <div class="flex items-center">
+        <nav class="flex" aria-label="Breadcrumb">
+          <ol role="list" class="flex items-center space-x-2">
+            <li>
+              <span class="text-sm font-medium text-gray-500">Руководителю</span>
+            </li>
+            <li>
+              <div class="flex items-center">
+                <svg class="size-5 shrink-0 text-gray-400" viewBox="0 0 20 20" fill="currentColor">
+                  <path fill-rule="evenodd" d="M8.22 5.22a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.75.75 0 0 1-1.06-1.06L11.94 10 8.22 6.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd" />
+                </svg>
+                <span class="ml-2 text-sm font-medium text-gray-900">Сертификаты сотрудников</span>
+              </div>
+            </li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <%# Main Content %>
+  <main class="py-8">
+    <div class="px-4 sm:px-6 lg:px-8">
+      <%# Header %>
       <div class="mb-8">
-        <h1 class="text-3xl font-bold text-slate-900">Допуски сотрудников</h1>
-        <p class="mt-2 text-slate-600">Отслеживание допусков по промышленной и электробезопасности</p>
+        <h1 class="text-2xl font-bold text-gray-900">Допуски и сертификаты</h1>
+        <p class="mt-1 text-sm text-gray-500">Отслеживание допусков по промышленной и электробезопасности</p>
       </div>
 
-      <!-- Статистика -->
-      <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <div class="bg-white overflow-hidden shadow rounded-lg">
-          <div class="p-5">
-            <div class="flex items-center">
-              <div class="flex-shrink-0">
-                <div class="rounded-md bg-green-600 p-3">
-                  <svg class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                </div>
+      <%# Stats Cards %>
+      <div class="mb-8">
+        <dl class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <%# Valid %>
+          <div class="relative overflow-hidden rounded-xl bg-white px-4 py-5 shadow ring-1 ring-gray-900/5 sm:px-6 sm:py-6">
+            <dt>
+              <div class="absolute rounded-lg bg-green-600 p-3">
+                <svg class="size-6 text-white" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                </svg>
               </div>
-              <div class="ml-5 w-0 flex-1">
-                <dl>
-                  <dt class="text-sm font-medium text-slate-500 truncate">Действующие</dt>
-                  <dd class="text-lg font-semibold text-slate-900">
-                    <%= @certificates.valid_certificates.count %>
-                  </dd>
-                </dl>
-              </div>
-            </div>
+              <p class="ml-16 truncate text-sm font-medium text-gray-500">Действующие</p>
+            </dt>
+            <dd class="ml-16 flex items-baseline">
+              <p class="text-2xl font-semibold text-gray-900"><%= @certificates.valid_certificates.count %></p>
+            </dd>
           </div>
-        </div>
 
-        <div class="bg-white overflow-hidden shadow rounded-lg">
-          <div class="p-5">
-            <div class="flex items-center">
-              <div class="flex-shrink-0">
-                <div class="rounded-md bg-amber-600 p-3">
-                  <svg class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                  </svg>
-                </div>
+          <%# Expiring Soon %>
+          <div class="relative overflow-hidden rounded-xl bg-white px-4 py-5 shadow ring-1 ring-gray-900/5 sm:px-6 sm:py-6">
+            <dt>
+              <div class="absolute rounded-lg bg-yellow-500 p-3">
+                <svg class="size-6 text-white" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                </svg>
               </div>
-              <div class="ml-5 w-0 flex-1">
-                <dl>
-                  <dt class="text-sm font-medium text-slate-500 truncate">Истекает скоро</dt>
-                  <dd class="text-lg font-semibold text-slate-900">
-                    <%= @certificates.expiring_soon.count %>
-                  </dd>
-                </dl>
-              </div>
-            </div>
+              <p class="ml-16 truncate text-sm font-medium text-gray-500">Истекает скоро</p>
+            </dt>
+            <dd class="ml-16 flex items-baseline">
+              <p class="text-2xl font-semibold text-gray-900"><%= @certificates.expiring_soon.count %></p>
+              <% if @certificates.expiring_soon.count.positive? %>
+                <span class="ml-2 inline-flex items-center rounded-md bg-yellow-50 px-2 py-1 text-xs font-medium text-yellow-800 ring-1 ring-inset ring-yellow-600/20">
+                  Внимание
+                </span>
+              <% end %>
+            </dd>
           </div>
-        </div>
 
-        <div class="bg-white overflow-hidden shadow rounded-lg">
-          <div class="p-5">
-            <div class="flex items-center">
-              <div class="flex-shrink-0">
-                <div class="rounded-md bg-red-600 p-3">
-                  <svg class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                  </svg>
-                </div>
+          <%# Expired %>
+          <div class="relative overflow-hidden rounded-xl bg-white px-4 py-5 shadow ring-1 ring-gray-900/5 sm:px-6 sm:py-6">
+            <dt>
+              <div class="absolute rounded-lg bg-red-600 p-3">
+                <svg class="size-6 text-white" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                </svg>
               </div>
-              <div class="ml-5 w-0 flex-1">
-                <dl>
-                  <dt class="text-sm font-medium text-slate-500 truncate">Истекшие</dt>
-                  <dd class="text-lg font-semibold text-slate-900">
-                    <%= @certificates.expired.count %>
-                  </dd>
-                </dl>
-              </div>
-            </div>
+              <p class="ml-16 truncate text-sm font-medium text-gray-500">Истекшие</p>
+            </dt>
+            <dd class="ml-16 flex items-baseline">
+              <p class="text-2xl font-semibold text-gray-900"><%= @certificates.expired.count %></p>
+              <% if @certificates.expired.count.positive? %>
+                <span class="ml-2 inline-flex items-center rounded-md bg-red-50 px-2 py-1 text-xs font-medium text-red-700 ring-1 ring-inset ring-red-600/20">
+                  Критично
+                </span>
+              <% end %>
+            </dd>
           </div>
-        </div>
 
-        <div class="bg-white overflow-hidden shadow rounded-lg">
-          <div class="p-5">
-            <div class="flex items-center">
-              <div class="flex-shrink-0">
-                <div class="rounded-md bg-blue-600 p-3">
-                  <svg class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-                  </svg>
-                </div>
+          <%# Total %>
+          <div class="relative overflow-hidden rounded-xl bg-white px-4 py-5 shadow ring-1 ring-gray-900/5 sm:px-6 sm:py-6">
+            <dt>
+              <div class="absolute rounded-lg bg-indigo-600 p-3">
+                <svg class="size-6 text-white" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 0 0 3.741-.479 3 3 0 0 0-4.682-2.72m.94 3.198.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0 1 12 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 0 1 6 18.719m12 0a5.971 5.971 0 0 0-.941-3.197m0 0A5.995 5.995 0 0 0 12 12.75a5.995 5.995 0 0 0-5.058 2.772m0 0a3 3 0 0 0-4.681 2.72 8.986 8.986 0 0 0 3.74.477m.94-3.197a5.971 5.971 0 0 0-.94 3.197M15 6.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm6 3a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Zm-13.5 0a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Z" />
+                </svg>
               </div>
-              <div class="ml-5 w-0 flex-1">
-                <dl>
-                  <dt class="text-sm font-medium text-slate-500 truncate">Всего допусков</dt>
-                  <dd class="text-lg font-semibold text-slate-900">
-                    <%= @certificates.count %>
-                  </dd>
-                </dl>
-              </div>
-            </div>
+              <p class="ml-16 truncate text-sm font-medium text-gray-500">Всего допусков</p>
+            </dt>
+            <dd class="ml-16 flex items-baseline">
+              <p class="text-2xl font-semibold text-gray-900"><%= @certificates.count %></p>
+            </dd>
           </div>
-        </div>
+        </dl>
       </div>
 
-      <!-- Таблица допусков -->
-      <div class="bg-white shadow-md rounded-lg overflow-hidden">
-        <div class="px-6 py-4 border-b border-slate-200">
-          <h2 class="text-lg font-semibold text-slate-900">Список допусков</h2>
+      <%# Certificates Table %>
+      <div class="overflow-hidden rounded-xl bg-white shadow ring-1 ring-gray-900/5">
+        <div class="border-b border-gray-200 bg-gray-50 px-6 py-4">
+          <h3 class="text-base font-semibold text-gray-900">Список допусков</h3>
         </div>
-        
-        <div class="overflow-x-auto">
-          <table class="min-w-full divide-y divide-slate-200">
-            <thead class="bg-slate-50">
-              <tr>
-                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">
-                  Сотрудник
-                </th>
-                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">
-                  Допуск
-                </th>
-                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">
-                  Номер
-                </th>
-                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">
-                  Срок действия
-                </th>
-                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">
-                  Статус
-                </th>
-                <th scope="col" class="relative px-6 py-3">
-                  <span class="sr-only">Действия</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-200 bg-white">
-              <% if @certificates.empty? %>
+
+        <% if @certificates.empty? %>
+          <%# Empty State %>
+          <div class="px-6 py-14 text-center">
+            <svg class="mx-auto size-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke-width="1" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z" />
+            </svg>
+            <h3 class="mt-4 text-sm font-semibold text-gray-900">Нет допусков для отображения</h3>
+            <p class="mt-2 text-sm text-gray-500">Сотрудники пока не загрузили сертификаты</p>
+          </div>
+        <% else %>
+          <%# Desktop Table %>
+          <div class="hidden sm:block">
+            <table class="min-w-full divide-y divide-gray-300">
+              <thead class="bg-gray-50">
                 <tr>
-                  <td colspan="6" class="px-6 py-12 text-center text-slate-500">
-                    <svg class="mx-auto h-12 w-12 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                    </svg>
-                    <p class="mt-2">Нет допусков для отображения</p>
-                  </td>
+                  <th scope="col" class="py-3.5 pl-4 pr-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500 sm:pl-6">Сотрудник</th>
+                  <th scope="col" class="px-3 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Допуск</th>
+                  <th scope="col" class="px-3 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Номер</th>
+                  <th scope="col" class="px-3 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Срок действия</th>
+                  <th scope="col" class="px-3 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Статус</th>
+                  <th scope="col" class="relative py-3.5 pl-3 pr-4 sm:pr-6">
+                    <span class="sr-only">Действия</span>
+                  </th>
                 </tr>
-              <% else %>
+              </thead>
+              <tbody class="divide-y divide-gray-200 bg-white">
                 <% @certificates.each do |certificate| %>
-                  <tr class="hover:bg-slate-50">
-                    <td class="whitespace-nowrap px-6 py-4">
-                      <div class="flex items-center">
+                  <tr class="hover:bg-gray-50">
+                    <td class="whitespace-nowrap py-4 pl-4 pr-3 sm:pl-6">
+                      <div class="flex items-center gap-x-3">
                         <% if certificate.user.avatar.attached? %>
-                          <%= image_tag certificate.user.avatar.variant(:thumb), class: "h-10 w-10 rounded-full mr-3" %>
+                          <%= image_tag certificate.user.avatar.variant(:thumb), class: "size-9 rounded-full" %>
                         <% else %>
-                          <div class="h-10 w-10 rounded-full bg-slate-200 flex items-center justify-center mr-3 text-sm font-medium text-slate-600">
-                            <%= certificate.user.full_name[0..1].upcase %>
+                          <div class="flex size-9 items-center justify-center rounded-full bg-indigo-600 text-sm font-medium text-white">
+                            <%= certificate.user.full_name.first(2).upcase %>
                           </div>
                         <% end %>
-                        <div>
-                          <div class="text-sm font-medium text-slate-900"><%= certificate.user.full_name %></div>
-                          <div class="text-sm text-slate-500"><%= certificate.user.email_address %></div>
+                        <div class="min-w-0">
+                          <p class="text-sm font-medium text-gray-900"><%= certificate.user.full_name %></p>
+                          <p class="text-xs text-gray-500 truncate"><%= certificate.user.email_address %></p>
                         </div>
                       </div>
                     </td>
-                    <td class="whitespace-nowrap px-6 py-4">
-                      <div class="text-sm font-medium text-slate-900"><%= certificate.skill.title %></div>
+                    <td class="whitespace-nowrap px-3 py-4">
+                      <div class="text-sm font-medium text-gray-900"><%= certificate.skill.title %></div>
                       <% if certificate.skill.skill_category %>
-                        <div class="text-sm text-slate-500"><%= certificate.skill.skill_category.name %></div>
+                        <div class="text-xs text-gray-500"><%= certificate.skill.skill_category.name %></div>
                       <% end %>
                     </td>
-                    <td class="whitespace-nowrap px-6 py-4 text-sm text-slate-900">
+                    <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-900">
                       <%= certificate.certificate_number || "—" %>
                     </td>
-                    <td class="whitespace-nowrap px-6 py-4 text-sm text-slate-900">
+                    <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
                       <%= certificate.certificate_expiry_date&.strftime("%d.%m.%Y") || "—" %>
                     </td>
-                    <td class="whitespace-nowrap px-6 py-4">
+                    <td class="whitespace-nowrap px-3 py-4 text-sm">
                       <% if certificate.certificate_expired? %>
-                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
-                          <svg class="mr-1.5 h-2 w-2 text-red-400" fill="currentColor" viewBox="0 0 8 8">
+                        <span class="inline-flex items-center rounded-md bg-red-50 px-2 py-1 text-xs font-medium text-red-700 ring-1 ring-inset ring-red-600/20">
+                          <svg class="mr-1 size-3" fill="currentColor" viewBox="0 0 8 8">
                             <circle cx="4" cy="4" r="3" />
                           </svg>
                           Просрочен
                         </span>
                       <% elsif certificate.certificate_expiring_soon? %>
-                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800">
-                          <svg class="mr-1.5 h-2 w-2 text-amber-400" fill="currentColor" viewBox="0 0 8 8">
+                        <span class="inline-flex items-center rounded-md bg-yellow-50 px-2 py-1 text-xs font-medium text-yellow-800 ring-1 ring-inset ring-yellow-600/20">
+                          <svg class="mr-1 size-3" fill="currentColor" viewBox="0 0 8 8">
                             <circle cx="4" cy="4" r="3" />
                           </svg>
                           Истекает скоро
                         </span>
                       <% else %>
-                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                          <svg class="mr-1.5 h-2 w-2 text-green-400" fill="currentColor" viewBox="0 0 8 8">
+                        <span class="inline-flex items-center rounded-md bg-green-50 px-2 py-1 text-xs font-medium text-green-700 ring-1 ring-inset ring-green-600/20">
+                          <svg class="mr-1 size-3" fill="currentColor" viewBox="0 0 8 8">
                             <circle cx="4" cy="4" r="3" />
                           </svg>
                           Действует
                         </span>
                       <% end %>
                     </td>
-                    <td class="whitespace-nowrap px-6 py-4 text-right text-sm font-medium">
+                    <td class="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
                       <% if certificate.certificate_file.attached? %>
-                        <%= link_to rails_blob_path(certificate.certificate_file, disposition: "attachment"),
-                            class: "text-indigo-600 hover:text-indigo-900" do %>
-                          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        <%= link_to rails_blob_path(certificate.certificate_file, disposition: "attachment"), class: "text-indigo-600 hover:text-indigo-900" do %>
+                          <svg class="size-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
                           </svg>
                         <% end %>
+                      <% else %>
+                        <span class="text-gray-300">—</span>
                       <% end %>
                     </td>
                   </tr>
                 <% end %>
-              <% end %>
-            </tbody>
-          </table>
-        </div>
+              </tbody>
+            </table>
+          </div>
+
+          <%# Mobile Stacked List %>
+          <ul role="list" class="divide-y divide-gray-100 sm:hidden">
+            <% @certificates.each do |certificate| %>
+              <li class="flex items-center justify-between gap-x-6 px-4 py-5">
+                <div class="flex min-w-0 gap-x-4">
+                  <% if certificate.user.avatar.attached? %>
+                    <%= image_tag certificate.user.avatar.variant(:thumb), class: "size-12 flex-none rounded-full bg-gray-50" %>
+                  <% else %>
+                    <div class="flex size-12 flex-none items-center justify-center rounded-full bg-indigo-600 text-sm font-medium text-white">
+                      <%= certificate.user.full_name.first(2).upcase %>
+                    </div>
+                  <% end %>
+                  <div class="min-w-0 flex-auto">
+                    <p class="text-sm font-semibold text-gray-900"><%= certificate.user.full_name %></p>
+                    <p class="mt-1 truncate text-xs text-gray-500"><%= certificate.skill.title %></p>
+                    <div class="mt-1 flex items-center gap-x-1.5">
+                      <% if certificate.certificate_expired? %>
+                        <span class="inline-flex items-center rounded-md bg-red-50 px-2 py-1 text-xs font-medium text-red-700 ring-1 ring-inset ring-red-600/20">Просрочен</span>
+                      <% elsif certificate.certificate_expiring_soon? %>
+                        <span class="inline-flex items-center rounded-md bg-yellow-50 px-2 py-1 text-xs font-medium text-yellow-800 ring-1 ring-inset ring-yellow-600/20">Истекает</span>
+                      <% else %>
+                        <span class="inline-flex items-center rounded-md bg-green-50 px-2 py-1 text-xs font-medium text-green-700 ring-1 ring-inset ring-green-600/20">Действует</span>
+                      <% end %>
+                    </div>
+                  </div>
+                </div>
+                <div class="shrink-0 text-right">
+                  <p class="text-sm text-gray-500"><%= certificate.certificate_expiry_date&.strftime("%d.%m.%Y") || "—" %></p>
+                </div>
+              </li>
+            <% end %>
+          </ul>
+        <% end %>
       </div>
-    </main>
-  </div>
+    </div>
+  </main>
 </div>
