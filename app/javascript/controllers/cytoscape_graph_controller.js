@@ -2,105 +2,354 @@ import { Controller } from "@hotwired/stimulus"
 import cytoscape from "cytoscape"
 
 /**
- * Универсальный Stimulus-контроллер для рендеринга интерактивных графов дорожных карт
- * с использованием библиотеки Cytoscape.js
+ * Cytoscape Graph Controller — Modern SaaS UI
  * 
- * Использование:
+ * Интерактивный граф дорожной карты с выезжающим slide-over sidebar.
+ * Стилизация: Tailwind UI aesthetic (white cards, soft shadows, Inter font)
+ * 
+ * @example
  *   <div data-controller="cytoscape-graph"
  *        data-cytoscape-graph-elements-value='{"nodes":[],"edges":[]}'
- *        data-cytoscape-graph-sidebar-frame-id-value="sidebar"
  *        data-cytoscape-graph-skill-path-template-value="/skills/:id/preview">
  *     <div data-cytoscape-graph-target="container" class="w-full h-full"></div>
  *   </div>
  */
 export default class extends Controller {
-    static targets = ["container"]
+    static targets = ["container", "sidebar", "sidebarContent", "sidebarBackdrop"]
 
     static values = {
-        elements: Object,           // JSON с nodes и edges из GraphBuilder
-        sidebarFrameId: String,     // ID Turbo Frame для sidebar (default: "sidebar")
-        skillPathTemplate: String   // Шаблон URL для preview навыка (default: "/skills/:id/preview")
+        elements: Object,
+        skillPathTemplate: String
     }
 
-    // Цвета Tailwind UI для статусов узлов
-    static nodeStyles = {
-        verified: {
-            borderColor: "#10b981",     // emerald-500
-            backgroundColor: "#ecfdf5", // emerald-50
-            borderWidth: 3
-        },
-        pending: {
-            borderColor: "#f59e0b",     // amber-500
-            backgroundColor: "#fffbeb", // amber-50
-            borderWidth: 3
-        },
-        locked: {
-            borderColor: "#94a3b8",     // slate-400
-            backgroundColor: "#f1f5f9", // slate-100
-            borderWidth: 2
-        },
-        default: {
-            borderColor: "#cbd5e1",     // slate-300
-            backgroundColor: "#ffffff", // white
-            borderWidth: 2
-        }
+    // ═══════════════════════════════════════════════════════════════
+    // Tailwind UI Color Palette (HEX коды)
+    // ═══════════════════════════════════════════════════════════════
+    static colors = {
+        // Base
+        white: "#ffffff",
+        // Slate (серые)
+        slate50: "#f8fafc",
+        slate100: "#f1f5f9",
+        slate200: "#e2e8f0",
+        slate300: "#cbd5e1",
+        slate400: "#94a3b8",
+        slate500: "#64748b",
+        slate600: "#475569",
+        slate700: "#334155",
+        slate800: "#1e293b",
+        slate900: "#0f172a",
+        // Indigo (акцент)
+        indigo50: "#eef2ff",
+        indigo100: "#e0e7ff",
+        indigo500: "#6366f1",
+        indigo600: "#4f46e5",
+        // Emerald (успех/verified)
+        emerald50: "#ecfdf5",
+        emerald100: "#d1fae5",
+        emerald500: "#10b981",
+        emerald600: "#059669",
+        // Amber (pending)
+        amber50: "#fffbeb",
+        amber100: "#fef3c7",
+        amber500: "#f59e0b",
+        // Blue (in progress)
+        blue50: "#eff6ff",
+        blue500: "#3b82f6"
     }
 
     connect() {
-        console.log("🚀 Cytoscape Graph controller подключен!")
+        console.log("🎨 Cytoscape Graph (Modern UI) подключен")
         this.initializeCytoscape()
     }
 
     disconnect() {
         if (this.cy) {
             this.cy.destroy()
-            console.log("🛑 Cytoscape Graph controller отключен")
         }
     }
 
-    /**
-     * Инициализация Cytoscape с данными и стилями
-     */
+    // ═══════════════════════════════════════════════════════════════
+    // ИНИЦИАЛИЗАЦИЯ CYTOSCAPE
+    // ═══════════════════════════════════════════════════════════════
     async initializeCytoscape() {
         const elements = this.elementsValue || { nodes: [], edges: [] }
-
-        console.log("📦 Элементы:", elements.nodes.length, "узлов,", elements.edges.length, "связей")
 
         if (elements.nodes.length === 0) {
             console.warn("⚠️ Нет узлов для отображения")
             return
         }
 
-        // Пробуем загрузить dagre для иерархической раскладки
-        let layoutName = "breadthfirst" // fallback
+        // Пробуем загрузить dagre
+        let layoutName = "breadthfirst"
         try {
             await this.loadDagreLayout()
             layoutName = "dagre"
-            console.log("✅ Dagre layout загружен")
-        } catch (error) {
-            console.warn("⚠️ Dagre недоступен, используем breadthfirst layout:", error.message)
+        } catch (e) {
+            console.warn("⚠️ Dagre недоступен:", e.message)
         }
 
-        // Создаём экземпляр Cytoscape
         this.cy = cytoscape({
             container: this.containerTarget,
             elements: [...elements.nodes, ...elements.edges],
-            style: this.buildStyles(),
+            style: this.buildModernStyles(),
             layout: this.buildLayout(layoutName),
-            // Настройки взаимодействия
             minZoom: 0.3,
-            maxZoom: 2,
-            wheelSensitivity: 0.3,
+            maxZoom: 2.5,
+            wheelSensitivity: 0.2,
             boxSelectionEnabled: false,
             autounselectify: true
         })
 
-        // Сохраняем ссылку для доступа из консоли
         this.element.__cy = this.cy
+        this.bindEvents()
 
-        // Обработка кликов на узлы навыков
+        console.log(`📊 Граф: ${elements.nodes.length} узлов, ${elements.edges.length} связей`)
+    }
+
+    // ═══════════════════════════════════════════════════════════════
+    // MODERN TAILWIND UI СТИЛИ
+    // ═══════════════════════════════════════════════════════════════
+    buildModernStyles() {
+        const c = this.constructor.colors
+
+        return [
+            // ─── КАТЕГОРИИ (Parent/Group Nodes) ─────────────────────────
+            {
+                selector: "node[type = 'category']",
+                style: {
+                    "label": "data(label)",
+                    "shape": "round-rectangle",
+                    "background-color": c.slate50,
+                    "background-opacity": 0.8,
+                    "border-width": 2,
+                    "border-style": "dashed",
+                    "border-color": c.slate300,
+                    "text-valign": "top",
+                    "text-halign": "center",
+                    "text-margin-y": -12,
+                    "font-size": "11px",
+                    "font-weight": "700",
+                    "font-family": "Inter, system-ui, sans-serif",
+                    "text-transform": "uppercase",
+                    "color": c.slate500,
+                    "letter-spacing": "0.05em",
+                    "padding": "30px",
+                    "compound-sizing-wrt-labels": "include"
+                }
+            },
+
+            // ─── УЗЛЫ НАВЫКОВ (Skill Cards) ─────────────────────────────
+            {
+                selector: "node[type = 'skill']",
+                style: {
+                    "label": "data(label)",
+                    "shape": "round-rectangle",
+                    "width": "200px",
+                    "height": "60px",
+                    // Карточка с белым фоном
+                    "background-color": c.white,
+                    "background-opacity": 1,
+                    // Тень реализуется через overlay эффект border
+                    "border-width": 1,
+                    "border-color": c.slate200,
+                    // Типографика
+                    "text-valign": "center",
+                    "text-halign": "center",
+                    "font-size": "14px",
+                    "font-weight": "600",
+                    "font-family": "Inter, system-ui, sans-serif",
+                    "color": c.slate800,
+                    "text-wrap": "wrap",
+                    "text-max-width": "180px",
+                    // Курсор
+                    "cursor": "pointer"
+                }
+            },
+
+            // ─── STATUS: DEFAULT (Доступно) ─────────────────────────────
+            {
+                selector: "node[type = 'skill'][status = 'default']",
+                style: {
+                    "background-color": c.white,
+                    "border-color": c.slate200,
+                    "border-width": 1
+                }
+            },
+
+            // ─── STATUS: VERIFIED (Подтверждено) ────────────────────────
+            {
+                selector: "node[type = 'skill'][status = 'verified']",
+                style: {
+                    "background-color": c.emerald50,
+                    "border-color": c.emerald500,
+                    "border-width": 2,
+                    "color": c.emerald600
+                }
+            },
+
+            // ─── STATUS: PENDING (На проверке) ──────────────────────────
+            {
+                selector: "node[type = 'skill'][status = 'pending']",
+                style: {
+                    "background-color": c.amber50,
+                    "border-color": c.amber500,
+                    "border-width": 2,
+                    "color": c.slate800
+                }
+            },
+
+            // ─── STATUS: IN_PROGRESS ────────────────────────────────────
+            {
+                selector: "node[type = 'skill'][status = 'in_progress']",
+                style: {
+                    "background-color": c.blue50,
+                    "border-color": c.blue500,
+                    "border-width": 2
+                }
+            },
+
+            // ─── STATUS: LOCKED (Заблокировано) ─────────────────────────
+            {
+                selector: "node[type = 'skill'][status = 'locked']",
+                style: {
+                    "background-color": c.slate100,
+                    "border-color": c.slate300,
+                    "border-width": 1,
+                    "color": c.slate400,
+                    "opacity": 0.7
+                }
+            },
+
+            // ─── HOVER EFFECT ───────────────────────────────────────────
+            {
+                selector: "node[type = 'skill'].hover",
+                style: {
+                    "border-color": c.indigo500,
+                    "border-width": 2,
+                    "background-color": c.indigo50,
+                    "z-index": 999
+                }
+            },
+
+            // ─── SELECTED STATE ─────────────────────────────────────────
+            {
+                selector: "node[type = 'skill'].selected",
+                style: {
+                    "border-color": c.indigo600,
+                    "border-width": 3,
+                    "background-color": c.indigo50
+                }
+            },
+
+            // ─── СВЯЗИ (Edges) ──────────────────────────────────────────
+            {
+                selector: "edge",
+                style: {
+                    "curve-style": "bezier",
+                    "width": 2,
+                    "line-color": c.slate300,
+                    "target-arrow-shape": "triangle",
+                    "target-arrow-color": c.slate300,
+                    "arrow-scale": 1,
+                    "opacity": 0.8
+                }
+            },
+
+            // ─── СВЯЗИ: RECOMMENDED (Пунктирные) ────────────────────────
+            {
+                selector: "edge[kind = 'recommended']",
+                style: {
+                    "line-style": "dashed",
+                    "line-dash-pattern": [6, 4],
+                    "opacity": 0.5,
+                    "line-color": c.slate400,
+                    "target-arrow-color": c.slate400
+                }
+            },
+
+            // ─── СВЯЗИ: От выбранного узла ──────────────────────────────
+            {
+                selector: "edge.highlighted",
+                style: {
+                    "line-color": c.indigo500,
+                    "target-arrow-color": c.indigo500,
+                    "width": 3,
+                    "opacity": 1
+                }
+            }
+        ]
+    }
+
+    // ═══════════════════════════════════════════════════════════════
+    // LAYOUT CONFIGURATION
+    // ═══════════════════════════════════════════════════════════════
+    buildLayout(name = "breadthfirst") {
+        if (name === "dagre") {
+            return {
+                name: "dagre",
+                rankDir: "TB",
+                nodeSep: 80,
+                rankSep: 100,
+                edgeSep: 40,
+                padding: 50,
+                fit: true,
+                animate: true,
+                animationDuration: 400,
+                spacingFactor: 1.3
+            }
+        }
+
+        return {
+            name: "breadthfirst",
+            directed: true,
+            padding: 50,
+            spacingFactor: 1.75,
+            fit: true,
+            animate: true,
+            animationDuration: 400,
+            avoidOverlap: true,
+            nodeDimensionsIncludeLabels: true
+        }
+    }
+
+    // ═══════════════════════════════════════════════════════════════
+    // DAGRE LOADER
+    // ═══════════════════════════════════════════════════════════════
+    async loadDagreLayout() {
+        try {
+            const dagreModule = await import("dagre")
+            window.dagre = dagreModule.default || dagreModule
+
+            const cytoscapeDagre = await import("cytoscape-dagre")
+            const registerDagre = cytoscapeDagre.default || cytoscapeDagre
+
+            if (typeof registerDagre === "function") {
+                registerDagre(cytoscape)
+            }
+        } catch (error) {
+            if (window.dagre && window.cytoscapeDagre) {
+                window.cytoscapeDagre(cytoscape)
+            } else {
+                throw new Error("Dagre не загружен")
+            }
+        }
+    }
+
+    // ═══════════════════════════════════════════════════════════════
+    // EVENT HANDLERS
+    // ═══════════════════════════════════════════════════════════════
+    bindEvents() {
+        // Клик на узел навыка → открыть sidebar
         this.cy.on("tap", "node[type = 'skill']", (event) => {
-            this.handleSkillClick(event.target)
+            this.handleNodeClick(event.target)
+        })
+
+        // Клик на фон → закрыть sidebar
+        this.cy.on("tap", (event) => {
+            if (event.target === this.cy) {
+                this.closeSidebar()
+            }
         })
 
         // Hover эффекты
@@ -113,253 +362,121 @@ export default class extends Controller {
             event.target.removeClass("hover")
             this.containerTarget.style.cursor = "default"
         })
-
-        console.log(`📊 Граф инициализирован: ${elements.nodes.length} узлов, ${elements.edges.length} связей (layout: ${layoutName})`)
     }
 
-    /**
-     * Загрузка dagre и регистрация плагина cytoscape-dagre
-     */
-    async loadDagreLayout() {
-        // dagre и cytoscape-dagre — UMD модули, могут не работать с ESM
-        // Загружаем через динамический импорт с обработкой ошибок
-        try {
-            const dagreModule = await import("dagre")
-            window.dagre = dagreModule.default || dagreModule
-
-            const cytoscapeDagre = await import("cytoscape-dagre")
-            const registerDagre = cytoscapeDagre.default || cytoscapeDagre
-
-            if (typeof registerDagre === "function") {
-                registerDagre(cytoscape)
-            }
-        } catch (error) {
-            // Если ESM импорт не работает, пробуем глобальный window.dagre
-            if (window.dagre && window.cytoscapeDagre) {
-                window.cytoscapeDagre(cytoscape)
-            } else {
-                throw new Error("Dagre не загружен")
-            }
-        }
-    }
-
-    /**
-     * Конфигурация layout (dagre для иерархии или breadthfirst как fallback)
-     */
-    buildLayout(layoutName = "breadthfirst") {
-        if (layoutName === "dagre") {
-            return {
-                name: "dagre",
-                rankDir: "TB",           // Top to Bottom
-                nodeSep: 60,             // Расстояние между узлами по горизонтали
-                rankSep: 80,             // Расстояние между уровнями
-                edgeSep: 30,             // Расстояние между рёбрами
-                padding: 40,             // Отступы от краёв
-                fit: true,               // Вписать в контейнер
-                animate: true,           // Анимация при инициализации
-                animationDuration: 500,
-                spacingFactor: 1.2       // Множитель расстояний
-            }
-        }
-
-        // Fallback: breadthfirst layout (встроенный в Cytoscape)
-        return {
-            name: "breadthfirst",
-            directed: true,
-            padding: 40,
-            spacingFactor: 1.5,
-            fit: true,
-            animate: true,
-            animationDuration: 500,
-            avoidOverlap: true,
-            nodeDimensionsIncludeLabels: true
-        }
-    }
-
-    /**
-     * Стили узлов и рёбер в формате Cytoscape
-     */
-    buildStyles() {
-        const styles = this.constructor.nodeStyles
-
-        return [
-            // === Узлы категорий (Parent Nodes) ===
-            {
-                selector: "node[type = 'category']",
-                style: {
-                    "label": "data(label)",
-                    "shape": "round-rectangle",
-                    "background-color": "#f8fafc",
-                    "border-width": 2,
-                    "border-color": "#e2e8f0",
-                    "border-style": "dashed",
-                    "text-valign": "top",
-                    "text-halign": "center",
-                    "text-margin-y": -10,
-                    "font-size": "16px",
-                    "font-weight": "600",
-                    "font-family": "Inter, system-ui, sans-serif",
-                    "color": "#475569",
-                    "padding": "20px",
-                    "compound-sizing-wrt-labels": "include"
-                }
-            },
-
-            // === Узлы навыков (Child Nodes) - базовый стиль ===
-            {
-                selector: "node[type = 'skill']",
-                style: {
-                    "label": "data(label)",
-                    "shape": "round-rectangle",
-                    "width": "180px",
-                    "height": "50px",
-                    "background-color": styles.default.backgroundColor,
-                    "border-width": styles.default.borderWidth,
-                    "border-color": styles.default.borderColor,
-                    "text-valign": "center",
-                    "text-halign": "center",
-                    "font-size": "14px",
-                    "font-weight": "500",
-                    "font-family": "Inter, system-ui, sans-serif",
-                    "color": "#1e293b",
-                    "text-wrap": "wrap",
-                    "text-max-width": "160px"
-                }
-            },
-
-            // === Статус: Verified (Зелёный) ===
-            {
-                selector: "node[type = 'skill'][status = 'verified']",
-                style: {
-                    "background-color": styles.verified.backgroundColor,
-                    "border-color": styles.verified.borderColor,
-                    "border-width": styles.verified.borderWidth
-                }
-            },
-
-            // === Статус: Pending (Жёлтый) ===
-            {
-                selector: "node[type = 'skill'][status = 'pending']",
-                style: {
-                    "background-color": styles.pending.backgroundColor,
-                    "border-color": styles.pending.borderColor,
-                    "border-width": styles.pending.borderWidth
-                }
-            },
-
-            // === Статус: Locked (Серый) ===
-            {
-                selector: "node[type = 'skill'][status = 'locked']",
-                style: {
-                    "background-color": styles.locked.backgroundColor,
-                    "border-color": styles.locked.borderColor,
-                    "border-width": styles.locked.borderWidth,
-                    "opacity": 0.7
-                }
-            },
-
-            // === Hover эффект ===
-            {
-                selector: "node[type = 'skill'].hover",
-                style: {
-                    "border-color": "#6366f1", // indigo-500
-                    "border-width": 3,
-                    "z-index": 999
-                }
-            },
-
-            // === Связи (Edges) ===
-            {
-                selector: "edge",
-                style: {
-                    "curve-style": "bezier",
-                    "target-arrow-shape": "triangle",
-                    "target-arrow-color": "#cbd5e1",
-                    "line-color": "#cbd5e1",
-                    "width": 2,
-                    "arrow-scale": 1.2,
-                    "opacity": 0.8
-                }
-            },
-
-            // === Рекомендуемые связи (пунктирные) ===
-            {
-                selector: "edge[kind = 'recommended']",
-                style: {
-                    "line-style": "dashed",
-                    "line-dash-pattern": [6, 3],
-                    "opacity": 0.5
-                }
-            }
-        ]
-    }
-
-    /**
-     * Обработка клика на узел навыка
-     * Обновляет src у Turbo Frame для загрузки деталей навыка
-     */
-    handleSkillClick(node) {
+    // ═══════════════════════════════════════════════════════════════
+    // SIDEBAR LOGIC
+    // ═══════════════════════════════════════════════════════════════
+    async handleNodeClick(node) {
         const skillId = node.data("skillId")
-        const skillKey = node.data("key")
         const label = node.data("label")
 
         if (!skillId) {
-            console.warn("⚠️ Узел не содержит skillId")
+            console.warn("⚠️ У узла нет skillId")
             return
         }
 
-        console.log(`📍 Клик на навык: ${label} (ID: ${skillId}, Key: ${skillKey})`)
+        console.log(`📍 Клик: ${label} (ID: ${skillId})`)
 
-        // Получаем Turbo Frame для sidebar
-        const frameId = this.sidebarFrameIdValue || "sidebar"
-        const turboFrame = document.getElementById(frameId)
+        // Убираем выделение с других узлов
+        this.cy.nodes().removeClass("selected")
+        node.addClass("selected")
 
-        if (turboFrame) {
-            // Формируем URL из шаблона, заменяя :id на реальный ID
-            const pathTemplate = this.skillPathTemplateValue || "/skills/:id/preview"
-            const previewPath = pathTemplate.replace(":id", skillId)
+        // Подсвечиваем связи
+        this.cy.edges().removeClass("highlighted")
+        node.connectedEdges().addClass("highlighted")
 
-            turboFrame.src = previewPath
-            console.log(`🔄 Загружаем sidebar: ${previewPath}`)
+        // Открываем sidebar
+        this.openSidebar()
 
-            // Опционально: показываем sidebar, если он скрыт
-            this.showSidebar()
-        } else {
-            console.warn(`⚠️ Turbo Frame с ID "${frameId}" не найден`)
+        // Загружаем контент
+        await this.loadSidebarContent(skillId)
+    }
+
+    openSidebar() {
+        if (this.hasSidebarTarget) {
+            this.sidebarTarget.classList.remove("translate-x-full")
+            this.sidebarTarget.classList.add("translate-x-0")
+        }
+        if (this.hasSidebarBackdropTarget) {
+            this.sidebarBackdropTarget.classList.remove("hidden")
         }
     }
 
-    /**
-     * Показать sidebar (если он скрыт)
-     */
-    showSidebar() {
-        const sidebar = document.getElementById("skill-sidebar")
-        if (sidebar && sidebar.classList.contains("translate-x-full")) {
-            sidebar.classList.remove("translate-x-full")
+    closeSidebar() {
+        if (this.hasSidebarTarget) {
+            this.sidebarTarget.classList.add("translate-x-full")
+            this.sidebarTarget.classList.remove("translate-x-0")
         }
+        if (this.hasSidebarBackdropTarget) {
+            this.sidebarBackdropTarget.classList.add("hidden")
+        }
+        // Снимаем выделение
+        this.cy?.nodes().removeClass("selected")
+        this.cy?.edges().removeClass("highlighted")
+    }
 
-        const backdrop = document.getElementById("sidebar-backdrop")
-        if (backdrop) {
-            backdrop.classList.remove("hidden")
+    async loadSidebarContent(skillId) {
+        const pathTemplate = this.skillPathTemplateValue || "/skills/:id/preview"
+        const url = pathTemplate.replace(":id", skillId)
+
+        try {
+            // Показываем loading
+            if (this.hasSidebarContentTarget) {
+                this.sidebarContentTarget.innerHTML = `
+                    <div class="flex-1 flex items-center justify-center">
+                        <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600"></div>
+                    </div>
+                `
+            }
+
+            const response = await fetch(url, {
+                headers: {
+                    "Accept": "text/html",
+                    "X-Requested-With": "XMLHttpRequest"
+                }
+            })
+
+            if (!response.ok) throw new Error(`HTTP ${response.status}`)
+
+            const html = await response.text()
+
+            if (this.hasSidebarContentTarget) {
+                this.sidebarContentTarget.innerHTML = html
+            }
+        } catch (error) {
+            console.error("❌ Ошибка загрузки:", error)
+            if (this.hasSidebarContentTarget) {
+                this.sidebarContentTarget.innerHTML = `
+                    <div class="flex-1 flex flex-col items-center justify-center text-center p-8">
+                        <div class="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mb-4">
+                            <svg class="w-6 h-6 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                            </svg>
+                        </div>
+                        <p class="text-slate-600">Не удалось загрузить детали навыка</p>
+                    </div>
+                `
+            }
         }
     }
 
-    /**
-     * Перерисовка графа (можно вызвать из других контроллеров)
-     */
-    refresh() {
-        if (this.cy) {
-            this.cy.layout(this.buildLayout()).run()
-        }
+    // ═══════════════════════════════════════════════════════════════
+    // PUBLIC API
+    // ═══════════════════════════════════════════════════════════════
+    zoomIn() {
+        this.cy?.zoom(this.cy.zoom() * 1.2)
     }
 
-    /**
-     * Центрировать граф
-     */
-    center() {
-        if (this.cy) {
-            this.cy.fit()
-            this.cy.center()
-        }
+    zoomOut() {
+        this.cy?.zoom(this.cy.zoom() * 0.8)
+    }
+
+    fitGraph() {
+        this.cy?.fit()
+    }
+
+    centerGraph() {
+        this.cy?.center()
     }
 }
