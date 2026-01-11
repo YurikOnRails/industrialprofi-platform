@@ -7,7 +7,7 @@ class Skill < ApplicationRecord
   # Связи
   belongs_to :topic, optional: true
   belongs_to :skill_category, optional: true
-  
+
   # Graph Associations
   has_many :skill_dependencies, foreign_key: :from_skill_id, dependent: :destroy
   has_many :next_skills, through: :skill_dependencies, source: :to_skill

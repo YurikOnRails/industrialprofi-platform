@@ -1,4 +1,5 @@
 # frozen_string_literal: true
+
 # Concern для управления компетенциями
 # Включает логику уровней, допусков и статусов
 module HasCompetency
