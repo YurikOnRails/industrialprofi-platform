@@ -41,7 +41,7 @@
                 <% end %>
                 <td class="px-3 py-4 text-center text-sm border-l-2 border-slate-300">
                   <span class="inline-flex items-center rounded-full bg-green-50 px-2 py-1 text-xs font-medium text-green-700 ring-1 ring-inset ring-green-600/20">
-                    <%= matrix_data[:competencies][employee.id]&.values&.count { |p| p.competency_level.to_i >= 3 } || 0 %>
+                    <%= matrix_data[:competencies][employee.id]&.values&.count(&:competency_achieved?) || 0 %>
                   </span>
                 </td>
               </tr>
