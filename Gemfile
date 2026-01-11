@@ -56,6 +56,9 @@ end
 group :development do
   # Use console on exceptions pages [https://github.com/rails/web-console]
   gem "web-console"
+  
+  # RailsPanel Chrome DevTools extension support
+  gem "meta_request"
 end
 
 group :test do
