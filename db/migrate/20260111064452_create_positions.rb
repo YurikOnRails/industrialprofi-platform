@@ -23,7 +23,7 @@ class CreatePositions < ActiveRecord::Migration[8.1]
 
   def down
     add_column :position_requirements, :position_name, :string
-    
+
     PositionRequirement.find_each do |req|
       req.update_column(:position_name, req.position.name)
     end

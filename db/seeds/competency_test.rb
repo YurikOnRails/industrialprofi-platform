@@ -50,7 +50,7 @@ skill_mappings = {
 skill_mappings.each do |skill_key, category_slug|
   skill = Skill.find_by(key: skill_key)
   category = created_categories[category_slug]
-  
+
   if skill && category
     skill.update!(skill_category: category)
     puts "  ✅ '#{skill.title}' → #{category.name}"
@@ -70,7 +70,7 @@ student = User.find_by(email_address: "student@test.com")
 
 if org && engineer
   puts "\n  👨‍💻 Инженер (#{engineer.email_address}):"
-  
+
   # Высокий уровень по ПЛК
   [
     { key: "hardware", level: 4, cert_days: 365, required: true },
@@ -79,7 +79,7 @@ if org && engineer
   ].each do |data|
     skill = Skill.find_by(key: data[:key])
     next unless skill
-    
+
     progress = UserProgress.create!(
       user: engineer,
       skill: skill,
@@ -92,10 +92,10 @@ if org && engineer
       verified_at: rand(30..180).days.ago,
       verified_by: admin&.id
     )
-    
+
     puts "    ✅ #{skill.title}: уровень #{progress.competency_level} (#{progress.competency_badge[:label]})"
   end
-  
+
   # Средний уровень по безопасности (скоро истекает!)
   basics_skill = Skill.find_by(key: "basics")
   if basics_skill
@@ -111,14 +111,14 @@ if org && engineer
       verified_at: 11.months.ago,
       verified_by: admin&.id
     )
-    
+
     puts "    ⚠️  #{basics_skill.title}: уровень #{progress.competency_level} (истекает через 20 дней!)"
   end
 end
 
 if org && student
   puts "\n  🎓 Студент (#{student.email_address}):"
-  
+
   # Начальный уровень
   [
     { key: "basics", level: 1, status: :completed },
@@ -127,7 +127,7 @@ if org && student
   ].each do |data|
     skill = Skill.find_by(key: data[:key])
     next unless skill
-    
+
     progress = UserProgress.create!(
       user: student,
       skill: skill,
@@ -135,7 +135,7 @@ if org && student
       competency_level: data[:level],
       completed_at: data[:status] == :completed ? 1.week.ago : nil
     )
-    
+
     puts "    📚 #{skill.title}: #{data[:status]} (уровень #{data[:level]})"
   end
 end
@@ -147,9 +147,9 @@ if manager
   Membership.find_or_create_by!(user: manager, organization: org) do |m|
     m.role = :member
   end
-  
+
   puts "\n  👔 Менеджер (#{manager.email_address}):"
-  
+
   basics_skill = Skill.find_by(key: "basics")
   if basics_skill
     progress = UserProgress.create!(
@@ -164,7 +164,7 @@ if manager
       verified_at: 1.year.ago,
       verified_by: admin&.id
     )
-    
+
     puts "    🔴 #{basics_skill.title}: уровень #{progress.competency_level} (СЕРТИФИКАТ ИСТЕК!)"
   end
 end
@@ -181,16 +181,16 @@ if org
     { position: "Инженер АСУ ТП", skill_key: "iec", level: 4, mandatory: true },
     { position: "Инженер АСУ ТП", skill_key: "basics", level: 2, mandatory: true },
     { position: "Инженер АСУ ТП", skill_key: "modbus", level: 3, mandatory: false },
-    
+
     # Техник
     { position: "Техник", skill_key: "basics", level: 2, mandatory: true },
     { position: "Техник", skill_key: "hardware", level: 2, mandatory: true }
   ]
-  
+
   requirements.each do |req_data|
     skill = Skill.find_by(key: req_data[:skill_key])
     next unless skill
-    
+
     requirement = PositionRequirement.find_or_create_by!(
       organization: org,
       skill: skill
@@ -199,7 +199,7 @@ if org
       req.required_level = req_data[:level]
       req.mandatory = req_data[:mandatory]
     end
-    
+
     mandatory_text = req_data[:mandatory] ? "(обязательно)" : "(желательно)"
     puts "  ✅ #{req_data[:position]}: #{skill.title} - уровень #{req_data[:level]} #{mandatory_text}"
   end

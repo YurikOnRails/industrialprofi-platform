@@ -8,7 +8,7 @@ class User < ApplicationRecord
 
   # Helper для отображения имени
   def full_name
-    [first_name, last_name].compact.join(" ").presence || email_address.split("@").first
+    [ first_name, last_name ].compact.join(" ").presence || email_address.split("@").first
   end
 
   # Active Storage для аватарок с максимальным сжатием
