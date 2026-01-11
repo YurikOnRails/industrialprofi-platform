@@ -44,17 +44,6 @@ module HasCompetency
     scope :expired, -> { where("certificate_expiry_date < ?", Date.current) }
     scope :with_certificate, -> { where.not(certificate_expiry_date: nil) }
     scope :valid_certificates, -> { with_certificate.where("certificate_expiry_date >= ?", Date.current) }
-
-    # Валидации
-    validates :competency_level,
-              inclusion: { in: competency_levels.keys },
-              if: -> { competency_level.present? }
-
-    validates :certificate_number,
-              presence: true,
-              if: -> { certificate_expiry_date.present? }
-
-    validate :certificate_file_format, if: -> { certificate_file.attached? }
   end
 
   # Методы экземпляра
