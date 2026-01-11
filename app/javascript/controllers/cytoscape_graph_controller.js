@@ -108,172 +108,219 @@ export default class extends Controller {
     }
 
     // ═══════════════════════════════════════════════════════════════
-    // MODERN TAILWIND UI СТИЛИ
+    // СТИЛИ ПОД РЕФЕРЕНСНЫЙ ДИЗАЙН (roadmap.sh style)
     // ═══════════════════════════════════════════════════════════════
     buildModernStyles() {
         const c = this.constructor.colors
 
         return [
-            // ─── КАТЕГОРИИ (Parent/Group Nodes) ─────────────────────────
+            // ─── КАТЕГОРИИ (Compound Parent Nodes) ─────────────────────────
+            // Утопленные области с серым фоном, как на референсе
+            {
+                selector: ":parent",
+                style: {
+                    "label": "data(label)",
+                    "shape": "round-rectangle",
+                    "background-color": "#f1f5f9",  // slate-100
+                    "background-opacity": 0.95,
+                    "border-width": 0,
+                    // Подпись сверху в стиле "I. FUNDAMENTALS"
+                    "text-valign": "top",
+                    "text-halign": "center",
+                    "text-margin-y": 20,
+                    "font-size": "13px",
+                    "font-weight": "500",
+                    "font-family": "'Courier New', monospace",
+                    "text-transform": "uppercase",
+                    "color": "#94a3b8",  // slate-400
+                    "letter-spacing": "0.15em",
+                    "padding": "40px",
+                    "corner-radius": 16,
+                    "compound-sizing-wrt-labels": "include"
+                }
+            },
+
+            // ─── КАТЕГОРИЯ fallback (для node[type = 'category']) ──────────
             {
                 selector: "node[type = 'category']",
                 style: {
                     "label": "data(label)",
                     "shape": "round-rectangle",
-                    "background-color": c.slate50,
-                    "background-opacity": 0.8,
-                    "border-width": 2,
-                    "border-style": "dashed",
-                    "border-color": c.slate300,
+                    "background-color": "#f1f5f9",
+                    "background-opacity": 0.95,
+                    "border-width": 0,
                     "text-valign": "top",
                     "text-halign": "center",
-                    "text-margin-y": -12,
-                    "font-size": "11px",
-                    "font-weight": "700",
-                    "font-family": "Inter, system-ui, sans-serif",
+                    "text-margin-y": 20,
+                    "font-size": "13px",
+                    "font-weight": "500",
+                    "font-family": "'Courier New', monospace",
                     "text-transform": "uppercase",
-                    "color": c.slate500,
-                    "letter-spacing": "0.05em",
-                    "padding": "30px",
-                    "compound-sizing-wrt-labels": "include"
+                    "color": "#94a3b8",
+                    "letter-spacing": "0.15em",
+                    "padding": "40px",
+                    "corner-radius": 16
                 }
             },
 
-            // ─── УЗЛЫ НАВЫКОВ (Skill Cards) ─────────────────────────────
+            // ─── УЗЛЫ НАВЫКОВ (Skill Cards) ─────────────────────────────────
+            // Белые карточки с цветной рамкой и скругленными углами
             {
                 selector: "node[type = 'skill']",
                 style: {
                     "label": "data(label)",
                     "shape": "round-rectangle",
-                    "width": "200px",
-                    "height": "60px",
-                    // Карточка с белым фоном
-                    "background-color": c.white,
+                    "width": "180px",
+                    "height": "56px",
+                    // Белый фон
+                    "background-color": "#ffffff",
                     "background-opacity": 1,
-                    // Тень реализуется через overlay эффект border
-                    "border-width": 1,
-                    "border-color": c.slate200,
+                    // Рамка по умолчанию — зелёная (как на референсе для Fundamentals)
+                    "border-width": 2,
+                    "border-color": "#6ee7b7",  // emerald-300
+                    "border-opacity": 1,
+                    // Скругление углов
+                    "corner-radius": 12,
                     // Типографика
                     "text-valign": "center",
                     "text-halign": "center",
                     "font-size": "14px",
                     "font-weight": "600",
                     "font-family": "Inter, system-ui, sans-serif",
-                    "color": c.slate800,
+                    "color": "#475569",  // slate-600
                     "text-wrap": "wrap",
-                    "text-max-width": "180px",
-                    // Курсор
-                    "cursor": "pointer"
+                    "text-max-width": "160px"
                 }
             },
 
-            // ─── STATUS: DEFAULT (Доступно) ─────────────────────────────
+            // ─── STATUS: DEFAULT (Доступно / Fundamentals style) ───────────
             {
                 selector: "node[type = 'skill'][status = 'default']",
                 style: {
-                    "background-color": c.white,
-                    "border-color": c.slate200,
-                    "border-width": 1
+                    "background-color": "#ecfdf5",  // emerald-50
+                    "border-color": "#6ee7b7",      // emerald-300
+                    "border-width": 2,
+                    "color": "#047857"              // emerald-700
                 }
             },
 
-            // ─── STATUS: VERIFIED (Подтверждено) ────────────────────────
+            // ─── STATUS: VERIFIED (Подтверждено) ───────────────────────────
             {
                 selector: "node[type = 'skill'][status = 'verified']",
                 style: {
-                    "background-color": c.emerald50,
-                    "border-color": c.emerald500,
-                    "border-width": 2,
-                    "color": c.emerald600
+                    "background-color": "#ecfdf5",  // emerald-50
+                    "border-color": "#10b981",      // emerald-500
+                    "border-width": 3,
+                    "color": "#047857"              // emerald-700
                 }
             },
 
-            // ─── STATUS: PENDING (На проверке) ──────────────────────────
+            // ─── STATUS: PENDING (На проверке / желтый как на референсе) ───
             {
                 selector: "node[type = 'skill'][status = 'pending']",
                 style: {
-                    "background-color": c.amber50,
-                    "border-color": c.amber500,
+                    "background-color": "#fefce8",  // yellow-50
+                    "border-color": "#fbbf24",      // amber-400
                     "border-width": 2,
-                    "color": c.slate800
+                    "color": "#92400e"              // amber-800
                 }
             },
 
-            // ─── STATUS: IN_PROGRESS ────────────────────────────────────
+            // ─── STATUS: IN_PROGRESS (Синяя рамка как на референсе) ────────
             {
                 selector: "node[type = 'skill'][status = 'in_progress']",
                 style: {
-                    "background-color": c.blue50,
-                    "border-color": c.blue500,
-                    "border-width": 2
+                    "background-color": "#ffffff",
+                    "border-color": "#3b82f6",      // blue-500
+                    "border-width": 2,
+                    "color": "#1e40af"              // blue-800
                 }
             },
 
-            // ─── STATUS: LOCKED (Заблокировано) ─────────────────────────
+            // ─── STATUS: LOCKED (Заблокировано) ────────────────────────────
             {
                 selector: "node[type = 'skill'][status = 'locked']",
                 style: {
-                    "background-color": c.slate100,
-                    "border-color": c.slate300,
+                    "background-color": "#f8fafc",  // slate-50
+                    "border-color": "#cbd5e1",      // slate-300
                     "border-width": 1,
-                    "color": c.slate400,
-                    "opacity": 0.7
+                    "color": "#94a3b8",             // slate-400
+                    "opacity": 0.6
                 }
             },
 
-            // ─── HOVER EFFECT ───────────────────────────────────────────
+            // ─── HOVER EFFECT ──────────────────────────────────────────────
             {
                 selector: "node[type = 'skill'].hover",
                 style: {
-                    "border-color": c.indigo500,
-                    "border-width": 2,
-                    "background-color": c.indigo50,
-                    "z-index": 999
+                    "border-width": 3,
+                    "z-index": 999,
+                    "overlay-color": "#6366f1",     // indigo-500
+                    "overlay-opacity": 0.1
                 }
             },
 
-            // ─── SELECTED STATE ─────────────────────────────────────────
+            // ─── SELECTED STATE ────────────────────────────────────────────
             {
                 selector: "node[type = 'skill'].selected",
                 style: {
-                    "border-color": c.indigo600,
+                    "border-color": "#4f46e5",      // indigo-600
                     "border-width": 3,
-                    "background-color": c.indigo50
+                    "overlay-color": "#6366f1",
+                    "overlay-opacity": 0.15
                 }
             },
 
-            // ─── СВЯЗИ (Edges) ──────────────────────────────────────────
+            // ─── СВЯЗИ (Edges) — taxi-style как на референсе ───────────────
             {
                 selector: "edge",
                 style: {
-                    "curve-style": "bezier",
+                    "curve-style": "taxi",          // Прямые линии с поворотами
+                    "taxi-direction": "vertical",   // Вертикальное направление
+                    "taxi-turn": 30,
                     "width": 2,
-                    "line-color": c.slate300,
+                    "line-color": "#6ee7b7",        // emerald-300
                     "target-arrow-shape": "triangle",
-                    "target-arrow-color": c.slate300,
-                    "arrow-scale": 1,
-                    "opacity": 0.8
+                    "target-arrow-color": "#6ee7b7",
+                    "arrow-scale": 0.8,
+                    "opacity": 0.9
                 }
             },
 
-            // ─── СВЯЗИ: RECOMMENDED (Пунктирные) ────────────────────────
+            // ─── СВЯЗИ К PENDING УЗЛАМ (желтые) ────────────────────────────
+            {
+                selector: "edge[targetStatus = 'pending']",
+                style: {
+                    "line-color": "#fbbf24",
+                    "target-arrow-color": "#fbbf24"
+                }
+            },
+
+            // ─── СВЯЗИ К IN_PROGRESS УЗЛАМ (синие) ─────────────────────────
+            {
+                selector: "edge[targetStatus = 'in_progress']",
+                style: {
+                    "line-color": "#3b82f6",
+                    "target-arrow-color": "#3b82f6"
+                }
+            },
+
+            // ─── СВЯЗИ: RECOMMENDED ────────────────────────────────────────
             {
                 selector: "edge[kind = 'recommended']",
                 style: {
                     "line-style": "dashed",
                     "line-dash-pattern": [6, 4],
-                    "opacity": 0.5,
-                    "line-color": c.slate400,
-                    "target-arrow-color": c.slate400
+                    "opacity": 0.5
                 }
             },
 
-            // ─── СВЯЗИ: От выбранного узла ──────────────────────────────
+            // ─── СВЯЗИ: От выбранного узла ─────────────────────────────────
             {
                 selector: "edge.highlighted",
                 style: {
-                    "line-color": c.indigo500,
-                    "target-arrow-color": c.indigo500,
+                    "line-color": "#6366f1",
+                    "target-arrow-color": "#6366f1",
                     "width": 3,
                     "opacity": 1
                 }
