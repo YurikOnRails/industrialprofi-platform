@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_01_11_013740) do
+ActiveRecord::Schema[8.1].define(version: 2026_01_11_035107) do
   create_table "action_text_rich_texts", force: :cascade do |t|
     t.text "body"
     t.datetime "created_at", null: false
@@ -115,10 +115,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_11_013740) do
     t.datetime "created_at", null: false
     t.text "description"
     t.string "icon"
+    t.boolean "is_safety_permit", default: false, null: false
     t.string "name", null: false
     t.integer "position", default: 0
     t.string "slug", null: false
     t.datetime "updated_at", null: false
+    t.index ["is_safety_permit"], name: "index_skill_categories_on_is_safety_permit"
     t.index ["position"], name: "index_skill_categories_on_position"
     t.index ["slug"], name: "index_skill_categories_on_slug", unique: true
   end
@@ -184,12 +186,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_11_013740) do
   end
 
   create_table "user_progresses", force: :cascade do |t|
-    t.date "certificate_expiry_date"
-    t.string "certificate_number"
     t.integer "competency_level", default: 0, null: false
     t.datetime "completed_at"
     t.datetime "created_at", null: false
     t.text "notes"
+    t.date "permit_expiry_date"
+    t.string "permit_number"
     t.boolean "required_for_position", default: false, null: false
     t.integer "skill_id", null: false
     t.integer "status"
@@ -197,8 +199,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_11_013740) do
     t.integer "user_id", null: false
     t.datetime "verified_at"
     t.integer "verified_by"
-    t.index ["certificate_expiry_date"], name: "index_user_progresses_on_certificate_expiry_date"
     t.index ["competency_level"], name: "index_user_progresses_on_competency_level"
+    t.index ["permit_expiry_date"], name: "index_user_progresses_on_permit_expiry_date"
     t.index ["required_for_position"], name: "index_user_progresses_on_required_for_position"
     t.index ["skill_id"], name: "index_user_progresses_on_skill_id"
     t.index ["status"], name: "index_user_progresses_on_status"

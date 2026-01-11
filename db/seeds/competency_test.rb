@@ -85,8 +85,8 @@ if org && engineer
       skill: skill,
       status: :completed,
       competency_level: data[:level],
-      certificate_expiry_date: data[:cert_days].days.from_now,
-      certificate_number: "ENG-#{rand(10000..99999)}",
+      permit_expiry_date: data[:cert_days].days.from_now,
+      permit_number: "ENG-#{rand(10000..99999)}",
       required_for_position: data[:required],
       completed_at: rand(30..180).days.ago,
       verified_at: rand(30..180).days.ago,
@@ -104,8 +104,8 @@ if org && engineer
       skill: basics_skill,
       status: :completed,
       competency_level: 2,
-      certificate_expiry_date: 20.days.from_now, # Истекает через 20 дней!
-      certificate_number: "SAFETY-#{rand(10000..99999)}",
+      permit_expiry_date: 20.days.from_now, # Истекает через 20 дней!
+      permit_number: "SAFETY-#{rand(10000..99999)}",
       required_for_position: true,
       completed_at: 11.months.ago,
       verified_at: 11.months.ago,
@@ -157,8 +157,8 @@ if manager
       skill: basics_skill,
       status: :completed,
       competency_level: 1,
-      certificate_expiry_date: 30.days.ago, # ИСТЕК!
-      certificate_number: "MGR-#{rand(10000..99999)}",
+      permit_expiry_date: 30.days.ago, # ИСТЕК!
+      permit_number: "MGR-#{rand(10000..99999)}",
       required_for_position: true,
       completed_at: 1.year.ago,
       verified_at: 1.year.ago,

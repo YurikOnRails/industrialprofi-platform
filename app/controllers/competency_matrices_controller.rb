@@ -11,6 +11,16 @@ class CompetencyMatricesController < ApplicationController
     @gaps = @service.competency_gaps if params[:show_gaps]
   end
 
+  # Страница допусков сотрудников
+  def permits
+    @employees = @organization.users.includes(:user_progresses)
+    @permits = UserProgress.joins(:user, skill: :skill_category)
+                          .where(users: { id: @employees.pluck(:id) })
+                          .where.not(permit_expiry_date: nil)
+                          .includes(:user, :skill)
+                          .order(:permit_expiry_date)
+  end
+
   def find_experts
     @skill = Skill.find(params[:skill_id])
     @experts = CompetencyMatrixService.new(@organization)
@@ -84,6 +94,6 @@ class CompetencyMatricesController < ApplicationController
   end
 
   def competency_params
-    params.require(:user_progress).permit(:competency_level, :certificate_expiry_date, :certificate_number, :required_for_position)
+    params.require(:user_progress).permit(:competency_level, :permit_expiry_date, :permit_number, :required_for_position)
   end
 end
