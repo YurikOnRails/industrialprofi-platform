@@ -33,7 +33,7 @@ class RoadmapsController < ApplicationController
   end
 
   # GET /roadmaps/:profession_id
-  # Показ дорожной карты конкретной профессии (Timeline style)
+  # Показ интерактивной дорожной карты профессии (Cytoscape.js)
   def show_profession
     @profession_id = params[:profession_id]
 
@@ -42,10 +42,32 @@ class RoadmapsController < ApplicationController
       return
     end
 
-    @roadmap_data = get_mockup_data(@profession_id)
+    # Пробуем найти Roadmap в БД по slug
+    @roadmap = Roadmap.find_by(slug: @profession_id)
+
+    if @roadmap
+      # Roadmap найден в БД — используем GraphBuilder для Cytoscape
+      @graph_data = Roadmaps::GraphBuilder.new(Current.user, @roadmap).call
+      @use_cytoscape = true
+    else
+      # Roadmap не найден — используем моковые данные (Timeline style)
+      @roadmap_data = get_mockup_data(@profession_id)
+      @use_cytoscape = false
+    end
 
     # Кэшируем результат на 5 минут
-    expires_in 5.minutes, public: true
+    expires_in 5.minutes, public: Current.user.blank?
+  end
+
+  # GET /skills/:id/preview
+  # Возвращает детали навыка для Turbo Frame sidebar
+  def preview
+    @skill = Skill.find(params[:id])
+    @user_progress = Current.user&.user_progresses&.find_by(skill_id: @skill.id)
+
+    render partial: "skill_preview", locals: { skill: @skill, user_progress: @user_progress }
+  rescue ActiveRecord::RecordNotFound
+    render partial: "skill_not_found", status: :not_found
   end
 
   private

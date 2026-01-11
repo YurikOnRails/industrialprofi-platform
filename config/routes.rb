@@ -27,6 +27,9 @@ Rails.application.routes.draw do
   # Динамический роут для остальных профессий (Show Roadmap for Profession)
   get "roadmaps/:profession_id", to: "roadmaps#show_profession", as: :profession_roadmap
 
+  # Preview навыка для Turbo Frame sidebar
+  get "skills/:id/preview", to: "roadmaps#preview", as: :skill_preview
+
   # === USER PROGRESS ROUTES (Отслеживание прогресса навыков) ===
   resources :user_progresses, only: [ :create, :destroy ] do
     member do
