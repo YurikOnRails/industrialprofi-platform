@@ -36,6 +36,9 @@ Rails.application.routes.draw do
     end
   end
 
+  # === DASHBOARD ROUTES (Личный кабинет пользователя) ===
+  resource :dashboard, only: [ :show ]
+
 
 
   # Главная страница

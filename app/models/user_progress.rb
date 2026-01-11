@@ -19,6 +19,8 @@ class UserProgress < ApplicationRecord
   scope :pending_verification, -> { where(status: :submitted, verified_by: nil) }
   scope :verified, -> { where(status: :completed).where.not(verified_by: nil) }
   scope :by_organization, ->(org) { joins(user: :memberships).where(memberships: { organization_id: org.id }) }
+  scope :recent, -> { order(updated_at: :desc) }
+  scope :with_associations, -> { includes(:user, :skill) }
 
   # Callbacks
   before_update :set_completed_at, if: :will_save_change_to_status?

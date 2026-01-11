@@ -370,11 +370,136 @@ skills_data.each do |skill_data|
   skill.estimated_hours = skill_data[:estimated_hours]
 
   if skill.save
-    puts "✅ Создан/обновлен навык: #{skill.title} (#{skill.key}) — #{skill.difficulty_label}, ~#{skill.estimated_hours}ч"
+    puts "✅ Создан/обновлен навык: #{skill.title} (#{skill.key}) — сложность: #{skill.difficulty}, ~#{skill.estimated_hours}ч"
   else
     puts "❌ Ошибка при создании навыка #{skill_data[:key]}: #{skill.errors.full_messages.join(', ')}"
   end
 end
 
 puts "\n🎉 Готово! Создано #{Skill.count} навыков."
-puts "🚀 Перейдите на /plc-developer чтобы увидеть результат!"
+
+# ========================================
+# 5️⃣  СОЗДАНИЕ РОАДМАПОВ И ТОПИКОВ
+# ========================================
+puts "\n�️  Создаем роадмапы и топики..."
+
+# Создаем роадмап для PLC Developer
+plc_roadmap = Roadmap.find_or_create_by!(slug: 'plc-developer') do |r|
+  r.title = 'Инженер АСУ ТП'
+  r.description = 'Дорожная карта для программиста промышленных контроллеров'
+end
+
+# Создаем топики
+topics_data = [
+  { title: 'Основы', slug: 'basics', position: 1 },
+  { title: 'Языки программирования', slug: 'languages', position: 2 },
+  { title: 'Среды разработки', slug: 'ide', position: 3 },
+  { title: 'Промышленные протоколы', slug: 'protocols', position: 4 },
+  { title: 'Продвинутый уровень', slug: 'advanced', position: 5 }
+]
+
+topics_data.each do |topic_data|
+  topic = Topic.find_or_create_by!(roadmap: plc_roadmap, slug: topic_data[:slug]) do |t|
+    t.title = topic_data[:title]
+    t.position = topic_data[:position]
+  end
+  puts "  ✅ Топик: #{topic.title}"
+end
+
+# Привязываем навыки к топикам
+skill_topic_mapping = {
+  'basics' => 'basics',
+  'hardware' => 'basics',
+  'iec' => 'languages',
+  'ide' => 'ide',
+  'modbus' => 'protocols',
+  'protocols' => 'protocols',
+  'advanced' => 'advanced'
+}
+
+skill_topic_mapping.each do |skill_key, topic_slug|
+  skill = Skill.find_by(key: skill_key)
+  topic = Topic.find_by(roadmap: plc_roadmap, slug: topic_slug)
+  
+  if skill && topic
+    skill.update(topic: topic)
+    puts "  🔗 Навык '#{skill.title}' → Топик '#{topic.title}'"
+  end
+end
+
+# ========================================
+# 6️⃣  СОЗДАНИЕ ПРОГРЕССА ПОЛЬЗОВАТЕЛЕЙ
+# ========================================
+puts "\n📊 Создаем прогресс для тестирования dashboard..."
+
+# Находим пользователей
+engineer = User.find_by(email_address: 'engineer@example.com')
+student = User.find_by(email_address: 'student@test.com')
+
+if engineer
+  # Инженер изучил несколько навыков
+  [
+    { key: 'basics', status: :completed, verified: true },
+    { key: 'hardware', status: :completed, verified: true },
+    { key: 'iec', status: :in_progress, verified: false },
+    { key: 'ide', status: :submitted, verified: false },
+    { key: 'modbus', status: :not_started, verified: false }
+  ].each do |progress_data|
+    skill = Skill.find_by(key: progress_data[:key])
+    next unless skill
+    
+    progress = UserProgress.find_or_initialize_by(user: engineer, skill: skill)
+    progress.status = progress_data[:status]
+    
+    if progress_data[:verified] && progress_data[:status] == :completed
+      admin = User.find_by(email_address: 'admin@industrialprofi.com')
+      progress.verified_by = admin&.id
+      progress.verified_at = rand(1..30).days.ago
+    end
+    
+    progress.completed_at = rand(1..60).days.ago if [:completed, :submitted].include?(progress_data[:status])
+    progress.updated_at = rand(1..7).days.ago
+    
+    if progress.save
+      puts "  ✅ #{engineer.email_address}: #{skill.title} → #{progress.status}"
+    end
+  end
+end
+
+if student
+  # Студент только начал
+  [
+    { key: 'basics', status: :completed, verified: false },
+    { key: 'hardware', status: :in_progress, verified: false }
+  ].each do |progress_data|
+    skill = Skill.find_by(key: progress_data[:key])
+    next unless skill
+    
+    progress = UserProgress.find_or_initialize_by(user: student, skill: skill)
+    progress.status = progress_data[:status]
+    progress.completed_at = rand(1..14).days.ago if progress_data[:status] == :completed
+    progress.updated_at = rand(1..3).days.ago
+    
+    if progress.save
+      puts "  ✅ #{student.email_address}: #{skill.title} → #{progress.status}"
+    end
+  end
+end
+
+puts "\n" + "="*60
+puts "🎉 БАЗА ДАННЫХ ГОТОВА К ТЕСТИРОВАНИЮ!"
+puts "="*60
+puts "\n📋 Для проверки личного кабинета:"
+puts "-" * 60
+puts "1. Войдите как engineer@example.com (пароль: password123)"
+puts "2. Перейдите на /dashboard"
+puts "3. Вы увидите:"
+puts "   - 2 завершенных навыка"
+puts "   - 1 навык на проверке"
+puts "   - Активный роадмап 'Инженер АСУ ТП' с прогрессом"
+puts "   - Таблицу последней активности"
+puts ""
+puts "Или войдите как student@test.com для просмотра начинающего пользователя"
+puts "="*60
+puts "�🚀 Перейдите на /plc-developer чтобы увидеть интерактивную карту!"
+

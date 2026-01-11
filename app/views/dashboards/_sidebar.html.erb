@@ -1,0 +1,70 @@
+<div class="min-h-full">
+  <!-- Sidebar для десктопа -->
+  <div class="hidden lg:fixed lg:inset-y-0 lg:flex lg:w-72 lg:flex-col">
+    <div class="flex flex-col grow gap-y-5 overflow-y-auto border-r border-slate-200 bg-white px-6 pb-4">
+      <div class="flex h-16 shrink-0 items-center">
+        <!-- Логотип приложения -->
+        <div class="flex items-center gap-x-3">
+          <svg class="h-8 w-8 text-blue-600" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21" />
+          </svg>
+          <span class="text-xl font-bold tracking-tight text-slate-900 uppercase">Roadmap<span class="text-blue-600">.pro</span></span>
+        </div>
+      </div>
+      <nav class="flex flex-1 flex-col">
+        <ul role="list" class="flex flex-1 flex-col gap-y-7">
+          <% if @organization.present? %>
+            <li>
+              <!-- Контекст организации -->
+              <div class="text-xs font-semibold leading-6 text-slate-400 uppercase tracking-wider">Организация</div>
+              <div class="mt-2 flex items-center gap-x-3 rounded-md bg-slate-50 p-2 border border-slate-100">
+                <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white border border-slate-200 text-[10px] font-medium text-slate-600">
+                  <%= @organization.name.first(3).upcase %>
+                </div>
+                <div class="text-sm font-semibold text-slate-900 truncate"><%= @organization.name %></div>
+              </div>
+            </li>
+          <% end %>
+          <li>
+            <ul role="list" class="-mx-2 space-y-1">
+              <li>
+                <%= link_to dashboard_path, class: "bg-slate-50 text-blue-600 group flex gap-x-3 rounded-md p-2 text-sm font-semibold leading-6 shadow-sm ring-1 ring-slate-200" do %>
+                  <svg class="h-6 w-6 shrink-0 text-blue-600" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" />
+                  </svg>
+                  Панель управления
+                <% end %>
+              </li>
+              <li>
+                <%= link_to roadmaps_path, class: "text-slate-700 hover:text-blue-600 hover:bg-slate-50 group flex gap-x-3 rounded-md p-2 text-sm font-semibold leading-6 transition-colors" do %>
+                  <svg class="h-6 w-6 shrink-0 text-slate-400 group-hover:text-blue-600" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 6.75V15m6-6v8.25m.503 3.498l4.875-2.437c.381-.19.622-.58.622-1.006V4.82c0-.836-.88-1.38-1.628-1.006l-3.869 1.934c-.317.159-.69.159-1.006 0L9.503 3.252a1.125 1.125 0 00-1.006 0L3.622 5.689C3.24 5.88 3 6.27 3 6.695V19.18c0 .836.88 1.38 1.628 1.006l3.869-1.934c.317-.159.69-.159 1.006 0l4.994 2.497c.317.158.69.158 1.006 0z" />
+                  </svg>
+                  Мои роадмапы
+                <% end %>
+              </li>
+              <li>
+                <%= link_to plc_developer_path, class: "text-slate-700 hover:text-blue-600 hover:bg-slate-50 group flex gap-x-3 rounded-md p-2 text-sm font-semibold leading-6 transition-colors" do %>
+                  <svg class="h-6 w-6 shrink-0 text-slate-400 group-hover:text-blue-600" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.26 10.147a60.436 60.436 0 00-.491 6.347A48.627 48.627 0 0112 20.904a48.627 48.627 0 018.232-4.41 60.46 60.46 0 00-.491-6.347m-15.482 0a50.57 50.57 0 00-2.658-.813A59.905 59.905 0 0112 3.493a59.902 59.902 0 0110.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.697 50.697 0 0112 13.489a50.702 50.702 0 017.74-3.342M6.75 15a.75.75 0 100-1.5.75.75 0 000 1.5zm0 0v-3.675A55.378 55.378 0 0112 8.443m-7.007 11.55A5.981 5.981 0 006.75 15.75c0-1.033-.25-2.008-.691-2.866m13.198 2.866A5.981 5.981 0 0017.25 15.75c0-1.033.25-2.008.691-2.866m-13.198 2.866l.539 1.077a2.25 2.25 0 001.904 1.258h10.222a2.25 2.25 0 001.904-1.258l.539-1.077" />
+                  </svg>
+                  Все навыки
+                <% end %>
+              </li>
+            </ul>
+          </li>
+          <li class="mt-auto">
+            <a href="#" class="group -mx-2 flex gap-x-3 rounded-md p-2 text-sm font-semibold leading-6 text-slate-700 hover:bg-slate-50 hover:text-blue-600 transition-colors">
+              <svg class="h-6 w-6 shrink-0 text-slate-400 group-hover:text-blue-600" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.5 20.118a7.5 7.5 0 0114.966 0c.056.416-.242.768-.64.768H5.138c-.398 0-.696-.352-.64-.768z" />
+              </svg>
+              Профиль пользователя
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </div>
+
+  <%= yield %>
+</div>
