@@ -44,13 +44,13 @@ module CompetencyHelper
     badge = progress.competency_badge
     title = "#{badge[:label]}"
 
-    if progress.permit_expiry_date
-      title += " | Допуск до: #{progress.permit_expiry_date.strftime('%d.%m.%Y')}"
+    if progress.certificate_expiry_date
+      title += " | Допуск до: #{progress.certificate_expiry_date.strftime('%d.%m.%Y')}"
     end
 
-    if progress.permit_expired?
+    if progress.certificate_expired?
       title += " (ИСТЕК!)"
-    elsif progress.permit_expiring_soon?
+    elsif progress.certificate_expiring_soon?
       title += " (истекает скоро)"
     end
 

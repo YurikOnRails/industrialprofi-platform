@@ -2,19 +2,8 @@
 <%= render "sidebar" %>
 
 <div class="lg:pl-72">
-  <%# Top Navigation Bar %>
-  <header class="sticky top-0 z-40 flex h-16 shrink-0 items-center gap-x-4 border-b border-gray-200 bg-white px-4 shadow-sm sm:gap-x-6 sm:px-6 lg:px-8">
-    <%# Mobile menu button - будет активирован через Stimulus %>
-    <button type="button" class="-m-2.5 p-2.5 text-gray-700 lg:hidden">
-      <span class="sr-only">Открыть меню</span>
-      <svg class="size-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
-      </svg>
-    </button>
-
-    <%# Separator %>
-    <div class="h-6 w-px bg-gray-200 lg:hidden" aria-hidden="true"></div>
-
+  <%# Desktop-only Top Navigation Bar %>
+  <header class="sticky top-0 z-40 hidden h-16 shrink-0 items-center gap-x-4 border-b border-gray-200 bg-white px-4 shadow-sm sm:gap-x-6 sm:px-6 lg:flex lg:px-8">
     <div class="flex flex-1 gap-x-4 self-stretch lg:gap-x-6">
       <%# Breadcrumbs %>
       <div class="flex items-center">
@@ -40,11 +29,9 @@
       <%# Right side - Organization Badge %>
       <div class="ml-auto flex items-center gap-x-4 lg:gap-x-6">
         <% if @presenter.primary_organization %>
-          <div class="hidden lg:flex lg:items-center">
-            <span class="inline-flex items-center rounded-md bg-gray-50 px-2 py-1 text-xs font-medium text-gray-600 ring-1 ring-inset ring-gray-500/10">
-              <%= @presenter.primary_organization.name %>
-            </span>
-          </div>
+          <span class="inline-flex items-center rounded-md bg-gray-50 px-2 py-1 text-xs font-medium text-gray-600 ring-1 ring-inset ring-gray-500/10">
+            <%= @presenter.primary_organization.name %>
+          </span>
         <% end %>
       </div>
     </div>
