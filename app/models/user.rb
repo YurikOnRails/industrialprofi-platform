@@ -28,24 +28,9 @@ class User < ApplicationRecord
 
   validates :email_address, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP }
 
+
   # Валидация аватарки
   validate :avatar_validation
-
-  private
-
-  def avatar_validation
-    return unless avatar.attached?
-
-    # Только изображения
-    unless avatar.content_type.in?(%w[image/jpeg image/jpg image/png image/gif image/webp])
-      errors.add(:avatar, "должен быть изображением (JPG, PNG, GIF, WebP)")
-    end
-
-    # Максимум 2 МБ (для минимизации нагрузки)
-    if avatar.byte_size > 2.megabytes
-      errors.add(:avatar, "не должен превышать 2 МБ")
-    end
-  end
 
   # === RANSACK CONFIGURATION ===
   # Разрешенные атрибуты для поиска (исключаем password_digest!)
@@ -120,4 +105,79 @@ class User < ApplicationRecord
                 .pending_verification
                 .includes(:user, :skill)
   end
+
+  # === МЕТОДЫ ДЛЯ DASHBOARD ===
+
+  # Количество навыков, ожидающих подтверждения
+  def pending_verification_count
+    user_progresses.pending_verification.count
+  end
+
+  # Средняя сложность изученных навыков
+  def average_skill_difficulty
+    completed_progresses = user_progresses.completed.includes(:skill)
+    return 0 if completed_progresses.empty?
+
+    total_difficulty = completed_progresses.sum { |progress| progress.skill.difficulty }
+    (total_difficulty.to_f / completed_progresses.count).round(1)
+  end
+
+  # Роадмапы, по которым есть прогресс
+  def active_roadmaps
+    Roadmap.joins(topics: { skills: :user_progresses })
+           .where(user_progresses: { user_id: id })
+           .distinct
+           .includes(:topics)
+  end
+
+  # Процент прогресса по конкретному роадмапу
+  def roadmap_progress(roadmap)
+    total_skills = roadmap.topics.joins(:skills).count('skills.id')
+    return 0 if total_skills.zero?
+
+    completed_skills = user_progresses.completed
+                                      .joins(skill: :topic)
+                                      .where(topics: { roadmap_id: roadmap.id })
+                                      .count
+
+    ((completed_skills.to_f / total_skills) * 100).round
+  end
+
+  # Количество завершенных топиков в роадмапе
+  def completed_topics_in_roadmap(roadmap)
+    roadmap.topics.select do |topic|
+      topic_skills_count = topic.skills.count
+      next false if topic_skills_count.zero?
+
+      completed_count = user_progresses.completed
+                                       .where(skill_id: topic.skills.pluck(:id))
+                                       .count
+      completed_count == topic_skills_count
+    end.count
+  end
+
+  # Последние активности пользователя
+  def recent_activities(limit = 10)
+    user_progresses.where.not(status: :not_started)
+                   .order(updated_at: :desc)
+                   .limit(limit)
+                   .includes(:skill)
+  end
+
+  private
+
+  def avatar_validation
+    return unless avatar.attached?
+
+    # Только изображения
+    unless avatar.content_type.in?(%w[image/jpeg image/jpg image/png image/gif image/webp])
+      errors.add(:avatar, "должен быть изображением (JPG, PNG, GIF, WebP)")
+    end
+
+    # Максимум 2 МБ (для минимизации нагрузки)
+    if avatar.byte_size > 2.megabytes
+      errors.add(:avatar, "не должен превышать 2 МБ")
+    end
+  end
 end
+
