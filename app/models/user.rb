@@ -4,6 +4,12 @@ class User < ApplicationRecord
   has_many :memberships, dependent: :destroy
   has_many :organizations, through: :memberships
   has_many :user_progresses, dependent: :destroy
+  belongs_to :position, optional: true
+
+  # Helper для отображения имени
+  def full_name
+    [first_name, last_name].compact.join(" ").presence || email_address.split("@").first
+  end
 
   # Active Storage для аватарок с максимальным сжатием
   has_one_attached :avatar do |attachable|
