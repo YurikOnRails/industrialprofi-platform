@@ -11,7 +11,7 @@ module CompetencyHelper
     "master" => { bg: "bg-purple-100", text: "text-purple-700", ring: "ring-purple-400", hover: "hover:bg-purple-200" }
   }.freeze
 
-  # Цвета для статусов сертификатов
+  # Цвета для статусов допусков
   STATUS_COLORS = {
     "expired" => { bg: "bg-red-100", icon: "!", text: "text-red-700", ring: "ring-red-600" },
     "expiring_soon" => { bg: "bg-amber-100", icon: "⚠", text: "text-amber-700", ring: "ring-amber-600" },
@@ -44,13 +44,13 @@ module CompetencyHelper
     badge = progress.competency_badge
     title = "#{badge[:label]}"
 
-    if progress.certificate_expiry_date
-      title += " | Сертификат до: #{progress.certificate_expiry_date.strftime('%d.%m.%Y')}"
+    if progress.permit_expiry_date
+      title += " | Допуск до: #{progress.permit_expiry_date.strftime('%d.%m.%Y')}"
     end
 
-    if progress.certificate_expired?
+    if progress.permit_expired?
       title += " (ИСТЕК!)"
-    elsif progress.certificate_expiring_soon?
+    elsif progress.permit_expiring_soon?
       title += " (истекает скоро)"
     end
 

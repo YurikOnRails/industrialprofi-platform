@@ -28,9 +28,9 @@ class UserProgress < ApplicationRecord
   validates :status, presence: true
 
   # Валидации для компетенций (после определения enum)
-  validates :certificate_number,
+  validates :permit_number,
             presence: true,
-            if: -> { certificate_expiry_date.present? }
+            if: -> { permit_expiry_date.present? }
 
   # Скоупы для прогресса (компетенции в HasCompetency concern)
   scope :pending_verification, -> { where(status: :submitted, verified_by: nil) }
