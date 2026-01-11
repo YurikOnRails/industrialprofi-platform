@@ -16,15 +16,11 @@ Rails.application.routes.draw do
   # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
   # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
 
-  # === ROADMAP ROUTES (Интерактивная дорожная карта программиста ПЛК) ===
+  # === ROADMAP ROUTES (Интерактивные дорожные карты профессий) ===
   # Каталог всех дорожных карт (выбор профессии)
   get "roadmaps", to: "roadmaps#catalog", as: :roadmaps
-  # Главная страница roadmap для PLC Developer
-  get "plc-developer", to: "roadmaps#index", as: :plc_developer
-  # Детали конкретного навыка (используется Turbo Frame для загрузки sidebar)
-  get "plc-developer/skills/:key", to: "roadmaps#show", as: :plc_developer_skill
 
-  # Динамический роут для остальных профессий (Show Roadmap for Profession)
+  # Динамический роут для всех профессий (Show Roadmap for Profession)
   get "roadmaps/:profession_id", to: "roadmaps#show_profession", as: :profession_roadmap
 
   # Preview навыка для Turbo Frame sidebar
