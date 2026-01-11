@@ -119,74 +119,46 @@
                 <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">
                   Номер
                 </th>
-                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">
-                  Дата истечения
-                </th>
-                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">
-                  Статус
-                </th>
-                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">
-                  Уровень
-                </th>
-              </tr>
-            </thead>
-            <tbody class="bg-white divide-y divide-slate-200">
-              <% @permits.each do |permit| %>
-                <tr class="<%= 'bg-red-50' if permit.permit_expired? %> <%= 'bg-amber-50' if permit.permit_expiring_soon? %>">
-                  <td class="px-6 py-4 whitespace-nowrap">
-                    <div class="flex items-center">
-                      <div class="flex-shrink-0 h-10 w-10">
-                        <% if permit.user.avatar.attached? %>
-                          <%= image_tag permit.user.avatar.variant(resize_to_limit: [40, 40]), class: "h-10 w-10 rounded-full" %>
+      <%= turbo_frame_tag "certificates_content" do %>
+        <div class="space-y-6">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xl font-semibold text-gray-900">Сертификаты и допуски</h2>
+            <div class="flex items-center space-x-2">
+              <span class="px-2 py-1 text-xs font-medium rounded-full bg-green-100 text-green-700">
+                <%= @certificates.valid_certificates.count %> активных
+              </span>
+              <span class="px-2 py-1 text-xs font-medium rounded-full bg-red-100 text-red-700">
+                <%= @certificates.expired.count %> просроченных
+              </span>
+            </div>
+          </div>
+
+          <div class="bg-white shadow ring-1 ring-gray-900/5 sm:rounded-lg">
+            <table class="min-w-full divide-y divide-gray-300">
+              <thead class="bg-gray-50">
+                <tr>
+                  <th scope="col" class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">Сотрудник</th>
+                  <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Навык / Допуск</th>
+                  <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Номер</th>
+                  <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Срок действия</th>
+                  <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Статус</th>
+                  <th scope="col" class="relative py-3.5 pl-3 pr-4 sm:pr-6">
+                    <span class="sr-only">Действия</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-200 bg-white">
+                <% @certificates.each do |certificate| %>
+                  <tr>
+                    <td class="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
+                      <div class="flex items-center">
+                        <% if certificate.user.avatar.attached? %>
+                          <%= image_tag certificate.user.avatar.variant(:thumb), class: "h-8 w-8 rounded-full mr-3" %>
                         <% else %>
-                          <div class="h-10 w-10 rounded-full bg-blue-600 flex items-center justify-center">
-                            <span class="text-white font-semibold"><%= permit.user.email_address[0].upcase %></span>
+                          <div class="h-8 w-8 rounded-full bg-gray-200 flex items-center justify-center mr-3 text-xs text-gray-500">
+                            <%= certificate.user.email_address[0..1].upcase %>
                           </div>
                         <% end %>
-                      </div>
-                      <div class="ml-4">
-                        <div class="text-sm font-medium text-slate-900">
-                          <%= permit.user.email_address.split('@').first %>
-                        </div>
-                        <div class="text-sm text-slate-500">
-                          <%= permit.user.email_address %>
-                        </div>
-                      </div>
-                    </div>
-                  </td>
-                  <td class="px-6 py-4">
-                    <div class="text-sm text-slate-900"><%= permit.skill.title %></div>
-                    <div class="text-sm text-slate-500"><%= permit.skill.skill_category&.name %></div>
-                  </td>
-                  <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-900">
-                    <%= permit.permit_number %>
-                  </td>
-                  <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-900">
-                    <%= permit.permit_expiry_date.strftime('%d.%m.%Y') %>
-                  </td>
-                  <td class="px-6 py-4 whitespace-nowrap">
-                    <% if permit.permit_expired? %>
-                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
-                        🔴 Истек
-                      </span>
-                    <% elsif permit.permit_expiring_soon? %>
-                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800">
-                        ⚠️ Истекает скоро
-                      </span>
-                    <% else %>
-                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                        ✓ Действует
-                      </span>
-                    <% end %>
-                  </td>
-                  <td class="px-6 py-4 whitespace-nowrap">
-                    <% badge = permit.competency_badge %>
-                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-<%= badge[:color] %>-100 text-<%= badge[:color] %>-800">
-                      <%= badge[:icon] %> <%= badge[:label] %>
-                    </span>
-                  </td>
-                </tr>
-              <% end %>
               
               <% if @permits.empty? %>
                 <tr>

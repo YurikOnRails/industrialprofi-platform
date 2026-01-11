@@ -42,7 +42,7 @@ Rails.application.routes.draw do
   # === COMPETENCY MATRIX ROUTES (Матрица компетенций для менеджеров) ===
   resource :competency_matrix, only: [ :show ] do
     collection do
-      get :permits
+      get :certificates
     end
 
     member do
