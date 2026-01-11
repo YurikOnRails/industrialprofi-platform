@@ -1,0 +1,15 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  position_name: MyString
+  organization: one
+  skill: one
+  required_level: 1
+  mandatory: false
+
+two:
+  position_name: MyString
+  organization: two
+  skill: two
+  required_level: 1
+  mandatory: false

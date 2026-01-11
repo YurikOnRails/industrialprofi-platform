@@ -6,8 +6,10 @@ class Skill < ApplicationRecord
 
   # Связи
   belongs_to :topic, optional: true
+  belongs_to :skill_category, optional: true
   has_many :user_progresses, dependent: :destroy
   has_many :users, through: :user_progresses
+  has_many :position_requirements, dependent: :destroy
 
   # Валидации
   validates :key, presence: true, uniqueness: true,

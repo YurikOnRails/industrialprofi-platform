@@ -1,0 +1,22 @@
+<% 
+  # Генерируем уникальный ID для ячейки
+  cell_id = progress ? "competency_cell_#{progress.id}" : "competency_cell_new_#{employee.id}_#{skill.id}"
+%>
+<%= turbo_frame_tag cell_id do %>
+  <td class="px-2 py-2 text-center">
+    <% if progress %>
+      <button 
+        class="w-10 h-10 rounded-full flex items-center justify-center transition-all hover:scale-110 <%= competency_cell_class(progress) %>"
+        title="<%= competency_cell_title(progress) %>"
+        onclick="alert('Уровень: <%= progress.competency_badge[:label] %>')"
+      >
+        <span class="text-sm font-bold"><%= competency_cell_icon(progress) %></span>
+      </button>
+    <% else %>
+      <div class="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center">
+        <span class="text-slate-400 text-xs">—</span>
+      </div>
+    <% end %>
+  </td>
+<% end %>
+
