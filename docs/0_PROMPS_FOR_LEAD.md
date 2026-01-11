@@ -69,3 +69,90 @@
 Перепиши код предоставленных вьюх, проверь на корректность всю ERB-логику (циклы, условия, формы), но полностью заменив HTML-структуру и CSS-классы на описанные выше. Код должен выглядеть как готовый компонент Tailwind UI.
 
 Делай код максимально простым, используй только технологии Tailwind UI, Hotwire от Rails, только чистый HTML + Tailwind классы + Rails ERB helper'ы
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+---
+
+
+Ты выступаешь в роли Senior Rails Developer.
+Моя база данных и UI готовы. Теперь мне нужно реализовать бизнес-логику "Golden Flow": Сотрудник загружает сертификат -> Менеджер подтверждает.
+
+КОНТЕКСТ:
+- У меня есть SVG карта навыков.
+- У меня есть модель `UserProgress` (связь User <-> Skill) с полями: `status` (enum: pending, verified, rejected), `certificate_file` (ActiveStorage).
+- Используем Hotwire (Turbo Frames + Stimulus).
+
+ЗАДАЧА 1: Интерактивная карта (MapController)
+Напиши Stimulus контроллер `map_controller.js`, который:
+1. Вешается на контейнер с SVG.
+2. Отслеживает клик по элементам `<g>` или `<path>`.
+3. Берет ID навыка из атрибута (например `data-id="15"` или `id="skill_15"`).
+4. Меняет `src` у тега `<turbo-frame id="skill_sidebar">`, чтобы загрузить туда форму навыка (`/skills/:id/sidebar`).
+
+ЗАДАЧА 2: Форма загрузки (Employee View)
+Напиши код паршала `skills/_sidebar.html.erb`.
+- Если статус `nil` или `rejected`: Покажи форму (form_with model: @user_progress). Поля: date_field (:certificate_date), file_field (:certificate_file), submit ("Отправить на проверку").
+- Если статус `pending`: Покажи плашку "На проверке" (желтую).
+- Если статус `verified`: Покажи "Подтверждено" (зеленую) и ссылку на скачивание файла.
+
+ЗАДАЧА 3: Контроллер Менеджера (Manager Review)
+Создай контроллер `Manager::ReviewsController`.
+- `index`: Выводит список всех `UserProgress.pending`.
+- `approve`: Action, который меняет статус на `verified`, проставляет `verified_by = current_user`.
+- `reject`: Action, который меняет статус на `rejected`.
+Напиши view `manager/reviews/index.html.erb` используя Tailwind UI (список карточек), где видны имя сотрудника, навык, ссылка на скан и две кнопки (Принять/Отклонить).
+
+ВАЖНО:
+Используй "Skinny Controllers, Fat Models". Вся логика смены статусов должна быть в методах модели `UserProgress` (например `def approve!(manager)`).
+
+
+
+
+
+
+
+
+
+
+
+
+Ты — Senior Frontend Developer.
+Я отказался от Mermaid.js, так как он плохо выглядит на больших схемах.
+Я хочу использовать библиотеку **Cytoscape.js** с раскладкой **Dagre** (иерархическая) для отображения карты навыков.
+
+СТЕК:
+- Rails 8 (Importmaps).
+- Stimulus Controller (`roadmap_controller.js`).
+- Данные приходят из JSON (nodes и edges).
+
+ЗАДАЧА:
+1. Напиши, как подключить `cytoscape` и `cytoscape-dagre` через Importmaps (`bin/importmap pin ...`).
+2. Напиши Stimulus контроллер, который:
+   - Инициализирует Cytoscape в контейнере.
+   - Использует layout: `{ name: 'dagre', rankDir: 'TB' }` (сверху вниз).
+   - Рендерит узлы в виде **прямоугольных карточек** со скругленными углами.
+   - Стилизация:
+     - Если статус 'verified' -> цвет фона зеленый.
+     - Если 'pending' -> желтый.
+     - Текст внутри узла должен быть читаемым.
+   - Обрабатывает событие `tap` (клик): при клике на узел отправляет запрос Turbo для открытия сайдбара.
+
+ЦЕЛЬ:
+Получить аккуратное дерево навыков, которое выглядит профессионально и автоматически выравнивается, даже если узлов будет 50+.
+
