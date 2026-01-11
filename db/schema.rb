@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_01_09_040435) do
+ActiveRecord::Schema[8.1].define(version: 2026_01_11_013740) do
   create_table "action_text_rich_texts", force: :cascade do |t|
     t.text "body"
     t.datetime "created_at", null: false
@@ -79,11 +79,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_09_040435) do
     t.datetime "updated_at", null: false
   end
 
+  create_table "position_requirements", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.boolean "mandatory", default: false, null: false
+    t.integer "organization_id", null: false
+    t.string "position_name", null: false
+    t.integer "required_level", default: 1, null: false
+    t.integer "skill_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["organization_id", "position_name"], name: "idx_on_organization_id_position_name_c1f80e8dd1"
+    t.index ["organization_id", "skill_id"], name: "index_position_requirements_on_organization_id_and_skill_id", unique: true
+    t.index ["organization_id"], name: "index_position_requirements_on_organization_id"
+    t.index ["skill_id"], name: "index_position_requirements_on_skill_id"
+  end
+
   create_table "roadmaps", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.text "description"
     t.string "slug"
-    t.string "svg_filename"
     t.string "title"
     t.datetime "updated_at", null: false
   end
@@ -97,19 +110,65 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_09_040435) do
     t.index ["user_id"], name: "index_sessions_on_user_id"
   end
 
+  create_table "skill_categories", force: :cascade do |t|
+    t.string "color"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "icon"
+    t.string "name", null: false
+    t.integer "position", default: 0
+    t.string "slug", null: false
+    t.datetime "updated_at", null: false
+    t.index ["position"], name: "index_skill_categories_on_position"
+    t.index ["slug"], name: "index_skill_categories_on_slug", unique: true
+  end
+
+  create_table "skill_dependencies", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.integer "from_skill_id", null: false
+    t.string "kind", default: "required"
+    t.integer "to_skill_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["from_skill_id", "to_skill_id"], name: "index_skill_dependencies_on_from_skill_id_and_to_skill_id", unique: true
+    t.index ["from_skill_id"], name: "index_skill_dependencies_on_from_skill_id"
+    t.index ["to_skill_id"], name: "index_skill_dependencies_on_to_skill_id"
+  end
+
+  create_table "skill_edges", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "edge_type", default: "prerequisite", null: false
+    t.integer "roadmap_id", null: false
+    t.integer "source_skill_id", null: false
+    t.integer "target_skill_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["roadmap_id"], name: "index_skill_edges_on_roadmap_id"
+    t.index ["source_skill_id", "target_skill_id"], name: "index_skill_edges_on_source_and_target", unique: true
+    t.index ["source_skill_id"], name: "index_skill_edges_on_source_skill_id"
+    t.index ["target_skill_id"], name: "index_skill_edges_on_target_skill_id"
+  end
+
   create_table "skills", force: :cascade do |t|
     t.string "category"
+    t.text "content"
     t.datetime "created_at", null: false
+    t.text "description"
     t.integer "difficulty", default: 1
     t.integer "estimated_hours"
+    t.string "icon"
+    t.string "icon_name", default: "academic-cap"
     t.string "key", null: false
+    t.text "markdown_content"
     t.integer "position"
     t.json "position_data"
+    t.integer "roadmap_id"
+    t.integer "skill_category_id"
     t.string "title", null: false
     t.integer "topic_id"
     t.datetime "updated_at", null: false
     t.index ["category"], name: "index_skills_on_category"
     t.index ["key"], name: "index_skills_on_key", unique: true
+    t.index ["roadmap_id"], name: "index_skills_on_roadmap_id"
+    t.index ["skill_category_id"], name: "index_skills_on_skill_category_id"
     t.index ["topic_id"], name: "index_skills_on_topic_id"
   end
 
@@ -125,15 +184,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_09_040435) do
   end
 
   create_table "user_progresses", force: :cascade do |t|
+    t.date "certificate_expiry_date"
+    t.string "certificate_number"
+    t.integer "competency_level", default: 0, null: false
     t.datetime "completed_at"
     t.datetime "created_at", null: false
     t.text "notes"
+    t.boolean "required_for_position", default: false, null: false
     t.integer "skill_id", null: false
     t.integer "status"
     t.datetime "updated_at", null: false
     t.integer "user_id", null: false
     t.datetime "verified_at"
     t.integer "verified_by"
+    t.index ["certificate_expiry_date"], name: "index_user_progresses_on_certificate_expiry_date"
+    t.index ["competency_level"], name: "index_user_progresses_on_competency_level"
+    t.index ["required_for_position"], name: "index_user_progresses_on_required_for_position"
     t.index ["skill_id"], name: "index_user_progresses_on_skill_id"
     t.index ["status"], name: "index_user_progresses_on_status"
     t.index ["user_id", "skill_id"], name: "index_user_progresses_on_user_id_and_skill_id", unique: true
@@ -154,7 +220,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_09_040435) do
   add_foreign_key "invites", "organizations"
   add_foreign_key "memberships", "organizations"
   add_foreign_key "memberships", "users"
+  add_foreign_key "position_requirements", "organizations"
+  add_foreign_key "position_requirements", "skills"
   add_foreign_key "sessions", "users"
+  add_foreign_key "skill_dependencies", "skills", column: "from_skill_id"
+  add_foreign_key "skill_dependencies", "skills", column: "to_skill_id"
+  add_foreign_key "skill_edges", "roadmaps"
+  add_foreign_key "skill_edges", "skills", column: "source_skill_id"
+  add_foreign_key "skill_edges", "skills", column: "target_skill_id"
+  add_foreign_key "skills", "roadmaps"
+  add_foreign_key "skills", "skill_categories"
   add_foreign_key "skills", "topics"
   add_foreign_key "topics", "roadmaps"
   add_foreign_key "user_progresses", "skills"

@@ -37,10 +37,22 @@ Rails.application.routes.draw do
   end
 
   # === DASHBOARD ROUTES (Личный кабинет пользователя) ===
-  resource :dashboard, only: [ :show ]
+  resource :dashboard, only: [:show]
+
+  # === COMPETENCY MATRIX ROUTES (Матрица компетенций для менеджеров) ===
+  resource :competency_matrix, only: [:show] do
+    member do
+      get :find_experts
+      post :create_competency
+    end
+    collection do
+      patch 'update_competency/:id', to: 'competency_matrices#update_competency', as: :update_competency
+    end
+  end
 
 
 
   # Главная страница
   root "pages#home"
 end
+
