@@ -10,10 +10,10 @@ class CreateSkillCategories < ActiveRecord::Migration[8.1]
 
       t.timestamps
     end
-    
+
     add_index :skill_categories, :slug, unique: true
     add_index :skill_categories, :position
-    
+
     # Добавляем связь к существующей таблице skills
     add_reference :skills, :skill_category, foreign_key: true, index: true
   end

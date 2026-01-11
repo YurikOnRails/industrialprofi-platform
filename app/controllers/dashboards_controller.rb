@@ -5,5 +5,3 @@ class DashboardsController < ApplicationController
     @presenter = DashboardPresenter.new(Current.user)
   end
 end
-
-

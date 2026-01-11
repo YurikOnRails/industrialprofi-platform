@@ -6,7 +6,7 @@ class CompetencyMatrixService
     @organization = organization
     @filters = filters
   end
-  
+
   # Основные данные для матрицы
   def matrix_data
     {
@@ -17,21 +17,21 @@ class CompetencyMatrixService
       categories: skill_categories
     }
   end
-  
+
   # Поиск экспертов по навыку
   def find_experts(skill_id, min_level: 3)
     UserProgress.joins(:user)
                 .where(skill_id: skill_id)
-                .where('competency_level >= ?', min_level)
+                .where("competency_level >= ?", min_level)
                 .where(users: { id: @organization.users.pluck(:id) })
                 .includes(:user, :skill)
                 .order(competency_level: :desc, updated_at: :desc)
   end
-  
+
   # Статистика по компетенциям для конкретного сотрудника
   def employee_stats(user)
     progresses = UserProgress.where(user: user, skill_id: skills.pluck(:id))
-    
+
     {
       achieved: progresses.achieved.count,
       total: skills.count,
@@ -39,21 +39,21 @@ class CompetencyMatrixService
       expired: progresses.expired.count
     }
   end
-  
+
   # Пробелы в компетенциях (Gap Analysis)
   def competency_gaps
     requirements = PositionRequirement.where(organization: @organization)
                                      .includes(:skill)
-    
+
     gaps = []
-    
+
     employees.each do |employee|
       employee_progresses = competencies_map[employee.id] || {}
-      
+
       requirements.each do |req|
         progress = employee_progresses[req.skill_id]
         current_level = progress&.competency_level_value || 0
-        
+
         if current_level < req.required_level
           gaps << {
             employee: employee,
@@ -66,38 +66,38 @@ class CompetencyMatrixService
         end
       end
     end
-    
-    gaps.sort_by { |g| [-g[:gap], g[:mandatory] ? 0 : 1] }
+
+    gaps.sort_by { |g| [ -g[:gap], g[:mandatory] ? 0 : 1 ] }
   end
-  
+
   private
-  
+
   def employees
     @employees ||= begin
       users = @organization.users.includes(:user_progresses, :memberships)
-      
+
       # Применяем фильтры если есть
       users = users.joins(:memberships).where(memberships: { role: @filters[:role] }) if @filters[:role].present?
-      
+
       users.order(:email_address)
     end
   end
-  
+
   def skills
     @skills ||= begin
-      skills = Skill.includes(:skill_category).order('skill_categories.position, skills.position')
-      
+      skills = Skill.includes(:skill_category).order("skill_categories.position, skills.position")
+
       # Фильтр по категории
       skills = skills.where(skill_category_id: @filters[:category_id]) if @filters[:category_id].present?
-      
+
       skills
     end
   end
-  
+
   def skill_categories
     @skill_categories ||= SkillCategory.where(id: skills.pluck(:skill_category_id).compact.uniq).ordered
   end
-  
+
   def competencies_map
     @competencies_map ||= begin
       # Создаем хеш: { user_id => { skill_id => user_progress } }
@@ -107,13 +107,13 @@ class CompetencyMatrixService
                   .transform_values { |progresses| progresses.index_by(&:skill_id) }
     end
   end
-  
+
   def calculate_statistics
     all_progresses = competencies_map.values.flat_map(&:values)
-    
+
     # Фильтруем только записи с компетенциями (уровень > 0)
     progresses_with_competency = all_progresses.select { |p| p.competency_level_value > 0 }
-    
+
     {
       total_competencies: progresses_with_competency.count,
       achieved: all_progresses.count(&:competency_achieved?),

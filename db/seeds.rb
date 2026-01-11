@@ -420,7 +420,7 @@ skill_topic_mapping = {
 skill_topic_mapping.each do |skill_key, topic_slug|
   skill = Skill.find_by(key: skill_key)
   topic = Topic.find_by(roadmap: plc_roadmap, slug: topic_slug)
-  
+
   if skill && topic
     skill.update(topic: topic)
     puts "  🔗 Навык '#{skill.title}' → Топик '#{topic.title}'"
@@ -447,19 +447,19 @@ if engineer
   ].each do |progress_data|
     skill = Skill.find_by(key: progress_data[:key])
     next unless skill
-    
+
     progress = UserProgress.find_or_initialize_by(user: engineer, skill: skill)
     progress.status = progress_data[:status]
-    
+
     if progress_data[:verified] && progress_data[:status] == :completed
       admin = User.find_by(email_address: 'admin@industrialprofi.com')
       progress.verified_by = admin&.id
       progress.verified_at = rand(1..30).days.ago
     end
-    
-    progress.completed_at = rand(1..60).days.ago if [:completed, :submitted].include?(progress_data[:status])
+
+    progress.completed_at = rand(1..60).days.ago if [ :completed, :submitted ].include?(progress_data[:status])
     progress.updated_at = rand(1..7).days.ago
-    
+
     if progress.save
       puts "  ✅ #{engineer.email_address}: #{skill.title} → #{progress.status}"
     end
@@ -474,12 +474,12 @@ if student
   ].each do |progress_data|
     skill = Skill.find_by(key: progress_data[:key])
     next unless skill
-    
+
     progress = UserProgress.find_or_initialize_by(user: student, skill: skill)
     progress.status = progress_data[:status]
     progress.completed_at = rand(1..14).days.ago if progress_data[:status] == :completed
     progress.updated_at = rand(1..3).days.ago
-    
+
     if progress.save
       puts "  ✅ #{student.email_address}: #{skill.title} → #{progress.status}"
     end
@@ -520,10 +520,10 @@ created_categories = []
 
 skill_categories_data.each do |cat_data|
   category = SkillCategory.find_or_initialize_by(slug: cat_data[:slug])
-  
+
   if category.new_record?
     category.assign_attributes(cat_data)
-    
+
     if category.save
       created_categories << category
       puts "  ✅ Создана категория: #{category.name}"
@@ -579,19 +579,19 @@ if prom_org
   # Получаем навыки для компетенций
   safety_skills = Skill.where(skill_category: safety_category).limit(3)
   plc_skills = Skill.where(skill_category: plc_category).limit(5)
-  
+
   # Инженер с высокими компетенциями
   engineer = User.find_by(email_address: 'engineer@example.com')
-  
+
   if engineer
     puts "\n  👨‍💻 Создаем компетенции для #{engineer.email_address}..."
-    
+
     # Высокий уровень по ПЛК
     plc_skills.each_with_index do |skill, index|
       progress = UserProgress.find_or_initialize_by(user: engineer, skill: skill)
       progress.assign_attributes(
         status: :completed,
-        competency_level: [3, 4, 5, 4, 3][index], # Разные уровни
+        competency_level: [ 3, 4, 5, 4, 3 ][index], # Разные уровни
         certificate_expiry_date: (index.even? ? 1.year.from_now : 2.years.from_now),
         certificate_number: "CERT-#{rand(10000..99999)}",
         required_for_position: index < 2, # Первые 2 обязательны
@@ -599,18 +599,18 @@ if prom_org
         verified_at: rand(1..6).months.ago,
         verified_by: User.find_by(email_address: 'admin@industrialprofi.com')&.id
       )
-      
+
       if progress.save
         puts "    ✅ #{skill.title}: уровень #{progress.competency_level} (#{progress.competency_badge[:label]})"
       end
     end
-    
+
     # Средний уровень по безопасности
     safety_skills.each_with_index do |skill, index|
       progress = UserProgress.find_or_initialize_by(user: engineer, skill: skill)
       progress.assign_attributes(
         status: :completed,
-        competency_level: [2, 3, 2][index],
+        competency_level: [ 2, 3, 2 ][index],
         certificate_expiry_date: 6.months.from_now, # Скоро истекает!
         certificate_number: "SAFETY-#{rand(10000..99999)}",
         required_for_position: true,
@@ -618,19 +618,19 @@ if prom_org
         verified_at: 8.months.ago,
         verified_by: User.find_by(email_address: 'admin@industrialprofi.com')&.id
       )
-      
+
       if progress.save
         puts "    ✅ #{skill.title}: уровень #{progress.competency_level} (истекает через 6 мес)"
       end
     end
   end
-  
+
   # Менеджер с базовыми компетенциями
   manager = User.find_by(email_address: 'manager@factory.com')
-  
+
   if manager
     puts "\n  👔 Создаем компетенции для #{manager.email_address}..."
-    
+
     # Только обязательные навыки безопасности
     safety_skills.first(2).each do |skill|
       progress = UserProgress.find_or_initialize_by(user: manager, skill: skill)
@@ -644,28 +644,28 @@ if prom_org
         verified_at: 1.year.ago,
         verified_by: User.find_by(email_address: 'admin@industrialprofi.com')&.id
       )
-      
+
       if progress.save
         puts "    ⚠️  #{skill.title}: уровень #{progress.competency_level} (СЕРТИФИКАТ ИСТЕК!)"
       end
     end
   end
-  
+
   # Студент - в процессе обучения
   student = User.find_by(email_address: 'student@test.com')
-  
+
   if student && prom_org.users.include?(student)
     puts "\n  🎓 Создаем компетенции для #{student.email_address}..."
-    
+
     plc_skills.first(3).each_with_index do |skill, index|
       progress = UserProgress.find_or_initialize_by(user: student, skill: skill)
       progress.assign_attributes(
-        status: [:in_progress, :submitted, :in_progress][index],
-        competency_level: [1, 2, 1][index],
+        status: [ :in_progress, :submitted, :in_progress ][index],
+        competency_level: [ 1, 2, 1 ][index],
         completed_at: index == 1 ? 1.week.ago : nil,
         notes: "В процессе изучения"
       )
-      
+
       if progress.save
         puts "    📚 #{skill.title}: #{progress.status} (уровень #{progress.competency_level})"
       end
@@ -685,27 +685,27 @@ if prom_org
     { position: 'Инженер АСУ ТП', skill_key: 'structured-text', level: 3, mandatory: true },
     { position: 'Инженер АСУ ТП', skill_key: 'safety-training', level: 2, mandatory: true },
     { position: 'Инженер АСУ ТП', skill_key: 'profinet', level: 3, mandatory: false },
-    
+
     # Менеджер проектов
     { position: 'Менеджер проектов', skill_key: 'safety-training', level: 1, mandatory: true },
-    { position: 'Менеджер проектов', skill_key: 'scada-basics', level: 2, mandatory: false },
+    { position: 'Менеджер проектов', skill_key: 'scada-basics', level: 2, mandatory: false }
   ]
-  
+
   position_requirements_data.each do |req_data|
     skill = Skill.find_by(key: req_data[:skill_key])
-    
+
     if skill
       requirement = PositionRequirement.find_or_initialize_by(
         organization: prom_org,
         skill: skill
       )
-      
+
       requirement.assign_attributes(
         position_name: req_data[:position],
         required_level: req_data[:level],
         mandatory: req_data[:mandatory]
       )
-      
+
       if requirement.save
         mandatory_text = req_data[:mandatory] ? '(обязательно)' : '(желательно)'
         puts "  ✅ #{req_data[:position]}: #{skill.title} - уровень #{req_data[:level]} #{mandatory_text}"

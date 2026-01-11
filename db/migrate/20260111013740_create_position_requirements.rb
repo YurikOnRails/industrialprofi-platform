@@ -9,8 +9,8 @@ class CreatePositionRequirements < ActiveRecord::Migration[8.1]
 
       t.timestamps
     end
-    
-    add_index :position_requirements, [:organization_id, :position_name]
-    add_index :position_requirements, [:organization_id, :skill_id], unique: true
+
+    add_index :position_requirements, [ :organization_id, :position_name ]
+    add_index :position_requirements, [ :organization_id, :skill_id ], unique: true
   end
 end
