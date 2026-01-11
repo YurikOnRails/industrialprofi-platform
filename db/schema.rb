@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_01_11_064551) do
+ActiveRecord::Schema[8.1].define(version: 2026_01_11_065560) do
   create_table "action_text_rich_texts", force: :cascade do |t|
     t.text "body"
     t.datetime "created_at", null: false
@@ -87,9 +87,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_11_064551) do
     t.integer "required_level", default: 1, null: false
     t.integer "skill_id", null: false
     t.datetime "updated_at", null: false
-    t.index ["organization_id", "skill_id"], name: "index_position_requirements_on_organization_id_and_skill_id", unique: true
     t.index ["organization_id"], name: "idx_on_organization_id_position_name_c1f80e8dd1"
     t.index ["organization_id"], name: "index_position_requirements_on_organization_id"
+    t.index ["position_id", "skill_id"], name: "index_position_requirements_on_position_and_skill", unique: true
     t.index ["position_id"], name: "index_position_requirements_on_position_id"
     t.index ["skill_id"], name: "index_position_requirements_on_skill_id"
   end
@@ -123,6 +123,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_11_064551) do
     t.string "color"
     t.datetime "created_at", null: false
     t.text "description"
+    t.integer "frequency_months", default: 12
     t.string "icon"
     t.boolean "is_certificate", default: false, null: false
     t.string "name", null: false
@@ -218,10 +219,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_11_064551) do
   create_table "users", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "email_address", null: false
+    t.string "first_name"
+    t.string "last_name"
     t.string "password_digest", null: false
+    t.integer "position_id"
     t.boolean "super_admin", default: false, null: false
     t.datetime "updated_at", null: false
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
+    t.index ["position_id"], name: "index_users_on_position_id"
   end
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
@@ -245,4 +250,5 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_11_064551) do
   add_foreign_key "user_progresses", "skills"
   add_foreign_key "user_progresses", "users"
   add_foreign_key "user_progresses", "users", column: "verified_by"
+  add_foreign_key "users", "positions"
 end
