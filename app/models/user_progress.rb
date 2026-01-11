@@ -1,7 +1,7 @@
 # Прогресс пользователя по конкретному навыку и компетенциям
 class UserProgress < ApplicationRecord
   include HasCompetency
-  
+
   belongs_to :user
   belongs_to :skill
   belongs_to :verifier, class_name: "User", foreign_key: "verified_by", optional: true
@@ -12,7 +12,7 @@ class UserProgress < ApplicationRecord
   # - submitted: Отметил как изученное (ждет подтверждения админа)
   # - completed: Подтверждено админом / завершено
   enum :status, { not_started: 0, in_progress: 1, submitted: 2, completed: 3 }
-  
+
   # Уровни компетенций (0-5) - определены в HasCompetency concern
   enum :competency_level, {
     none: 0,
@@ -76,7 +76,7 @@ class UserProgress < ApplicationRecord
       { color: "green", icon: "●", label: "Подтверждено" }
     end
   end
-  
+
   # === МЕТОДЫ ДЛЯ КОМПЕТЕНЦИЙ ===
   # Все методы компетенций перенесены в HasCompetency concern
 
@@ -89,4 +89,3 @@ class UserProgress < ApplicationRecord
     end
   end
 end
-

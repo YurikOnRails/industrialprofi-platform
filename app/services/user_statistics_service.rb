@@ -38,8 +38,8 @@ class UserStatisticsService
     avg = @user.user_progresses
                 .completed
                 .joins(:skill)
-                .average('skills.difficulty')
-    
+                .average("skills.difficulty")
+
     avg ? avg.round(1) : 0
   end
 end

@@ -128,18 +128,18 @@ class User < ApplicationRecord
   def completed_topics_in_roadmap(roadmap)
     # Загружаем топики с навыками одним запросом (eager loading)
     topics_with_skills = roadmap.topics.includes(:skills)
-    
+
     # Получаем ID всех завершенных навыков пользователя в этом роадмапе
     completed_skill_ids = user_progresses.completed
                                          .joins(skill: :topic)
                                          .where(topics: { roadmap_id: roadmap.id })
                                          .pluck(:skill_id)
-    
+
     # Считаем топики где все навыки завершены
     topics_with_skills.count do |topic|
       skill_ids = topic.skills.pluck(:id)
       next false if skill_ids.empty?
-      
+
       # Проверяем: все ли навыки топика в списке завершенных?
       (skill_ids - completed_skill_ids).empty?
     end
@@ -148,7 +148,7 @@ class User < ApplicationRecord
   private
 
   def calculate_roadmap_progress(roadmap)
-    total_skills = roadmap.topics.joins(:skills).count('skills.id')
+    total_skills = roadmap.topics.joins(:skills).count("skills.id")
     return 0 if total_skills.zero?
 
     completed_skills = user_progresses.completed
@@ -173,4 +173,3 @@ class User < ApplicationRecord
     end
   end
 end
-
