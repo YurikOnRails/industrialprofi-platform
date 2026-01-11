@@ -257,3 +257,82 @@ export default class extends Controller {
 4. **Сайдбар:** Логика клика интегрирована через Turbo Frames. Никаких перезагрузок страниц.
 
 Попробуй реализовать этот код. Если `dagre` не будет подгружаться (иногда бывают нюансы с импортами), я дам альтернативный способ подключения через CDN, но этот вариант самый "Rails Way".
+
+
+
+
+
+
+
+
+ПРОМПТ ДЛЯ ИНТЕГРАЦИИ ЭТОГО ФУНКЦИОНАЛА:
+
+Ты — Senior Fullstack Ruby on Rails Engineer с фокусом на создание качественного UI/UX.
+Наша цель: Заменить статические SVG-схемы на динамические интерактивные графы с использованием **Cytoscape.js**.
+Стек: Rails 8, Importmaps, Stimulus, Turbo, Tailwind CSS.
+
+Твоя задача — реализовать функционал пошагово, интегрируя профессиональный дизайн (Tailwind UI style) в техническую реализацию.
+
+### ШАГ 1: Настройка окружения (Importmaps)
+Напиши команды терминала и изменения в `config/importmap.rb` для подключения:
+1. `cytoscape`
+2. `dagre` (алгоритм лейаута)
+3. `cytoscape-dagre` (адаптер)
+*Важно:* Учти нюансы Rails 8 Importmaps, чтобы расширение dagre корректно регистрировалось.
+
+### ШАГ 2: Бэкенд (Подготовка данных)
+Создай сервис `app/services/roadmaps/graph_builder.rb`.
+Он должен принимать `user` и `roadmap` и возвращать Hash `{ nodes: [], edges: [] }`.
+
+**Требования к данным:**
+1. Оптимизация: Используй `.includes`, чтобы избежать N+1 запросов.
+2. Структура узлов:
+   - **Категории (Parents):** `id`, `label`.
+   - **Навыки (Children):** `id`, `label`, `parent` (id категории), `status`.
+   - **Статусы:** 'verified', 'pending', 'locked' (если родитель не сдан), 'default'.
+3. Структура связей (Edges): `source`, `target` на основе модели `SkillDependency`.
+
+### ШАГ 3: Фронтенд (Stimulus Controller & UI)
+Создай контроллер `app/javascript/controllers/roadmap_controller.js`.
+
+**А. Логика инициализации:**
+- Подключи Cytoscape и Dagre.
+- Layout конфиг: `{ name: 'dagre', rankDir: 'TB', nodeSep: 60, rankSep: 100, padding: 40 }`.
+- Обработка клика (`tap`): Получить ID узла -> найти `<turbo-frame id="sidebar">` -> изменить его `src` на `/skills/:id/preview`.
+
+**Б. Дизайн фона (Background Pattern):**
+Примени CSS прямо к DOM-элементу контейнера графа (до инициализации Cytoscape), чтобы создать эффект профессиональной "миллиметровки" (как в Linear/Miro):
+- `background-color`: `#f8fafc` (Slate-50).
+- `background-image`: `radial-gradient(#cbd5e1 1px, transparent 1px)`.
+- `background-size`: `24px 24px`.
+
+**В. Стилизация узлов (Tailwind UI emulation inside Canvas):**
+Переведи эти визуальные требования в объект `style` для Cytoscape.
+
+1. **Карточки навыков (Nodes):**
+   - Форма: `round-rectangle` (border-radius ~8px).
+   - Тень: Эмулируй `shadow-sm` (`shadow-blur: 12`, `shadow-color: #000`, `shadow-opacity: 0.08`, `shadow-offset-y: 4`).
+   - Фон: `#ffffff` (White).
+   - Текст: Шрифт `Inter`, вес 600, цвет `#1e293b` (Slate-800).
+   - Padding: `16px` (много воздуха).
+   - Text Wrap: `wrap`, max-width `140px`.
+
+2. **Статусы (Цвета границ и фонов):**
+   - **Verified:** Border `#10b981` (Emerald-500), BG `#ecfdf5` (Emerald-50).
+   - **Pending:** Border `#fbbf24` (Amber-400), BG `#fffbeb` (Amber-50).
+   - **Default:** Border `#e2e8f0` (Slate-200), BG `#ffffff`. Hover эффект: Border `#6366f1` (Indigo-500).
+
+3. **Категории (Группы):**
+   - Фон `#f8fafc` (Slate-50), Граница dashed `#cbd5e1` (Slate-300).
+   - Лейбл: Uppercase, маленький шрифт, цвет `#64748b` (Slate-500).
+
+4. **Связи (Edges):**
+   - Плавные линии (`bezier`), цвет `#cbd5e1`, стрелки треугольные.
+
+### ШАГ 4: View
+Напиши код для `app/views/roadmaps/show.html.erb`.
+- Контейнер для графа (во весь экран).
+- Сайдбар справа (фиксированный, с `turbo-frame id="sidebar"`).
+- Подключение Stimulus контроллера.
+
+**Результат:** Выдай мне готовый код для всех 4 шагов, готовый к копированию.

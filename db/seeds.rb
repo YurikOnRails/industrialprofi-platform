@@ -381,12 +381,32 @@ puts "\n🎉 Готово! Создано #{Skill.count} навыков."
 # ========================================
 # 5️⃣  СОЗДАНИЕ РОАДМАПОВ И ТОПИКОВ
 # ========================================
-puts "\n�️  Создаем роадмапы и топики..."
+puts "\n🗺️  Создаем роадмапы и топики..."
 
-# Создаем роадмап для PLC Developer
+# Создаем роадмап для PLC Developer (старый)
 plc_roadmap = Roadmap.find_or_create_by!(slug: 'plc-developer') do |r|
   r.title = 'Инженер АСУ ТП'
   r.description = 'Дорожная карта для программиста промышленных контроллеров'
+end
+
+# 🆕 Создаем роадмап для PLC Programmer (для Cytoscape)
+plc_programmer_roadmap = Roadmap.find_or_create_by!(slug: 'plc-programmer') do |r|
+  r.title = 'Программист ПЛК'
+  r.description = 'Интерактивная дорожная карта для освоения программирования промышленных контроллеров с нуля до профессионала'
+end
+puts "  ✅ Роадмап: #{plc_programmer_roadmap.title} (#{plc_programmer_roadmap.slug})"
+
+# Другие роадмапы
+[
+  { slug: 'scada-engineer', title: 'SCADA Инженер', description: 'Разработка систем визуализации и управления' },
+  { slug: 'asu-tp-engineer', title: 'Инженер АСУ ТП', description: 'Комплексная автоматизация технологических процессов' },
+  { slug: 'chief-power-engineer', title: 'Главный Энергетик', description: 'Управление энергетическим хозяйством предприятия' }
+].each do |roadmap_data|
+  Roadmap.find_or_create_by!(slug: roadmap_data[:slug]) do |r|
+    r.title = roadmap_data[:title]
+    r.description = roadmap_data[:description]
+  end
+  puts "  ✅ Роадмап: #{roadmap_data[:title]}"
 end
 
 # Создаем топики
@@ -406,7 +426,7 @@ topics_data.each do |topic_data|
   puts "  ✅ Топик: #{topic.title}"
 end
 
-# Привязываем навыки к топикам
+# Привязываем навыки к топикам И к роадмапу plc-programmer
 skill_topic_mapping = {
   'basics' => 'basics',
   'hardware' => 'basics',
@@ -422,10 +442,73 @@ skill_topic_mapping.each do |skill_key, topic_slug|
   topic = Topic.find_by(roadmap: plc_roadmap, slug: topic_slug)
 
   if skill && topic
-    skill.update(topic: topic)
-    puts "  🔗 Навык '#{skill.title}' → Топик '#{topic.title}'"
+    # Привязываем к topic и roadmap
+    skill.update(topic: topic, roadmap_id: plc_programmer_roadmap.id)
+    puts "  🔗 Навык '#{skill.title}' → Топик '#{topic.title}' → Roadmap '#{plc_programmer_roadmap.slug}'"
   end
 end
+
+# 🆕 Создаем дополнительный навык для полноты графа
+extra_skill = Skill.find_or_initialize_by(key: 'scada')
+extra_skill.assign_attributes(
+  title: 'Основы SCADA систем',
+  category: 'scada',
+  difficulty: 3,
+  estimated_hours: 40,
+  content: '<h2>Системы визуализации</h2><p>Изучение основ SCADA систем для мониторинга и управления процессами.</p>',
+  roadmap_id: plc_programmer_roadmap.id
+)
+extra_skill.save!
+puts "  ✅ Создан навык: #{extra_skill.title}"
+
+# ========================================
+# 5.5️⃣  СОЗДАНИЕ ЗАВИСИМОСТЕЙ МЕЖДУ НАВЫКАМИ (ДЛЯ CYTOSCAPE)
+# ========================================
+puts "\n🔗 Создаем зависимости между навыками для графа..."
+
+# Очищаем старые зависимости
+SkillDependency.destroy_all
+
+# Определяем структуру зависимостей (from -> to)
+skill_dependencies_data = [
+  # Основы -> Железо
+  { from: 'basics', to: 'hardware', kind: 'required' },
+  # Железо -> Языки МЭК
+  { from: 'hardware', to: 'iec', kind: 'required' },
+  # Железо -> IDE
+  { from: 'hardware', to: 'ide', kind: 'required' },
+  # Языки МЭК -> Modbus
+  { from: 'iec', to: 'modbus', kind: 'required' },
+  # IDE -> Modbus
+  { from: 'ide', to: 'modbus', kind: 'recommended' },
+  # Modbus -> Промышленные протоколы
+  { from: 'modbus', to: 'protocols', kind: 'required' },
+  # Протоколы -> SCADA
+  { from: 'protocols', to: 'scada', kind: 'recommended' },
+  # Протоколы -> Продвинутый уровень
+  { from: 'protocols', to: 'advanced', kind: 'required' },
+  # SCADA -> Продвинутый уровень
+  { from: 'scada', to: 'advanced', kind: 'recommended' }
+]
+
+skill_dependencies_data.each do |dep_data|
+  from_skill = Skill.find_by(key: dep_data[:from])
+  to_skill = Skill.find_by(key: dep_data[:to])
+
+  if from_skill && to_skill
+    dep = SkillDependency.find_or_create_by!(from_skill: from_skill, to_skill: to_skill) do |d|
+      d.kind = dep_data[:kind]
+    end
+    puts "  ✅ #{from_skill.title} → #{to_skill.title} (#{dep_data[:kind]})"
+  else
+    missing = []
+    missing << dep_data[:from] unless from_skill
+    missing << dep_data[:to] unless to_skill
+    puts "  ⚠️  Пропущено: не найдены навыки #{missing.join(', ')}"
+  end
+end
+
+puts "  📊 Создано #{SkillDependency.count} зависимостей"
 
 # ========================================
 # 6️⃣  СОЗДАНИЕ ПРОГРЕССА ПОЛЬЗОВАТЕЛЕЙ
