@@ -1,51 +1,113 @@
-<div class="mt-10">
+<%# Recent Activities Table - Modern Corporate Design %>
+<div class="mb-8">
   <div class="sm:flex sm:items-center">
     <div class="sm:flex-auto">
-      <h1 class="text-base font-semibold leading-6 text-slate-900 uppercase tracking-widest">Последняя активность</h1>
-      <p class="mt-2 text-sm text-slate-700">Список ваших последних изученных навыков и их текущий статус верификации.</p>
+      <h2 class="text-base font-semibold text-gray-900">Последняя активность</h2>
+      <p class="mt-1 text-sm text-gray-500">История ваших изученных навыков и их статус верификации</p>
     </div>
   </div>
-  
-  <div class="mt-8 flow-root">
-    <div class="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
-      <div class="inline-block min-w-full py-2 align-middle sm:px-6 lg:px-8">
-        <div class="overflow-hidden shadow ring-1 ring-black ring-opacity-5 sm:rounded-lg">
-          <table class="min-w-full divide-y divide-slate-300">
-            <thead class="bg-slate-50">
-              <tr>
-                <th scope="col" class="py-3.5 pl-4 pr-3 text-left text-xs font-bold text-slate-900 sm:pl-6 uppercase tracking-wider">Навык (Skill)</th>
-                <th scope="col" class="px-3 py-3.5 text-left text-xs font-bold text-slate-900 uppercase tracking-wider">Категория</th>
-                <th scope="col" class="px-3 py-3.5 text-left text-xs font-bold text-slate-900 uppercase tracking-wider">Статус</th>
-                <th scope="col" class="px-3 py-3.5 text-left text-xs font-bold text-slate-900 uppercase tracking-wider">Дата</th>
-                <th scope="col" class="relative py-3.5 pl-3 pr-4 sm:pr-6">
-                  <span class="sr-only">Действия</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-200 bg-white">
-              <% activities.each do |progress| %>
-                <tr>
-                  <td class="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-semibold text-slate-900 sm:pl-6"><%= progress.skill.title %></td>
-                  <td class="whitespace-nowrap px-3 py-4 text-sm text-slate-500 italic"><%= progress.skill.category || 'Общее' %></td>
-                  <td class="whitespace-nowrap px-3 py-4 text-sm">
-                    <%= render_status_badge(progress) %>
-                  </td>
-                  <td class="whitespace-nowrap px-3 py-4 text-sm text-slate-500">
-                    <%= format_activity_date(progress.updated_at) %>
-                  </td>
-                  <td class="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
-                    <% if progress.notes.present? %>
-                      <span class="text-blue-600 hover:text-blue-900 cursor-pointer" title="<%= progress.notes %>">Заметки</span>
-                    <% else %>
-                      <span class="text-slate-400">—</span>
-                    <% end %>
-                  </td>
-                </tr>
-              <% end %>
-            </tbody>
-          </table>
+
+  <%# Desktop Table %>
+  <div class="mt-6 hidden sm:block">
+    <div class="overflow-hidden rounded-xl bg-white shadow ring-1 ring-gray-900/5">
+      <table class="min-w-full divide-y divide-gray-300">
+        <thead class="bg-gray-50">
+          <tr>
+            <th scope="col" class="py-3.5 pl-4 pr-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500 sm:pl-6">Навык</th>
+            <th scope="col" class="px-3 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Категория</th>
+            <th scope="col" class="px-3 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Статус</th>
+            <th scope="col" class="px-3 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Дата</th>
+            <th scope="col" class="relative py-3.5 pl-3 pr-4 sm:pr-6">
+              <span class="sr-only">Действия</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-200 bg-white">
+          <% activities.each do |progress| %>
+            <tr class="hover:bg-gray-50">
+              <td class="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
+                <%= progress.skill.title %>
+              </td>
+              <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                <%= progress.skill.category || 'Общее' %>
+              </td>
+              <td class="whitespace-nowrap px-3 py-4 text-sm">
+                <% case progress.status.to_sym %>
+                <% when :completed %>
+                  <span class="inline-flex items-center rounded-md bg-green-50 px-2 py-1 text-xs font-medium text-green-700 ring-1 ring-inset ring-green-600/20">
+                    <svg class="mr-1 size-3" fill="currentColor" viewBox="0 0 8 8">
+                      <circle cx="4" cy="4" r="3" />
+                    </svg>
+                    Подтверждён
+                  </span>
+                <% when :submitted %>
+                  <span class="inline-flex items-center rounded-md bg-yellow-50 px-2 py-1 text-xs font-medium text-yellow-800 ring-1 ring-inset ring-yellow-600/20">
+                    <svg class="mr-1 size-3" fill="currentColor" viewBox="0 0 8 8">
+                      <circle cx="4" cy="4" r="3" />
+                    </svg>
+                    Ожидает
+                  </span>
+                <% when :in_progress %>
+                  <span class="inline-flex items-center rounded-md bg-blue-50 px-2 py-1 text-xs font-medium text-blue-700 ring-1 ring-inset ring-blue-700/10">
+                    <svg class="mr-1 size-3" fill="currentColor" viewBox="0 0 8 8">
+                      <circle cx="4" cy="4" r="3" />
+                    </svg>
+                    В процессе
+                  </span>
+                <% else %>
+                  <span class="inline-flex items-center rounded-md bg-gray-50 px-2 py-1 text-xs font-medium text-gray-600 ring-1 ring-inset ring-gray-500/10">
+                    Не начат
+                  </span>
+                <% end %>
+              </td>
+              <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                <%= format_activity_date(progress.updated_at) %>
+              </td>
+              <td class="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
+                <% if progress.notes.present? %>
+                  <button type="button" class="text-indigo-600 hover:text-indigo-900" title="<%= progress.notes %>">
+                    <svg class="size-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.129.166 2.27.293 3.423.379.35.026.67.21.865.501L12 21l2.755-4.133a1.14 1.14 0 0 1 .865-.501 48.172 48.172 0 0 0 3.423-.379c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0 0 12 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018Z" />
+                    </svg>
+                  </button>
+                <% else %>
+                  <span class="text-gray-300">—</span>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <%# Mobile Stacked List %>
+  <ul role="list" class="mt-6 divide-y divide-gray-100 sm:hidden">
+    <% activities.each do |progress| %>
+      <li class="flex items-center justify-between gap-x-6 py-5">
+        <div class="min-w-0">
+          <div class="flex items-start gap-x-3">
+            <p class="text-sm font-semibold text-gray-900"><%= progress.skill.title %></p>
+            <% case progress.status.to_sym %>
+            <% when :completed %>
+              <span class="inline-flex items-center rounded-md bg-green-50 px-2 py-1 text-xs font-medium text-green-700 ring-1 ring-inset ring-green-600/20">Подтверждён</span>
+            <% when :submitted %>
+              <span class="inline-flex items-center rounded-md bg-yellow-50 px-2 py-1 text-xs font-medium text-yellow-800 ring-1 ring-inset ring-yellow-600/20">Ожидает</span>
+            <% when :in_progress %>
+              <span class="inline-flex items-center rounded-md bg-blue-50 px-2 py-1 text-xs font-medium text-blue-700 ring-1 ring-inset ring-blue-700/10">В процессе</span>
+            <% else %>
+              <span class="inline-flex items-center rounded-md bg-gray-50 px-2 py-1 text-xs font-medium text-gray-600 ring-1 ring-inset ring-gray-500/10">Не начат</span>
+            <% end %>
+          </div>
+          <div class="mt-1 flex items-center gap-x-2 text-xs text-gray-500">
+            <p class="truncate"><%= progress.skill.category || 'Общее' %></p>
+            <svg viewBox="0 0 2 2" class="size-0.5 fill-current">
+              <circle cx="1" cy="1" r="1" />
+            </svg>
+            <p><%= format_activity_date(progress.updated_at) %></p>
+          </div>
         </div>
-      </div>
-    </div>
-  </div>
+      </li>
+    <% end %>
+  </ul>
 </div>

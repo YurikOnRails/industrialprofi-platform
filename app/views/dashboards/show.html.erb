@@ -1,39 +1,74 @@
+<%# Modern Corporate Dashboard - Employee Personal Cabinet %>
 <%= render "sidebar" %>
 
 <div class="lg:pl-72">
-  <!-- Верхняя панель -->
-  <div class="sticky top-0 z-40 flex h-16 shrink-0 items-center gap-x-4 border-b border-slate-200 bg-white px-4 shadow-sm sm:gap-x-6 sm:px-6 lg:px-8">
-    <div class="flex flex-1 gap-x-4 self-stretch lg:gap-x-6 items-center">
-      <h2 class="text-sm font-semibold leading-6 text-slate-900">
-        <%= user_display_name(@presenter.user) %> 
-        <span class="text-slate-400 font-normal">/ Личный кабинет</span>
-      </h2>
-    </div>
-    <div class="flex items-center gap-x-4 lg:gap-x-6">
-      <%= render_organization_badge(@presenter.primary_organization) %>
-    </div>
-  </div>
+  <%# Top Navigation Bar %>
+  <header class="sticky top-0 z-40 flex h-16 shrink-0 items-center gap-x-4 border-b border-gray-200 bg-white px-4 shadow-sm sm:gap-x-6 sm:px-6 lg:px-8">
+    <%# Mobile menu button - будет активирован через Stimulus %>
+    <button type="button" class="-m-2.5 p-2.5 text-gray-700 lg:hidden">
+      <span class="sr-only">Открыть меню</span>
+      <svg class="size-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+      </svg>
+    </button>
 
-  <main class="py-10">
+    <%# Separator %>
+    <div class="h-6 w-px bg-gray-200 lg:hidden" aria-hidden="true"></div>
+
+    <div class="flex flex-1 gap-x-4 self-stretch lg:gap-x-6">
+      <%# Breadcrumbs %>
+      <div class="flex items-center">
+        <nav class="flex" aria-label="Breadcrumb">
+          <ol role="list" class="flex items-center space-x-2">
+            <li>
+              <div class="flex items-center">
+                <span class="text-sm font-medium text-gray-500">Личный кабинет</span>
+              </div>
+            </li>
+            <li>
+              <div class="flex items-center">
+                <svg class="size-5 shrink-0 text-gray-400" viewBox="0 0 20 20" fill="currentColor">
+                  <path fill-rule="evenodd" d="M8.22 5.22a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.75.75 0 0 1-1.06-1.06L11.94 10 8.22 6.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd" />
+                </svg>
+                <span class="ml-2 text-sm font-medium text-gray-900"><%= user_display_name(@presenter.user) %></span>
+              </div>
+            </li>
+          </ol>
+        </nav>
+      </div>
+
+      <%# Right side - Organization Badge %>
+      <div class="ml-auto flex items-center gap-x-4 lg:gap-x-6">
+        <% if @presenter.primary_organization %>
+          <div class="hidden lg:flex lg:items-center">
+            <span class="inline-flex items-center rounded-md bg-gray-50 px-2 py-1 text-xs font-medium text-gray-600 ring-1 ring-inset ring-gray-500/10">
+              <%= @presenter.primary_organization.name %>
+            </span>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </header>
+
+  <%# Main Content %>
+  <main class="py-8">
     <div class="px-4 sm:px-6 lg:px-8">
-      
-      <!-- Верхние показатели (Stats) -->
+      <%# Stats Cards %>
       <%= render "stats_cards", stats: @presenter.stats %>
 
-      <!-- Секция активных роадмапов -->
+      <%# Active Roadmaps Section %>
       <% if @presenter.has_active_roadmaps? %>
         <%= render "active_roadmaps", presenter: @presenter %>
       <% else %>
         <%= render "empty_roadmaps" %>
       <% end %>
 
-      <!-- Таблица последних навыков -->
+      <%# Recent Activities Table %>
       <% if @presenter.has_recent_activities? %>
         <%= render "recent_activities", activities: @presenter.recent_activities %>
       <% else %>
         <%= render "empty_activities" %>
       <% end %>
-
     </div>
   </main>
 </div>

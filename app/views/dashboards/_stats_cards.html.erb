@@ -1,46 +1,55 @@
-<div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-  <!-- Завершено навыков -->
-  <div class="relative overflow-hidden rounded-lg bg-white px-4 pb-12 pt-5 shadow sm:px-6 sm:pt-6">
-    <dt>
-      <div class="absolute rounded-md bg-blue-600 p-3">
-        <svg class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-        </svg>
-      </div>
-      <p class="ml-16 truncate text-sm font-medium text-slate-500 uppercase tracking-wide">Завершено навыков</p>
-    </dt>
-    <dd class="ml-16 flex items-baseline pb-6 sm:pb-7">
-      <p class="text-2xl font-semibold text-slate-900"><%= stats[:completed_skills_count] %></p>
-    </dd>
-  </div>
+<%# Stats Cards - Modern Corporate Design (Tailwind UI) %>
+<div class="mb-8">
+  <dl class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    <%# Completed Skills %>
+    <div class="relative overflow-hidden rounded-xl bg-white px-4 py-5 shadow ring-1 ring-gray-900/5 sm:px-6 sm:py-6">
+      <dt>
+        <div class="absolute rounded-lg bg-indigo-600 p-3">
+          <svg class="size-6 text-white" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+          </svg>
+        </div>
+        <p class="ml-16 truncate text-sm font-medium text-gray-500">Завершено навыков</p>
+      </dt>
+      <dd class="ml-16 flex items-baseline">
+        <p class="text-2xl font-semibold text-gray-900"><%= stats[:completed_skills_count] %></p>
+      </dd>
+    </div>
 
-  <!-- В процессе проверки -->
-  <div class="relative overflow-hidden rounded-lg bg-white px-4 pb-12 pt-5 shadow sm:px-6 sm:pt-6">
-    <dt>
-      <div class="absolute rounded-md bg-amber-500 p-3">
-        <svg class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-        </svg>
-      </div>
-      <p class="ml-16 truncate text-sm font-medium text-slate-500 uppercase tracking-wide">В процессе проверки</p>
-    </dt>
-    <dd class="ml-16 flex items-baseline pb-6 sm:pb-7">
-      <p class="text-2xl font-semibold text-slate-900"><%= stats[:pending_verification_count] %></p>
-    </dd>
-  </div>
+    <%# Pending Verification %>
+    <div class="relative overflow-hidden rounded-xl bg-white px-4 py-5 shadow ring-1 ring-gray-900/5 sm:px-6 sm:py-6">
+      <dt>
+        <div class="absolute rounded-lg bg-yellow-500 p-3">
+          <svg class="size-6 text-white" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+          </svg>
+        </div>
+        <p class="ml-16 truncate text-sm font-medium text-gray-500">Ожидает проверки</p>
+      </dt>
+      <dd class="ml-16 flex items-baseline">
+        <p class="text-2xl font-semibold text-gray-900"><%= stats[:pending_verification_count] %></p>
+        <% if stats[:pending_verification_count].positive? %>
+          <span class="ml-2 inline-flex items-center rounded-md bg-yellow-50 px-2 py-1 text-xs font-medium text-yellow-800 ring-1 ring-inset ring-yellow-600/20">
+            Pending
+          </span>
+        <% end %>
+      </dd>
+    </div>
 
-  <!-- Средняя сложность -->
-  <div class="relative overflow-hidden rounded-lg bg-white px-4 pb-12 pt-5 shadow sm:px-6 sm:pt-6">
-    <dt>
-      <div class="absolute rounded-md bg-slate-800 p-3">
-        <svg class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18c-2.305 0-4.408.867-6 2.292m0-14.25V20" />
-        </svg>
-      </div>
-      <p class="ml-16 truncate text-sm font-medium text-slate-500 uppercase tracking-wide">Средняя сложность (Балл)</p>
-    </dt>
-    <dd class="ml-16 flex items-baseline pb-6 sm:pb-7">
-      <p class="text-2xl font-semibold text-slate-900"><%= stats[:average_difficulty] %></p>
-    </dd>
-  </div>
+    <%# Average Difficulty %>
+    <div class="relative overflow-hidden rounded-xl bg-white px-4 py-5 shadow ring-1 ring-gray-900/5 sm:px-6 sm:py-6">
+      <dt>
+        <div class="absolute rounded-lg bg-gray-800 p-3">
+          <svg class="size-6 text-white" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z" />
+          </svg>
+        </div>
+        <p class="ml-16 truncate text-sm font-medium text-gray-500">Средняя сложность</p>
+      </dt>
+      <dd class="ml-16 flex items-baseline">
+        <p class="text-2xl font-semibold text-gray-900"><%= stats[:average_difficulty] %></p>
+        <span class="ml-2 text-sm text-gray-500">из 5</span>
+      </dd>
+    </div>
+  </dl>
 </div>
