@@ -1,0 +1,12 @@
+Здравствуйте!
+
+У сотрудника <%= @employee.email_address %> просрочен допуск:
+
+Допуск: <%= @permit.skill.title %>
+Дата окончания: <%= I18n.l(@permit.certificate_expiry_date) %>
+Номер сертификата: <%= @permit.certificate_number %>
+
+Необходимо организовать переаттестацию сотрудника.
+
+---
+IndustrialPROFI
