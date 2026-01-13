@@ -40,6 +40,11 @@ class UserProgress < ApplicationRecord
   scope :with_associations, -> { includes(:user, :skill) }
   scope :required_for_position, -> { where(required_for_position: true) }
 
+  # Скоупы для допусков (certificates)
+  scope :expired, -> { where("certificate_expiry_date < ?", Date.current) }
+  scope :expiring_soon, -> { where("certificate_expiry_date BETWEEN ? AND ?", Date.current, 30.days.from_now) }
+  scope :valid_certificates, -> { where("certificate_expiry_date > ?", 30.days.from_now) }
+
   # Callbacks
   before_update :set_completed_at, if: :will_save_change_to_status?
 
@@ -79,6 +84,32 @@ class UserProgress < ApplicationRecord
       { color: "orange", icon: "◎", label: "Ожидает подтверждения" }
     when :completed
       { color: "green", icon: "●", label: "Подтверждено" }
+    end
+  end
+
+  # Можно ли редактировать запись (для допусков)
+  # Подтверждённые допуски редактировать нельзя
+  def can_be_edited?
+    !completed? || verified_by.nil?
+  end
+
+  # Количество дней до истечения допуска
+  def days_until_expiry
+    return nil unless certificate_expiry_date
+    (certificate_expiry_date - Date.current).to_i
+  end
+
+  # Статус допуска для отображения
+  def permit_status
+    return :no_date unless certificate_expiry_date
+
+    days = days_until_expiry
+    if days < 0
+      :expired
+    elsif days <= 30
+      :expiring_soon
+    else
+      :valid
     end
   end
 

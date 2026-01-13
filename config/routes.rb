@@ -35,6 +35,12 @@ Rails.application.routes.draw do
     end
   end
 
+  # === MY NAMESPACE (Личный кабинет сотрудника) ===
+  # UC-6: Ввод данных допуска сотрудником
+  namespace :my do
+    resources :permits, only: [ :index, :new, :create, :edit, :update, :destroy ]
+  end
+
   # === DASHBOARD ROUTES (Личный кабинет пользователя) ===
   resource :dashboard, only: [ :show ]
 

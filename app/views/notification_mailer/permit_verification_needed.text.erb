@@ -1,0 +1,12 @@
+Здравствуйте!
+
+Сотрудник <%= @employee.email_address %> добавил допуск на проверку:
+
+Допуск: <%= @permit.skill.title %>
+Номер сертификата: <%= @permit.certificate_number %>
+Действует до: <%= I18n.l(@permit.certificate_expiry_date) %>
+
+Перейдите в систему для подтверждения или отклонения.
+
+---
+IndustrialPROFI
