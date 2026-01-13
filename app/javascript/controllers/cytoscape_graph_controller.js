@@ -237,15 +237,16 @@ export default class extends Controller {
                 }
             },
 
-            // ─── STATUS: LOCKED (Заблокировано) ────────────────────────────
+            // ─── STATUS: LOCKED (убран — теперь как default) ───────────────
+            // Для MVP все навыки доступны, блокировок нет
             {
                 selector: "node[type = 'skill'][status = 'locked']",
                 style: {
-                    "background-color": "#f8fafc",  // slate-50
-                    "border-color": "#cbd5e1",      // slate-300
-                    "border-width": 1,
-                    "color": "#94a3b8",             // slate-400
-                    "opacity": 0.6
+                    "background-color": "#ecfdf5",  // emerald-50 (как default)
+                    "border-color": "#6ee7b7",      // emerald-300
+                    "border-width": 2,
+                    "color": "#047857",             // emerald-700
+                    "opacity": 1                    // Полностью видимый
                 }
             },
 
