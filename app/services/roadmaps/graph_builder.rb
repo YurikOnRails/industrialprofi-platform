@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # Сервис для построения графа дорожной карты (Roadmap) в формате Cytoscape.js
-# 
+#
 # Вход:
 #   - user: текущий пользователь (или nil для гостя)
 #   - roadmap: объект Roadmap
