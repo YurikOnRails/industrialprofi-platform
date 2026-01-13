@@ -52,9 +52,9 @@ rails roadmaps:list
 | Sidebar partial | `app/views/roadmaps/_skill_preview.html.erb` | ✅ Готов |
 | Модель Skill | `app/models/skill.rb` | ✅ Готова |
 | Модель SkillDependency | `app/models/skill_dependency.rb` | ✅ Готова |
-| YAML импортер | `app/services/roadmaps/yaml_importer.rb` | ❌ Нужно создать |
-| Rake task | `lib/tasks/roadmaps.rake` | ❌ Нужно создать |
-| Модель SkillResource | — | ❌ Нужно создать |
+| YAML импортер | `app/services/roadmaps/yaml_importer.rb` | ✅ Готов |
+| Rake task | `lib/tasks/roadmaps.rake` | ✅ Готов |
+| Ресурсы навыка | `skills.resources` (JSON поле) | ✅ Готово |
 
 ---
 

@@ -94,9 +94,9 @@
 
 ### Неделя 3
 
-- [ ] **День 1-2:** Markdown-парсер
-  - Создать сервис `Roadmaps::MarkdownImporter`
-  - Формат: frontmatter + навыки + ресурсы
+- [ ] **День 1-2:** YAML-импортер
+  - Использовать готовый `Roadmaps::YamlImporter`
+  - Формат: meta + categories + skills + resources (JSON)
 
 - [ ] **День 3-4:** Первые 2 дорожные карты
   - Промышленный электрик (детально проработать)
