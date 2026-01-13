@@ -134,6 +134,7 @@ GEM
     erubi (1.13.1)
     et-orbi (1.4.0)
       tzinfo
+    ffaker (2.25.0)
     ffi (1.17.3-aarch64-linux-gnu)
     ffi (1.17.3-aarch64-linux-musl)
     ffi (1.17.3-arm-linux-gnu)
@@ -444,6 +445,7 @@ DEPENDENCIES
   brakeman
   capybara
   debug
+  ffaker
   heroicon
   image_processing (~> 1.2)
   importmap-rails
