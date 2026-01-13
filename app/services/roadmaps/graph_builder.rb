@@ -16,11 +16,11 @@
 module Roadmaps
   class GraphBuilder
     # Статусы узлов для стилизации в Cytoscape
-    # verified  - подтверждено администратором (зеленый)
-    # pending   - отправлено на проверку (желтый)
-    # locked    - заблокировано (пререквизиты не сданы, серый)
-    # default   - доступно для изучения (белый)
-    SKILL_STATUSES = %w[verified pending locked default].freeze
+    # verified    - подтверждено руководителем (зелёный)
+    # pending     - отправлено на проверку (жёлтый)
+    # in_progress - в процессе изучения (синий)
+    # default     - доступно для изучения (белый с зелёной рамкой)
+    SKILL_STATUSES = %w[verified pending in_progress default].freeze
 
     def initialize(user, roadmap)
       @user = user
@@ -118,22 +118,21 @@ module Roadmaps
     end
 
     # Вычисляем статус навыка на основе прогресса пользователя
+    # Статусы: verified, pending, in_progress, default
+    # ПРИМЕЧАНИЕ: locked статус убран для MVP — все навыки доступны
     def compute_skill_status(skill)
       progress = user_progresses_map[skill.id]
 
-      if progress
-        # Есть запись о прогрессе
-        if progress.completed? && progress.verified_by.present?
-          "verified"
-        elsif progress.submitted?
-          "pending"
-        else
-          # in_progress или not_started — проверяем пререквизиты
-          check_prerequisites(skill) ? "default" : "locked"
-        end
+      return "default" unless progress
+
+      if progress.completed? && progress.verified_by.present?
+        "verified"
+      elsif progress.submitted?
+        "pending"
+      elsif progress.in_progress?
+        "in_progress"
       else
-        # Нет записи о прогрессе — проверяем пререквизиты
-        check_prerequisites(skill) ? "default" : "locked"
+        "default"
       end
     end
 
