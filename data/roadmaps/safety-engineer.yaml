@@ -1,0 +1,66 @@
+# Специалист по Охране Труда
+# Заглушка для MVP — будет проработана позже
+
+meta:
+  slug: safety-engineer
+  title: Специалист по Охране Труда
+  description: Дорожная карта развития специалиста по охране труда
+  icon: shield-check
+  color: "#EF4444"
+  version: "0.1"
+  author: admin
+  updated_at: 2026-01-13
+  status: draft
+
+categories:
+  - id: legislation
+    title: Законодательная база
+    color: "#3B82F6"
+    position: 1
+    
+  - id: certifications
+    title: Обязательные сертификаты
+    color: "#EF4444"
+    position: 2
+
+skills:
+  - id: labor-code
+    title: Трудовой кодекс РФ (охрана труда)
+    category: legislation
+    difficulty: 2
+    estimated_hours: 16
+    description: Раздел X ТК РФ — Охрана труда. Права и обязанности работодателя и работника.
+    resources:
+      - type: official
+        title: Трудовой кодекс РФ — Раздел X
+        url: https://docs.cntd.ru/document/901807664
+
+  - id: sout
+    title: СОУТ — Спецоценка условий труда
+    category: certifications
+    difficulty: 3
+    estimated_hours: 24
+    is_permit: true
+    permit_duration_months: 60
+    description: Проведение специальной оценки условий труда на рабочих местах.
+    depends_on:
+      - labor-code
+    resources:
+      - type: official
+        title: Федеральный закон о СОУТ
+        url: https://docs.cntd.ru/document/499067392
+
+  - id: first-aid
+    title: Оказание первой помощи
+    category: certifications
+    difficulty: 2
+    estimated_hours: 8
+    is_permit: true
+    permit_duration_months: 36
+    description: Обучение оказанию первой помощи пострадавшим на производстве.
+    depends_on:
+      - labor-code
+    resources:
+      - type: official
+        title: Порядок обучения по охране труда
+        url: https://docs.cntd.ru/document/573264229

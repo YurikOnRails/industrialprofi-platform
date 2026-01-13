@@ -1,0 +1,51 @@
+# Сварщик (НАКС)
+# Заглушка для MVP — будет проработана позже
+
+meta:
+  slug: welder
+  title: Сварщик (НАКС)
+  description: Дорожная карта развития сварщика с аттестацией НАКС
+  icon: fire
+  color: "#F59E0B"
+  version: "0.1"
+  author: admin
+  updated_at: 2026-01-13
+  status: draft
+
+categories:
+  - id: basics
+    title: Основы сварки
+    color: "#F59E0B"
+    position: 1
+    
+  - id: naks
+    title: Аттестация НАКС
+    color: "#EF4444"
+    position: 2
+
+skills:
+  - id: welding-basics
+    title: Основы сварочного дела
+    category: basics
+    difficulty: 1
+    estimated_hours: 16
+    description: Введение в сварку — типы сварки, оборудование, материалы.
+    resources:
+      - type: official
+        title: Справочник сварщика
+        url: https://example.com/welder-guide
+
+  - id: naks-certification
+    title: Аттестация НАКС
+    category: naks
+    difficulty: 3
+    estimated_hours: 40
+    is_permit: true
+    permit_duration_months: 24
+    description: Аттестация в Национальном Агентстве Контроля Сварки.
+    depends_on:
+      - welding-basics
+    resources:
+      - type: official
+        title: НАКС — Национальное Агентство Контроля Сварки
+        url: https://www.naks.ru/

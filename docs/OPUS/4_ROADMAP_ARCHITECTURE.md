@@ -4,223 +4,500 @@
 
 ---
 
-## 1. Честный ответ: какой подход лучше?
+## 1. Обзор архитектуры
 
-### Сравнение подходов
+### Полная цепочка данных
 
-| Подход | Плюсы | Минусы | Для MVP? |
-|--------|-------|--------|----------|
-| **YAML/JSON файлы** | Просто парсить, чёткая структура | Нужен редактор, не так читаемо | ✅ Рекомендую |
-| **Markdown + frontmatter** | Читаемо, привычно | Сложнее парсить зависимости | ⚠️ Возможно |
-| **DSL как Mermaid** | Компактно, элегантно | Нужно писать парсер | ❌ Overkill для MVP |
-| **Визуальный редактор** | Удобно для не-разработчиков | Сложно разработать | ❌ После MVP |
-| **Админка (Avo/Rails Admin)** | Быстро добавить | Неудобно для графов | ✅ Как дополнение |
+```
+┌─────────────────┐     ┌─────────────────┐     ┌─────────────────┐     ┌─────────────────┐
+│   YAML файл     │ ──► │   База данных   │ ──► │   Cytoscape     │ ──► │    Sidebar      │
+│  (источник)     │     │   (хранение)    │     │   (визуализация)│     │   (детали)      │
+└─────────────────┘     └─────────────────┘     └─────────────────┘     └─────────────────┘
+   rails roadmaps:import     GraphBuilder           Клик на ноду         Turbo Frame
+```
 
-### Моя рекомендация для MVP
+### Почему YAML — лучшее решение для MVP
 
-**YAML файлы + Rake task для импорта**
+| Критерий | YAML | Markdown | DSL (как Mermaid) | Визуальный редактор |
+|----------|------|----------|-------------------|---------------------|
+| **Сложность парсинга** | ✅ Нулевая, стандартная библиотека | ⚠️ Нужен кастомный парсер | ❌ Сложный парсер | ❌ Много кода |
+| **Git-friendly** | ✅ Чёткие диффы | ✅ Да | ⚠️ Средне | ❌ Нет |
+| **Вложенность** | ✅ Нативная | ❌ Сложно | ⚠️ Ограничена | ✅ Да |
+| **Типизация** | ✅ Числа, булевы, массивы | ❌ Всё строки | ⚠️ Частично | ✅ Да |
+| **Скорость добавления** | ✅ Быстро | ✅ Быстро | ⚠️ Средне | ⚠️ Зависит от UX |
+| **Время разработки** | ✅ 1 день | ⚠️ 3-5 дней | ❌ 1-2 недели | ❌ 2-4 недели |
 
-**Почему:**
-1. Легко редактировать в любом редакторе
-2. Git-friendly (видны диффы при изменениях)
-3. Чёткая структура, легко валидировать
-4. Не нужно писать свой парсер
-5. Можно конвертировать в JSON для Cytoscape напрямую
+> 💡 **Вывод:** YAML даёт максимум функциональности при минимуме затрат на разработку.
 
 ---
 
-## 2. Рекомендуемая структура YAML
+## 2. Существующая инфраструктура приложения
 
-### Файл дорожной карты
+Твоё приложение уже имеет:
+
+| Компонент | Файл | Статус |
+|-----------|------|--------|
+| Graph Builder | `app/services/roadmaps/graph_builder.rb` | ✅ Готов |
+| Контроллер | `app/controllers/roadmaps_controller.rb` | ✅ Готов |
+| Preview action | `RoadmapsController#preview` | ✅ Готов |
+| Sidebar partial | `app/views/roadmaps/_skill_preview.html.erb` | ✅ Готов |
+| Модель Skill | `app/models/skill.rb` | ✅ Готова |
+| Модель SkillDependency | `app/models/skill_dependency.rb` | ✅ Готова |
+| YAML импортер | `app/services/roadmaps/yaml_importer.rb` | ❌ Нужно создать |
+| Rake task | `lib/tasks/roadmaps.rake` | ❌ Нужно создать |
+| Модель SkillResource | — | ❌ Нужно создать |
+
+---
+
+## 3. Как работает Sidebar через Turbo Frame
+
+### Шаг 1: Пользователь кликает на навык в Cytoscape
+
+```javascript
+// app/javascript/controllers/roadmap_controller.js
+this.cy.on('tap', 'node', (evt) => {
+  const node = evt.target;
+  if (node.data('type') !== 'skill') return;
+  
+  const skillId = node.data('skillId');
+  
+  // Загружаем содержимое sidebar через Turbo
+  const sidebarFrame = document.querySelector('turbo-frame#sidebar');
+  sidebarFrame.src = `/skills/${skillId}/preview`;
+  
+  // Показываем sidebar на мобильных
+  document.getElementById('skill-sidebar').classList.remove('translate-x-full');
+  document.getElementById('sidebar-backdrop')?.classList.remove('hidden');
+});
+```
+
+### Шаг 2: Сервер возвращает HTML
+
+```ruby
+# app/controllers/roadmaps_controller.rb
+def preview
+  @skill = Skill.find(params[:id])
+  @user_progress = Current.user&.user_progresses&.find_by(skill_id: @skill.id)
+  
+  # Загружаем ресурсы для sidebar
+  @resources = @skill.skill_resources.ordered if @skill.respond_to?(:skill_resources)
+  
+  render partial: "skill_preview", locals: { 
+    skill: @skill, 
+    user_progress: @user_progress,
+    resources: @resources
+  }
+end
+```
+
+### Шаг 3: Turbo Frame обновляет sidebar
+
+```erb
+<%# app/views/roadmaps/_skill_preview.html.erb %>
+<turbo-frame id="sidebar">
+  <!-- Заголовок -->
+  <div class="px-4 py-4 bg-indigo-600">
+    <h2 class="text-lg font-bold text-white"><%= skill.title %></h2>
+  </div>
+  
+  <!-- Описание -->
+  <div class="p-6">
+    <p><%= skill.description %></p>
+  </div>
+  
+  <!-- Ресурсы для изучения -->
+  <% if resources&.any? %>
+    <div class="px-6 pb-6">
+      <h3 class="font-semibold text-sm text-gray-500 uppercase mb-3">
+        💙 Документация для изучения
+      </h3>
+      <ul class="space-y-2">
+        <% resources.each do |resource| %>
+          <li class="flex items-center gap-2">
+            <span class="px-2 py-0.5 text-xs font-medium rounded 
+                         <%= resource_badge_class(resource.resource_type) %>">
+              <%= resource.resource_type.titleize %>
+            </span>
+            <a href="<%= resource.url %>" target="_blank" 
+               class="text-blue-600 hover:underline">
+              <%= resource.title %>
+            </a>
+          </li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+</turbo-frame>
+```
+
+### Почему это лучшее решение
+
+| Преимущество | Описание |
+|--------------|----------|
+| **Lazy Loading** | Загружаем детали только при клике, не грузим всё сразу |
+| **Быстрый отклик** | Turbo заменяет только sidebar, не перезагружает страницу |
+| **SEO-friendly** | Контент доступен поисковикам через прямые ссылки |
+| **Кэшируемость** | Можно кэшировать ответы на стороне сервера |
+| **Минимум JS** | Не нужен сложный state management |
+
+---
+
+## 4. Структура YAML файла
+
+### Полный пример
 
 ```yaml
-# data/roadmaps/industrial-electrician.yaml
+# data/roadmaps/automation-engineer.yaml
 
 meta:
-  slug: industrial-electrician
-  title: Промышленный электрик
-  description: Дорожная карта развития промышленного электрика от новичка до эксперта
-  icon: bolt
-  color: "#3B82F6"  # blue-500
+  slug: automation-engineer
+  title: Инженер по автоматизации (АСУ ТП)
+  description: Дорожная карта развития инженера АСУ ТП от junior до senior уровня
+  icon: cpu-chip
+  color: "#10B981"
   version: "1.0"
   author: admin
   updated_at: 2026-01-13
 
 categories:
   - id: basics
-    title: Основы электротехники
-    color: "#10B981"  # emerald-500
+    title: Основы автоматизации
+    color: "#3B82F6"
     position: 1
     
-  - id: safety
-    title: Электробезопасность
-    color: "#EF4444"  # red-500
+  - id: plc
+    title: Программирование ПЛК
+    color: "#10B981"
     position: 2
     
-  - id: practice
-    title: Практические навыки
-    color: "#8B5CF6"  # violet-500
+  - id: scada
+    title: SCADA и HMI
+    color: "#8B5CF6"
     position: 3
 
 skills:
-  # === ОСНОВЫ ===
-  - id: ohms-law
-    title: Закон Ома
+  - id: automation-basics
+    title: Основы промышленной автоматизации
     category: basics
     difficulty: 1
-    description: Базовый закон электротехники — связь напряжения, тока и сопротивления
-    is_permit: false
+    estimated_hours: 16
+    description: Введение в мир АСУ ТП — датчики, исполнительные механизмы, контроллеры
     resources:
       - type: official
-        title: Учебник по электротехнике
-        url: https://example.com/textbook
+        title: ГОСТ 34.003-90 Автоматизированные системы. Термины и определения
+        url: https://docs.cntd.ru/document/1200006979
       - type: video
-        title: Закон Ома за 10 минут
-        url: https://youtube.com/watch?v=xxx
-        
-  - id: circuit-reading
-    title: Чтение электрических схем
-    category: basics
-    difficulty: 2
-    description: Умение читать принципиальные и монтажные схемы
-    depends_on:
-      - ohms-law  # Требует знания закона Ома
-    resources:
-      - type: official
-        title: ГОСТ 2.702-2011 Правила выполнения схем
-        url: https://docs.cntd.ru/document/1200086241
-        
-  - id: multimeter
-    title: Работа с мультиметром
-    category: basics
-    difficulty: 1
-    description: Измерение напряжения, тока, сопротивления
-    depends_on:
-      - ohms-law
-    resources:
-      - type: video
-        title: Как пользоваться мультиметром
-        url: https://youtube.com/watch?v=yyy
-        
-  # === ЭЛЕКТРОБЕЗОПАСНОСТЬ ===
-  - id: safety-group-2
-    title: Группа электробезопасности II
-    category: safety
-    difficulty: 2
-    description: Допуск для работы с электроустановками под присмотром
-    is_permit: true
-    permit_duration_months: 12
-    depends_on:
-      - ohms-law
-      - circuit-reading
-    resources:
-      - type: official
-        title: Правила по охране труда при эксплуатации электроустановок
-        url: https://docs.cntd.ru/document/573264229
-        
-  - id: safety-group-3
-    title: Группа электробезопасности III
-    category: safety
-    difficulty: 3
-    description: Допуск для самостоятельной работы с электроустановками до 1000В
-    is_permit: true
-    permit_duration_months: 12
-    depends_on:
-      - safety-group-2
-    resources:
-      - type: official
-        title: ПУЭ — Правила устройства электроустановок
-        url: https://docs.cntd.ru/document/1200030216
-        
-  # === ПРАКТИКА ===
-  - id: cable-routing
-    title: Прокладка кабельных трасс
-    category: practice
-    difficulty: 3
-    description: Монтаж кабельных лотков, труб, гофры
-    depends_on:
-      - circuit-reading
-      - safety-group-2
-    resources:
-      - type: video
-        title: Монтаж кабельных лотков
-        url: https://youtube.com/watch?v=zzz
+        title: Что такое АСУ ТП — курс на YouTube
+        url: https://youtube.com/...
+      - type: article
+        title: Введение в промышленную автоматизацию
+        url: https://habr.com/...
 
-# Граф зависимостей генерируется автоматически из depends_on
+  - id: sensors-actuators
+    title: Датчики и исполнительные механизмы
+    category: basics
+    difficulty: 2
+    estimated_hours: 24
+    description: Типы датчиков (температурные, давления, уровня), устройство клапанов и приводов
+    depends_on:
+      - automation-basics
+    resources:
+      - type: official
+        title: Каталог датчиков Emerson
+        url: https://www.emerson.com/
+      - type: video
+        title: Принцип работы датчиков
+        url: https://youtube.com/...
+
+  - id: plc-basics
+    title: Основы программирования ПЛК
+    category: plc
+    difficulty: 2
+    estimated_hours: 40
+    description: Языки МЭК 61131-3, циклы сканирования, адресация
+    depends_on:
+      - automation-basics
+    resources:
+      - type: official
+        title: IEC 61131-3 Стандарт языков программирования ПЛК
+        url: https://plcopen.org/iec-61131-3
+      - type: video
+        title: Курс программирования ПЛК с нуля
+        url: https://youtube.com/...
+
+  - id: ladder-logic
+    title: Язык LAD (Ladder Diagram)
+    category: plc
+    difficulty: 2
+    estimated_hours: 24
+    description: Релейно-контактные схемы, таймеры, счётчики
+    depends_on:
+      - plc-basics
+    resources:
+      - type: official
+        title: Siemens TIA Portal — документация по LAD
+        url: https://support.industry.siemens.com/
+      - type: video
+        title: Ladder Logic за 30 минут
+        url: https://youtube.com/...
+
+  - id: structured-text
+    title: Язык ST (Structured Text)
+    category: plc
+    difficulty: 3
+    estimated_hours: 32
+    description: Паскаль-подобный язык для сложной логики и математики
+    depends_on:
+      - plc-basics
+    resources:
+      - type: official
+        title: Codesys — справочник по ST
+        url: https://help.codesys.com/
+      - type: article
+        title: Structured Text — best practices
+        url: https://plcprogrammer.dev/st
+
+  - id: modbus
+    title: Протокол Modbus RTU/TCP
+    category: plc
+    difficulty: 3
+    estimated_hours: 16
+    description: Промышленный протокол связи, регистры, функции чтения/записи
+    depends_on:
+      - plc-basics
+      - sensors-actuators
+    resources:
+      - type: official
+        title: Спецификация Modbus
+        url: https://modbus.org/specs.php
+      - type: video
+        title: Modbus RTU — разбор протокола
+        url: https://youtube.com/...
+
+  - id: scada-basics
+    title: Основы SCADA систем
+    category: scada
+    difficulty: 3
+    estimated_hours: 32
+    description: Архитектура SCADA, OPC, тренды, алармы
+    depends_on:
+      - modbus
+    resources:
+      - type: official
+        title: OPC Foundation
+        url: https://opcfoundation.org/
+      - type: video
+        title: Что такое SCADA — обзор систем
+        url: https://youtube.com/...
+
+  - id: hmi-design
+    title: Проектирование HMI
+    category: scada
+    difficulty: 3
+    estimated_hours: 24
+    description: Принципы хорошего дизайна HMI, ISA-101 стандарт
+    depends_on:
+      - scada-basics
+    resources:
+      - type: official
+        title: ISA-101 Human Machine Interfaces
+        url: https://www.isa.org/isa101
+      - type: article
+        title: Принципы High Performance HMI
+        url: https://www.controlglobal.com/
 ```
 
 ---
 
-## 3. Структура папок
+## 5. Структура папок
 
 ```
 data/
 └── roadmaps/
-    ├── industrial-electrician.yaml   # Промышленный электрик
-    ├── welder.yaml                   # Сварщик
-    ├── safety-engineer.yaml          # Специалист по ОТ
-    ├── automation-engineer.yaml      # Инженер АСУ ТП
-    └── _schema.yaml                  # JSON Schema для валидации
+    ├── _schema.yaml                  # JSON Schema для валидации
+    ├── automation-engineer.yaml      # Инженер АСУ ТП ✅ MVP
+    ├── industrial-electrician.yaml   # Промышленный электрик (заглушка)
+    ├── welder.yaml                   # Сварщик (заглушка)
+    └── safety-engineer.yaml          # Специалист по ОТ (заглушка)
 ```
 
 ---
 
-## 4. Импортер YAML → База данных
+## 6. Что нужно реализовать
+
+### Шаг 1: Создать модель SkillResource
+
+```ruby
+# db/migrate/xxx_create_skill_resources.rb
+class CreateSkillResources < ActiveRecord::Migration[8.0]
+  def change
+    create_table :skill_resources do |t|
+      t.references :skill, null: false, foreign_key: true
+      t.string :resource_type, null: false  # official, video, article, course
+      t.string :title, null: false
+      t.string :url, null: false
+      t.integer :position, default: 0
+      t.timestamps
+    end
+  end
+end
+```
+
+```ruby
+# app/models/skill_resource.rb
+class SkillResource < ApplicationRecord
+  belongs_to :skill
+  
+  TYPES = %w[official video article course].freeze
+  
+  validates :resource_type, inclusion: { in: TYPES }
+  validates :title, :url, presence: true
+  
+  scope :ordered, -> { order(:position) }
+end
+```
+
+### Шаг 2: Создать YAML импортер
 
 ```ruby
 # app/services/roadmaps/yaml_importer.rb
-class Roadmaps::YamlImporter
-  def initialize(file_path)
-    @data = YAML.load_file(file_path, permitted_classes: [Date, Time])
-  end
-
-  def import!
-    ActiveRecord::Base.transaction do
-      roadmap = create_or_update_roadmap
-      categories = create_categories(roadmap)
-      skills = create_skills(roadmap, categories)
-      create_dependencies(skills)
-      create_resources(skills)
+module Roadmaps
+  class YamlImporter
+    def initialize(file_path)
+      @data = YAML.load_file(file_path, permitted_classes: [Date, Time, Symbol])
+      @errors = []
     end
-  end
 
-  private
-
-  def create_or_update_roadmap
-    Roadmap.find_or_initialize_by(slug: @data['meta']['slug']).tap do |r|
-      r.title = @data['meta']['title']
-      r.description = @data['meta']['description']
-      r.save!
-    end
-  end
-
-  def create_skills(roadmap, categories)
-    @data['skills'].each_with_object({}) do |skill_data, hash|
-      skill = Skill.find_or_initialize_by(key: skill_data['id'], roadmap: roadmap)
-      skill.assign_attributes(
-        title: skill_data['title'],
-        description: skill_data['description'],
-        difficulty: skill_data['difficulty'],
-        skill_category: categories[skill_data['category']],
-        is_permit: skill_data['is_permit'] || false,
-        permit_duration_months: skill_data['permit_duration_months']
-      )
-      skill.save!
-      hash[skill_data['id']] = skill
-    end
-  end
-
-  def create_dependencies(skills)
-    @data['skills'].each do |skill_data|
-      next unless skill_data['depends_on']
+    def import!
+      ActiveRecord::Base.transaction do
+        roadmap = find_or_create_roadmap
+        categories = create_categories(roadmap)
+        skills = create_skills(roadmap, categories)
+        create_dependencies(skills)
+        create_resources(skills)
+      end
       
-      skill = skills[skill_data['id']]
-      skill_data['depends_on'].each do |dep_id|
-        SkillDependency.find_or_create_by!(
-          from_skill: skills[dep_id],
-          to_skill: skill,
-          kind: 'required'
+      { success: @errors.empty?, errors: @errors }
+    end
+
+    private
+
+    def find_or_create_roadmap
+      Roadmap.find_or_initialize_by(slug: @data.dig('meta', 'slug')).tap do |r|
+        r.title = @data.dig('meta', 'title')
+        r.description = @data.dig('meta', 'description')
+        r.save!
+      end
+    end
+
+    def create_categories(roadmap)
+      return {} unless @data['categories']
+      
+      @data['categories'].each_with_object({}) do |cat_data, hash|
+        category = SkillCategory.find_or_initialize_by(slug: cat_data['id'])
+        category.assign_attributes(
+          name: cat_data['title'],
+          color: cat_data['color'],
+          position: cat_data['position'] || 0
         )
+        category.save!
+        hash[cat_data['id']] = category
+      end
+    end
+
+    def create_skills(roadmap, categories)
+      return {} unless @data['skills']
+      
+      @data['skills'].each_with_object({}) do |skill_data, hash|
+        skill = Skill.find_or_initialize_by(key: skill_data['id'])
+        skill.assign_attributes(
+          title: skill_data['title'],
+          description: skill_data['description'],
+          difficulty: skill_data['difficulty'] || 3,
+          estimated_hours: skill_data['estimated_hours'],
+          roadmap_id: roadmap.id,
+          skill_category: categories[skill_data['category']],
+          category: skill_data['category'] # string field
+        )
+        skill.save!
+        hash[skill_data['id']] = skill
+      end
+    end
+
+    def create_dependencies(skills)
+      @data['skills']&.each do |skill_data|
+        next unless skill_data['depends_on']
+        
+        skill = skills[skill_data['id']]
+        skill_data['depends_on'].each do |dep_id|
+          from_skill = skills[dep_id]
+          next unless from_skill
+          
+          SkillDependency.find_or_create_by!(
+            from_skill: from_skill,
+            to_skill: skill,
+            kind: 'required'
+          )
+        end
+      end
+    end
+
+    def create_resources(skills)
+      @data['skills']&.each do |skill_data|
+        next unless skill_data['resources']
+        
+        skill = skills[skill_data['id']]
+        
+        # Удаляем старые ресурсы
+        skill.skill_resources.destroy_all if skill.respond_to?(:skill_resources)
+        
+        skill_data['resources'].each_with_index do |res, idx|
+          SkillResource.create!(
+            skill: skill,
+            resource_type: res['type'],
+            title: res['title'],
+            url: res['url'],
+            position: idx
+          )
+        end
+      end
+    end
+  end
+end
+```
+
+### Шаг 3: Создать Rake task
+
+```ruby
+# lib/tasks/roadmaps.rake
+namespace :roadmaps do
+  desc "Импорт всех дорожных карт из YAML файлов"
+  task import: :environment do
+    Dir.glob(Rails.root.join("data/roadmaps/*.yaml")).each do |file|
+      next if File.basename(file).start_with?('_')
+      
+      puts "📥 Импортирую: #{File.basename(file)}"
+      result = Roadmaps::YamlImporter.new(file).import!
+      
+      if result[:success]
+        puts "   ✅ Успешно"
+      else
+        puts "   ❌ Ошибки: #{result[:errors].join(', ')}"
+      end
+    end
+    puts "\n🎉 Импорт завершён!"
+  end
+
+  desc "Валидация YAML файлов"
+  task validate: :environment do
+    Dir.glob(Rails.root.join("data/roadmaps/*.yaml")).each do |file|
+      next if File.basename(file).start_with?('_')
+      
+      begin
+        YAML.load_file(file)
+        puts "✅ #{File.basename(file)}"
+      rescue => e
+        puts "❌ #{File.basename(file)}: #{e.message}"
       end
     end
   end
@@ -229,168 +506,35 @@ end
 
 ---
 
-## 5. Rake task для импорта
+## 7. Workflow редактирования
 
-```ruby
-# lib/tasks/roadmaps.rake
-namespace :roadmaps do
-  desc "Импорт всех дорожных карт из YAML файлов"
-  task import: :environment do
-    Dir.glob(Rails.root.join("data/roadmaps/*.yaml")).each do |file|
-      next if File.basename(file).start_with?('_')  # Пропускаем _schema.yaml
-      
-      puts "📥 Импортирую: #{File.basename(file)}"
-      Roadmaps::YamlImporter.new(file).import!
-      puts "   ✅ Готово"
-    end
-    puts "\n🎉 Все дорожные карты импортированы!"
-  end
-
-  desc "Экспорт дорожной карты в YAML"
-  task :export, [:slug] => :environment do |t, args|
-    roadmap = Roadmap.find_by!(slug: args[:slug])
-    puts Roadmaps::YamlExporter.new(roadmap).to_yaml
-  end
-
-  desc "Валидация YAML файлов"
-  task validate: :environment do
-    schema = YAML.load_file(Rails.root.join("data/roadmaps/_schema.yaml"))
-    # Валидация по JSON Schema
-  end
-end
-```
-
-**Использование:**
 ```bash
-# Импортировать все карты
+# 1. Редактируем YAML
+code data/roadmaps/automation-engineer.yaml
+
+# 2. Валидируем синтаксис
+rails roadmaps:validate
+
+# 3. Импортируем в БД
 rails roadmaps:import
 
-# После редактирования YAML — переимпортировать
-rails roadmaps:import
+# 4. Проверяем в браузере
+open http://localhost:3000/roadmaps/automation-engineer
+
+# 5. Коммитим изменения
+git add data/roadmaps/
+git commit -m "Обновил карту Инженера АСУ ТП"
 ```
 
 ---
 
-## 6. Генерация JSON для Cytoscape
+## 8. Резюме
 
-```ruby
-# app/services/roadmaps/graph_builder.rb
-class Roadmaps::GraphBuilder
-  def initialize(roadmap, current_user = nil)
-    @roadmap = roadmap
-    @user = current_user
-    @user_progress = load_user_progress
-  end
+| Компонент | Источник данных | Назначение |
+|-----------|-----------------|------------|
+| YAML файл | `data/roadmaps/*.yaml` | Хранение и редактирование |
+| БД (skills, skill_resources) | PostgreSQL/SQLite | Runtime хранение |
+| GraphBuilder | `app/services/roadmaps/graph_builder.rb` | JSON для Cytoscape |
+| Turbo Frame | `GET /skills/:id/preview` | Lazy loading sidebar |
 
-  def to_cytoscape_json
-    {
-      nodes: build_nodes,
-      edges: build_edges
-    }
-  end
-
-  private
-
-  def build_nodes
-    @roadmap.skills.includes(:skill_category).map do |skill|
-      {
-        data: {
-          id: skill.key,
-          label: skill.title,
-          category: skill.skill_category&.slug,
-          categoryColor: skill.skill_category&.color,
-          difficulty: skill.difficulty,
-          isPermit: skill.is_permit,
-          status: @user_progress[skill.id]&.status || 'not_started',
-          level: @user_progress[skill.id]&.competency_level || 0
-        }
-      }
-    end
-  end
-
-  def build_edges
-    SkillDependency.for_roadmap(@roadmap).map do |dep|
-      {
-        data: {
-          id: "#{dep.from_skill.key}-#{dep.to_skill.key}",
-          source: dep.from_skill.key,
-          target: dep.to_skill.key,
-          kind: dep.kind
-        }
-      }
-    end
-  end
-
-  def load_user_progress
-    return {} unless @user
-    @user.user_progresses
-         .where(skill: @roadmap.skills)
-         .index_by(&:skill_id)
-  end
-end
-```
-
----
-
-## 7. Альтернатива: DSL как Mermaid (для будущего)
-
-Если в будущем захочешь более компактный формат:
-
-```
-# Пример DSL (НЕ рекомендую для MVP)
-roadmap "Промышленный электрик" {
-  category "Основы" {
-    skill "ohms-law" "Закон Ома" [difficulty: 1]
-    skill "circuit-reading" "Чтение схем" [difficulty: 2] -> ohms-law
-    skill "multimeter" "Мультиметр" [difficulty: 1] -> ohms-law
-  }
-  
-  category "Безопасность" {
-    skill "safety-2" "Группа II" [permit, duration: 12] -> ohms-law, circuit-reading
-    skill "safety-3" "Группа III" [permit, duration: 12] -> safety-2
-  }
-}
-```
-
-**Почему НЕ рекомендую для MVP:**
-- Нужно писать парсер (Treetop, Parslet или вручную)
-- Сложнее отлаживать ошибки синтаксиса
-- YAML уже решает задачу хорошо
-
----
-
-## 8. Workflow редактирования для MVP
-
-```
-1. Открыть data/roadmaps/industrial-electrician.yaml в VS Code
-2. Отредактировать навыки, зависимости, ресурсы
-3. Запустить: rails roadmaps:import
-4. Проверить на http://localhost:3000/roadmaps/industrial-electrician
-5. Закоммитить изменения в Git
-```
-
----
-
-## 9. Визуальный редактор (после MVP)
-
-Когда появятся клиенты, которые хотят **свои карты**, можно добавить:
-
-1. **Avo/Rails Admin** — для редактирования отдельных навыков
-2. **Cytoscape Editor Mode** — drag-and-drop в браузере
-3. **Экспорт в YAML** — для бэкапа и Git
-
-Но для MVP — **YAML файлы достаточно**.
-
----
-
-## 10. Резюме
-
-| Что | Как |
-|-----|-----|
-| Формат хранения | YAML файлы в `data/roadmaps/` |
-| Импорт в БД | `rails roadmaps:import` |
-| Редактирование | VS Code + Git |
-| JSON для Cytoscape | `Roadmaps::GraphBuilder` |
-| Валидация | JSON Schema (опционально) |
-
-> 💡 **Принцип:** Пиши карты как код. Git — твоя система версий. YAML — твой язык.
+> 💡 **Принцип:** Дорожные карты = код. Git = система версий. YAML = язык описания.
