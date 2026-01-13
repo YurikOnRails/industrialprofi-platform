@@ -372,6 +372,8 @@ end
 | 📈 [5_SCALING_HYPOTHESIS.md](./5_SCALING_HYPOTHESIS.md) | Прогноз на 1-10 лет, оценка бизнеса |
 | 📊 [6_BUSINESS_MODEL_CANVAS.md](./6_BUSINESS_MODEL_CANVAS.md) | BMC, конкуренты, позиционирование |
 | 🎯 [7_USER_FLOWS.md](./7_USER_FLOWS.md) | Use Cases для всех ролей, Customer Journey |
+| 📖 [9_GLOSSARY.md](./9_GLOSSARY.md) | Словарь проекта (Ubiquitous Language) |
+| 📋 [10_USER_STORIES.md](./10_USER_STORIES.md) | User Stories (Бэклог MVP) |
 
 ---
 
