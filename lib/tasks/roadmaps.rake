@@ -18,7 +18,7 @@ namespace :roadmaps do
 
     yaml_files.each do |file|
       # Пропускаем файлы, начинающиеся с _
-      next if File.basename(file).start_with?('_')
+      next if File.basename(file).start_with?("_")
 
       puts "\n📥 #{File.basename(file)}"
 
@@ -43,19 +43,19 @@ namespace :roadmaps do
     puts "=" * 50
 
     Dir.glob(Rails.root.join("data/roadmaps/*.yaml")).each do |file|
-      next if File.basename(file).start_with?('_')
+      next if File.basename(file).start_with?("_")
 
       begin
-        data = YAML.load_file(file, permitted_classes: [Date, Time, Symbol])
+        data = YAML.load_file(file, permitted_classes: [ Date, Time, Symbol ])
 
         # Проверяем обязательные поля
         errors = []
-        errors << "Отсутствует meta.slug" unless data.dig('meta', 'slug')
-        errors << "Отсутствует meta.title" unless data.dig('meta', 'title')
-        errors << "Отсутствуют skills" unless data['skills']&.any?
+        errors << "Отсутствует meta.slug" unless data.dig("meta", "slug")
+        errors << "Отсутствует meta.title" unless data.dig("meta", "title")
+        errors << "Отсутствуют skills" unless data["skills"]&.any?
 
         if errors.empty?
-          skill_count = data['skills']&.count || 0
+          skill_count = data["skills"]&.count || 0
           puts "✅ #{File.basename(file)} (#{skill_count} навыков)"
         else
           puts "⚠️  #{File.basename(file)}: #{errors.join(', ')}"
