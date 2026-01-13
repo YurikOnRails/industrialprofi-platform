@@ -1,0 +1,70 @@
+# Промышленный электрик
+# Заглушка для MVP — будет проработана позже
+
+meta:
+  slug: industrial-electrician
+  title: Промышленный электрик
+  description: Дорожная карта развития промышленного электрика — от основ до эксперта
+  icon: bolt
+  color: "#3B82F6"
+  version: "0.1"
+  author: admin
+  updated_at: 2026-01-13
+  status: draft  # draft | review | published
+
+categories:
+  - id: basics
+    title: Основы электротехники
+    color: "#10B981"
+    position: 1
+    
+  - id: safety
+    title: Электробезопасность
+    color: "#EF4444"
+    position: 2
+    
+  - id: practice
+    title: Практические навыки
+    color: "#8B5CF6"
+    position: 3
+
+skills:
+  - id: ohms-law
+    title: Закон Ома
+    category: basics
+    difficulty: 1
+    estimated_hours: 4
+    description: Базовый закон электротехники — связь напряжения, тока и сопротивления.
+    resources:
+      - type: official
+        title: Учебник по электротехнике
+        url: https://example.com/textbook
+
+  - id: circuit-reading
+    title: Чтение электрических схем
+    category: basics
+    difficulty: 2
+    estimated_hours: 16
+    description: Умение читать принципиальные и монтажные схемы.
+    depends_on:
+      - ohms-law
+    resources:
+      - type: official
+        title: ГОСТ 2.702-2011 Правила выполнения схем
+        url: https://docs.cntd.ru/document/1200086241
+
+  - id: safety-group-3
+    title: Группа электробезопасности III
+    category: safety
+    difficulty: 2
+    estimated_hours: 8
+    is_permit: true
+    permit_duration_months: 12
+    description: Допуск для самостоятельной работы с электроустановками до 1000В.
+    depends_on:
+      - ohms-law
+      - circuit-reading
+    resources:
+      - type: official
+        title: ПТЭЭП — Правила технической эксплуатации
+        url: https://docs.cntd.ru/document/901839683

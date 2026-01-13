@@ -1,0 +1,385 @@
+# Инженер по автоматизации (АСУ ТП)
+# Дорожная карта развития от junior до senior уровня
+# https://industrialprofi.ru/roadmaps/automation-engineer
+
+meta:
+  slug: automation-engineer
+  title: Инженер по автоматизации (АСУ ТП)
+  description: Полная дорожная карта развития инженера АСУ ТП — от основ до проектирования сложных систем
+  icon: cpu-chip
+  color: "#10B981"
+  version: "1.0"
+  author: admin
+  updated_at: 2026-01-13
+
+categories:
+  - id: basics
+    title: Основы автоматизации
+    color: "#3B82F6"
+    position: 1
+    
+  - id: hardware
+    title: Аппаратная часть
+    color: "#F59E0B"
+    position: 2
+    
+  - id: plc
+    title: Программирование ПЛК
+    color: "#10B981"
+    position: 3
+    
+  - id: protocols
+    title: Промышленные протоколы
+    color: "#EF4444"
+    position: 4
+    
+  - id: scada
+    title: SCADA и визуализация
+    color: "#8B5CF6"
+    position: 5
+
+skills:
+  # ===== ОСНОВЫ АВТОМАТИЗАЦИИ =====
+  
+  - id: automation-basics
+    title: Введение в АСУ ТП
+    category: basics
+    difficulty: 1
+    estimated_hours: 8
+    description: >
+      Что такое АСУ ТП, зачем нужна автоматизация, основные понятия:
+      технологический объект управления, датчики, исполнительные механизмы, контроллеры.
+    resources:
+      - type: official
+        title: ГОСТ 34.003-90 Автоматизированные системы. Термины и определения
+        url: https://docs.cntd.ru/document/1200006979
+      - type: video
+        title: Что такое АСУ ТП — вводная лекция
+        url: https://www.youtube.com/watch?v=automation-intro
+      - type: article
+        title: Введение в промышленную автоматизацию
+        url: https://habr.com/ru/articles/automation-intro
+
+  - id: safety-basics
+    title: Техника безопасности
+    category: basics
+    difficulty: 1
+    estimated_hours: 4
+    description: >
+      Основы электробезопасности при работе с промышленным оборудованием.
+      Группы допуска, СИЗ, правила работы с электроустановками.
+    depends_on:
+      - automation-basics
+    resources:
+      - type: official
+        title: Правила технической эксплуатации электроустановок потребителей (ПТЭЭП)
+        url: https://docs.cntd.ru/document/901839683
+      - type: article
+        title: Электробезопасность на производстве — памятка
+        url: https://ohranatruda.ru/elektrobezopasnost
+
+  - id: electrical-fundamentals
+    title: Основы электротехники
+    category: basics
+    difficulty: 2
+    estimated_hours: 16
+    description: >
+      Закон Ома, мощность, переменный и постоянный ток.
+      Чтение электрических схем, условные обозначения.
+    depends_on:
+      - automation-basics
+    resources:
+      - type: official
+        title: ГОСТ 2.702-2011 Правила выполнения электрических схем
+        url: https://docs.cntd.ru/document/1200086241
+      - type: video
+        title: Электротехника для начинающих — полный курс
+        url: https://www.youtube.com/watch?v=electrical-basics
+      - type: article
+        title: Как читать электрические схемы
+        url: https://elektrik-a.su/kak-chitat-shemy
+
+  # ===== АППАРАТНАЯ ЧАСТЬ =====
+
+  - id: sensors
+    title: Датчики и измерительные приборы
+    category: hardware
+    difficulty: 2
+    estimated_hours: 24
+    description: >
+      Типы датчиков: температурные (RTD, термопары), давления, уровня, расхода.
+      Унифицированные сигналы 4-20мА, 0-10В. Калибровка.
+    depends_on:
+      - electrical-fundamentals
+    resources:
+      - type: official
+        title: Каталог датчиков Emerson
+        url: https://www.emerson.com/ru-ru/automation/measurement-instrumentation
+      - type: video
+        title: Типы промышленных датчиков — обзор
+        url: https://www.youtube.com/watch?v=sensors-types
+      - type: article
+        title: Как выбрать датчик температуры
+        url: https://controlengrussia.com/datchiki
+
+  - id: actuators
+    title: Исполнительные механизмы
+    category: hardware
+    difficulty: 2
+    estimated_hours: 16
+    description: >
+      Регулирующие клапаны, задвижки, частотные преобразователи (VFD).
+      Типы приводов: электрические, пневматические.
+    depends_on:
+      - sensors
+    resources:
+      - type: official
+        title: Каталог клапанов Fisher (Emerson)
+        url: https://www.emerson.com/ru-ru/automation/valves-actuators-regulators
+      - type: video
+        title: Как работает регулирующий клапан
+        url: https://www.youtube.com/watch?v=control-valve
+      - type: article
+        title: Частотные преобразователи — принцип работы
+        url: https://habr.com/ru/articles/vfd
+
+  - id: controllers-overview
+    title: Типы контроллеров (ПЛК, PAC, DCS)
+    category: hardware
+    difficulty: 2
+    estimated_hours: 12
+    description: >
+      Обзор типов контроллеров: ПЛК (Siemens, Schneider, ОВЕН),
+      PAC (ControlLogix), DCS (DeltaV, Yokogawa).
+    depends_on:
+      - sensors
+      - actuators
+    resources:
+      - type: official
+        title: Siemens SIMATIC S7-1500 — обзор
+        url: https://www.siemens.com/global/en/products/automation/systems/industrial/plc/simatic-s7-1500.html
+      - type: video
+        title: ПЛК vs DCS — когда что выбрать
+        url: https://www.youtube.com/watch?v=plc-vs-dcs
+      - type: article
+        title: Сравнение ПЛК разных производителей
+        url: https://controlengrussia.com/plc-comparison
+
+  # ===== ПРОГРАММИРОВАНИЕ ПЛК =====
+
+  - id: plc-basics
+    title: Основы программирования ПЛК
+    category: plc
+    difficulty: 2
+    estimated_hours: 24
+    description: >
+      Цикл сканирования ПЛК, адресация I/O, таблицы данных.
+      Стандарт МЭК 61131-3, обзор языков программирования.
+    depends_on:
+      - controllers-overview
+    resources:
+      - type: official
+        title: IEC 61131-3 — стандарт языков программирования ПЛК
+        url: https://plcopen.org/iec-61131-3
+      - type: video
+        title: Программирование ПЛК с нуля — полный курс
+        url: https://www.youtube.com/watch?v=plc-programming
+      - type: article
+        title: Цикл сканирования ПЛК — объяснение
+        url: https://plcprogrammer.dev/scan-cycle
+
+  - id: ladder-logic
+    title: Язык LAD (Ladder Diagram)
+    category: plc
+    difficulty: 2
+    estimated_hours: 20
+    description: >
+      Релейно-контактные схемы на ПЛК. Таймеры, счётчики, компараторы.
+      Типичные паттерны: пуск/стоп, блокировки, секвенции.
+    depends_on:
+      - plc-basics
+    resources:
+      - type: official
+        title: Siemens TIA Portal — справочник по LAD
+        url: https://support.industry.siemens.com/cs/document/109772803
+      - type: video
+        title: Ladder Logic за 30 минут
+        url: https://www.youtube.com/watch?v=ladder-logic
+      - type: article
+        title: 10 паттернов Ladder диаграмм
+        url: https://plcprogrammer.dev/ladder-patterns
+
+  - id: structured-text
+    title: Язык ST (Structured Text)
+    category: plc
+    difficulty: 3
+    estimated_hours: 32
+    description: >
+      Паскаль-подобный язык для сложной логики и математики.
+      Функциональные блоки, массивы, структуры.
+    depends_on:
+      - plc-basics
+    resources:
+      - type: official
+        title: CODESYS — справочник по ST
+        url: https://help.codesys.com/webapp/_cds_struct_reference_iec_lang;product=codesys
+      - type: video
+        title: Structured Text — полный курс
+        url: https://www.youtube.com/watch?v=structured-text
+      - type: article
+        title: ST vs LAD — когда что использовать
+        url: https://plcprogrammer.dev/st-vs-lad
+
+  - id: function-blocks
+    title: Функциональные блоки (FB)
+    category: plc
+    difficulty: 3
+    estimated_hours: 24
+    description: >
+      Создание переиспользуемых функциональных блоков.
+      Инкапсуляция, экземпляры, интерфейсы.
+    depends_on:
+      - structured-text
+      - ladder-logic
+    resources:
+      - type: official
+        title: TIA Portal — создание FB
+        url: https://support.industry.siemens.com/cs/document/109772803
+      - type: video
+        title: Функциональные блоки в ПЛК
+        url: https://www.youtube.com/watch?v=plc-fb
+      - type: article
+        title: Best practices для организации кода ПЛК
+        url: https://plcprogrammer.dev/code-organization
+
+  # ===== ПРОМЫШЛЕННЫЕ ПРОТОКОЛЫ =====
+
+  - id: modbus
+    title: Протокол Modbus RTU/TCP
+    category: protocols
+    difficulty: 3
+    estimated_hours: 16
+    description: >
+      Классический промышленный протокол: регистры, функции чтения/записи.
+      Modbus RTU (RS-485) vs Modbus TCP/IP.
+    depends_on:
+      - plc-basics
+      - sensors
+    resources:
+      - type: official
+        title: Спецификация Modbus Application Protocol
+        url: https://modbus.org/docs/Modbus_Application_Protocol_V1_1b3.pdf
+      - type: video
+        title: Modbus RTU — разбор протокола на пальцах
+        url: https://www.youtube.com/watch?v=modbus-explained
+      - type: article
+        title: Modbus для начинающих
+        url: https://habr.com/ru/articles/modbus-basics
+
+  - id: profinet-profibus
+    title: PROFINET и PROFIBUS
+    category: protocols
+    difficulty: 3
+    estimated_hours: 20
+    description: >
+      Протоколы Siemens: PROFIBUS DP для legacy, PROFINET IO для современных систем.
+      Диагностика, конфигурирование GSD файлов.
+    depends_on:
+      - modbus
+    resources:
+      - type: official
+        title: PROFINET University
+        url: https://www.profinet.com/profinet-university
+      - type: video
+        title: PROFINET vs PROFIBUS — сравнение
+        url: https://www.youtube.com/watch?v=profinet-profibus
+      - type: article
+        title: Настройка PROFINET в TIA Portal
+        url: https://support.industry.siemens.com
+
+  - id: opc-ua
+    title: OPC UA
+    category: protocols
+    difficulty: 4
+    estimated_hours: 24
+    description: >
+      Современный стандарт обмена данными в промышленности.
+      Клиент-серверная архитектура, безопасность, моделирование данных.
+    depends_on:
+      - modbus
+    resources:
+      - type: official
+        title: OPC Foundation — спецификации
+        url: https://opcfoundation.org/developer-tools/specifications-opc-ua
+      - type: video
+        title: OPC UA для инженеров АСУ ТП
+        url: https://www.youtube.com/watch?v=opc-ua-tutorial
+      - type: article
+        title: OPC UA — зачем и как использовать
+        url: https://habr.com/ru/articles/opc-ua
+
+  # ===== SCADA И ВИЗУАЛИЗАЦИЯ =====
+
+  - id: scada-basics
+    title: Основы SCADA систем
+    category: scada
+    difficulty: 3
+    estimated_hours: 24
+    description: >
+      Архитектура SCADA: сервер, клиенты, драйверы.
+      Тренды, алармы, отчёты. Популярные системы: WinCC, Ignition, TRACE MODE.
+    depends_on:
+      - opc-ua
+      - modbus
+    resources:
+      - type: official
+        title: Ignition by Inductive Automation — документация
+        url: https://docs.inductiveautomation.com/
+      - type: video
+        title: Что такое SCADA — обзор для начинающих
+        url: https://www.youtube.com/watch?v=scada-overview
+      - type: article
+        title: Сравнение SCADA систем
+        url: https://controlengrussia.com/scada-comparison
+
+  - id: hmi-design
+    title: Проектирование HMI
+    category: scada
+    difficulty: 3
+    estimated_hours: 20
+    description: >
+      Принципы хорошего дизайна операторских экранов.
+      Стандарт ISA-101, High Performance HMI.
+    depends_on:
+      - scada-basics
+    resources:
+      - type: official
+        title: ISA-101 Human Machine Interfaces
+        url: https://www.isa.org/products/isa-101-01-2015-human-machine-interfaces-for-proce
+      - type: video
+        title: High Performance HMI — как делать правильно
+        url: https://www.youtube.com/watch?v=hp-hmi
+      - type: article
+        title: Принципы дизайна операторских экранов
+        url: https://www.controlglobal.com/hmi-design
+
+  - id: alarm-management
+    title: Управление алармами
+    category: scada
+    difficulty: 4
+    estimated_hours: 16
+    description: >
+      Рационализация алармов по ISA-18.2.
+      Приоритизация, подавление, журналирование.
+    depends_on:
+      - scada-basics
+    resources:
+      - type: official
+        title: ISA-18.2 Alarm Management
+        url: https://www.isa.org/products/isa-18-2-2016-management-of-alarm-systems-for-the
+      - type: video
+        title: Alarm Management — лучшие практики
+        url: https://www.youtube.com/watch?v=alarm-management
+      - type: article
+        title: Как победить засилье алармов
+        url: https://controlengrussia.com/alarm-flood
