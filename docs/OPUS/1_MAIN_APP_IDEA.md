@@ -371,6 +371,7 @@ end
 | 🏗️ [4_ROADMAP_ARCHITECTURE.md](./4_ROADMAP_ARCHITECTURE.md) | YAML формат, импортер, генерация JSON для Cytoscape |
 | 📈 [5_SCALING_HYPOTHESIS.md](./5_SCALING_HYPOTHESIS.md) | Прогноз на 1-10 лет, оценка бизнеса |
 | 📊 [6_BUSINESS_MODEL_CANVAS.md](./6_BUSINESS_MODEL_CANVAS.md) | BMC, конкуренты, позиционирование |
+| 🎯 [7_USER_FLOWS.md](./7_USER_FLOWS.md) | Use Cases для всех ролей, Customer Journey |
 
 ---
 
