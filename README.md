@@ -9,6 +9,19 @@
 
 ---
 
+### Тестовые учётные данные из seed
+
+Суперадмин: 
+admin@industrialprofi.com
+ / password
+Руководитель: 
+manager@demo.ru
+ / password
+Инженер: 
+engineer@demo.ru
+ / password
+
+
 ## 🎯 Что это?
 
 Платформа с двумя ключевыми модулями:

@@ -29,8 +29,8 @@ Dir.glob(Rails.root.join("data/roadmaps/*.yaml")).each do |yaml_file|
   Roadmaps::YamlImporter.new(yaml_file).import!
 end
 
-# Теперь создаём прогресс (после того как навыки появились)
-progress_seeds = Dir[Rails.root.join("db/seeds/05*.rb")].sort
+# Теперь создаём прогресс и допуски (после того как навыки появились)
+progress_seeds = Dir[Rails.root.join("db/seeds/0[5-6]*.rb")].sort
 progress_seeds.each do |file|
   puts "\n📦 #{File.basename(file)}"
   load file
