@@ -2,6 +2,7 @@
 
 # Контроллер для матрицы компетенций (для менеджеров)
 class CompetencyMatricesController < ApplicationController
+  layout "dashboard"
   before_action :require_manager_role
   before_action :set_organization
 
