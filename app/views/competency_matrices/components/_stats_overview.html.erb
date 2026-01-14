@@ -1,0 +1,64 @@
+<%# locals: { matrix_data: {} } %>
+<dl class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+  <%# Achieved %>
+  <div class="relative overflow-hidden rounded-xl bg-white px-4 py-5 shadow ring-1 ring-gray-900/5 sm:px-6 sm:py-6">
+    <dt>
+      <div class="absolute rounded-lg bg-green-600 p-3">
+        <%= icon("check", class: "size-6 text-white") %>
+      </div>
+      <p class="ml-16 truncate text-sm font-medium text-gray-500">Достигнуто</p>
+    </dt>
+    <dd class="ml-16 flex items-baseline">
+      <p class="text-2xl font-semibold text-gray-900"><%= matrix_data[:statistics][:achieved] %></p>
+    </dd>
+  </div>
+
+  <%# Experts %>
+  <div class="relative overflow-hidden rounded-xl bg-white px-4 py-5 shadow ring-1 ring-gray-900/5 sm:px-6 sm:py-6">
+    <dt>
+      <div class="absolute rounded-lg bg-indigo-600 p-3">
+        <%= icon("star", class: "size-6 text-white") %>
+      </div>
+      <p class="ml-16 truncate text-sm font-medium text-gray-500">Экспертов</p>
+    </dt>
+    <dd class="ml-16 flex items-baseline">
+      <p class="text-2xl font-semibold text-gray-900"><%= matrix_data[:statistics][:experts] %></p>
+    </dd>
+  </div>
+
+  <%# Expiring Soon %>
+  <div class="relative overflow-hidden rounded-xl bg-white px-4 py-5 shadow ring-1 ring-gray-900/5 sm:px-6 sm:py-6">
+    <dt>
+      <div class="absolute rounded-lg bg-yellow-500 p-3">
+        <%= icon("exclamation-triangle", class: "size-6 text-white") %>
+      </div>
+      <p class="ml-16 truncate text-sm font-medium text-gray-500">Истекает скоро</p>
+    </dt>
+    <dd class="ml-16 flex items-baseline">
+      <p class="text-2xl font-semibold text-gray-900"><%= matrix_data[:statistics][:expiring_soon] %></p>
+      <% if matrix_data[:statistics][:expiring_soon].positive? %>
+        <span class="ml-2 inline-flex items-center rounded-md bg-yellow-50 px-2 py-1 text-xs font-medium text-yellow-800 ring-1 ring-inset ring-yellow-600/20">
+          Внимание
+        </span>
+      <% end %>
+    </dd>
+  </div>
+
+  <%# Expired %>
+  <div class="relative overflow-hidden rounded-xl bg-white px-4 py-5 shadow ring-1 ring-gray-900/5 sm:px-6 sm:py-6">
+    <dt>
+      <div class="absolute rounded-lg bg-red-600 p-3">
+        <%= icon("x-circle", class: "size-6 text-white") %>
+      </div>
+      <p class="ml-16 truncate text-sm font-medium text-gray-500">Истекло</p>
+    </dt>
+    <dd class="ml-16 flex items-baseline">
+      <p class="text-2xl font-semibold text-gray-900"><%= matrix_data[:statistics][:expired] %></p>
+      <% if matrix_data[:statistics][:expired].positive? %>
+        <span class="ml-2 inline-flex items-center rounded-md bg-red-50 px-2 py-1 text-xs font-medium text-red-700 ring-1 ring-inset ring-red-600/20">
+          Критично
+        </span>
+      <% end %>
+    </dd>
+  </div>
+</dl>

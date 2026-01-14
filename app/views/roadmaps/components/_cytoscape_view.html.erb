@@ -1,0 +1,119 @@
+<%# === CYTOSCAPE.JS ИНТЕРАКТИВНЫЙ ГРАФ (roadmap.sh style) === %>
+  <div class="relative h-screen flex flex-col bg-white">
+    
+    <%# ─── Основное меню сайта ────────────────────────────────────── %>
+    <%= render 'shared/header' %>
+    
+    <%# ─── Compact Navigation Bar (над графом) ───────────────────── %>
+    <div class="bg-slate-50/80 border-b border-slate-100 shrink-0 z-10">
+      <div class="px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-10">
+          
+          <%# Левая часть: Breadcrumb %>
+          <%= render "shared/components/breadcrumbs", items: [
+            { name: "Дорожные карты", url: roadmaps_path },
+            { name: roadmap.title, url: nil }
+          ] %>
+          
+          <%# Правая часть: Статусы (легенда) %>
+          <div class="hidden sm:flex items-center gap-4 text-[11px]">
+            <div class="flex items-center gap-1">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              <span class="text-slate-400">Подтверждено</span>
+            </div>
+            <div class="flex items-center gap-1">
+              <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+              <span class="text-slate-400">На проверке</span>
+            </div>
+            <div class="flex items-center gap-1">
+              <span class="w-2 h-2 rounded-full border border-emerald-400 bg-white"></span>
+              <span class="text-slate-400">Доступно</span>
+            </div>
+            <div class="flex items-center gap-1">
+              <span class="w-2 h-2 rounded-full bg-slate-300"></span>
+              <span class="text-slate-400">Заблокировано</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <%# ─── Main Content Area ──────────────────────────────────────── %>
+    <div class="flex-1 relative overflow-hidden"
+         data-controller="cytoscape-graph"
+         data-cytoscape-graph-elements-value="<%= graph_data.to_json %>"
+         data-cytoscape-graph-skill-path-template-value="<%= skill_preview_path(':id') %>">
+      
+      <%# ─── Graph Canvas ─────────────────────────────────────────── %>
+      <div data-cytoscape-graph-target="container"
+           class="absolute inset-0 bg-gradient-to-br from-slate-50 to-slate-100"
+           style="background-image: radial-gradient(circle, #e2e8f0 1px, transparent 1px); background-size: 24px 24px;"></div>
+      
+      <%# ─── Zoom Controls (правый нижний угол) ───────────────────── %>
+      <div class="absolute bottom-6 right-6 flex flex-col bg-white rounded-xl shadow-lg border border-slate-200 overflow-hidden">
+        <button type="button" 
+                data-action="click->cytoscape-graph#zoomIn"
+                class="p-3 hover:bg-slate-50 transition-colors border-b border-slate-100"
+                title="Приблизить">
+          <svg class="h-5 w-5 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+        </button>
+        <button type="button" 
+                data-action="click->cytoscape-graph#zoomOut"
+                class="p-3 hover:bg-slate-50 transition-colors border-b border-slate-100"
+                title="Отдалить">
+          <svg class="h-5 w-5 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20 12H4" />
+          </svg>
+        </button>
+        <button type="button" 
+                data-action="click->cytoscape-graph#fitGraph"
+                class="p-3 hover:bg-slate-50 transition-colors"
+                title="Вписать в экран">
+          <svg class="h-5 w-5 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+          </svg>
+        </button>
+      </div>
+      
+      <%# ─── Slide-over Sidebar Backdrop ──────────────────────────── %>
+      <div data-cytoscape-graph-target="sidebarBackdrop"
+           data-action="click->cytoscape-graph#closeSidebar"
+           class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden lg:hidden transition-opacity"></div>
+      
+      <%# ─── Slide-over Sidebar Panel ─────────────────────────────── %>
+      <div data-cytoscape-graph-target="sidebar"
+           class="fixed inset-y-0 right-0 w-full max-w-md bg-white shadow-2xl z-50 
+                  transform translate-x-full transition-transform duration-300 ease-out
+                  flex flex-col">
+        
+        <%# Sidebar Header %>
+        <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-gradient-to-r from-indigo-600 to-indigo-700 shrink-0">
+          <h2 class="text-lg font-semibold text-white">Детали навыка</h2>
+          <button type="button" 
+                  data-action="click->cytoscape-graph#closeSidebar"
+                  class="p-1.5 rounded-lg text-indigo-200 hover:text-white hover:bg-indigo-500 transition-colors">
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+        
+        <%# Sidebar Content (loaded via AJAX) %>
+        <div data-cytoscape-graph-target="sidebarContent"
+             class="flex-1 overflow-y-auto">
+          <%# Placeholder %>
+          <div class="flex-1 flex flex-col items-center justify-center text-center p-8 h-full">
+            <div class="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mb-4">
+              <svg class="w-8 h-8 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122" />
+              </svg>
+            </div>
+            <h3 class="text-lg font-semibold text-slate-800 mb-2">Выберите навык</h3>
+            <p class="text-slate-500 text-sm max-w-xs">Кликните на любой узел графа, чтобы увидеть подробную информацию о навыке</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
