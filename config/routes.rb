@@ -27,13 +27,13 @@ Rails.application.routes.draw do
   # ╔═══════════════════════════════════════════════════════════════════════════╗
   # ║ MY (Личный кабинет сотрудника)                                            ║
   # ╚═══════════════════════════════════════════════════════════════════════════╝
-  resource :dashboard, only: [:show]
+  resource :dashboard, only: [ :show ]
 
   namespace :my do
-    resources :permits, only: [:index, :new, :create, :edit, :update, :destroy]  # UC-6
+    resources :permits, only: [ :index, :new, :create, :edit, :update, :destroy ]  # UC-6
   end
 
-  resources :user_progresses, only: [:create, :destroy] do
+  resources :user_progresses, only: [ :create, :destroy ] do
     member do
       patch :mark_completed   # Сотрудник: "Изучил"
       patch :verify           # Руководитель: подтвердить
@@ -44,7 +44,7 @@ Rails.application.routes.draw do
   # ╔═══════════════════════════════════════════════════════════════════════════╗
   # ║ MANAGER (Матрица компетенций)                                             ║
   # ╚═══════════════════════════════════════════════════════════════════════════╝
-  resource :competency_matrix, only: [:show] do
+  resource :competency_matrix, only: [ :show ] do
     get   :certificates,    on: :collection
     get   :find_experts,    on: :member
     post  :create_competency, on: :member

@@ -11,4 +11,3 @@ class Topic < ApplicationRecord
     [ "roadmap", "skills" ]
   end
 end
-
