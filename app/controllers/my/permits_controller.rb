@@ -18,7 +18,7 @@ module My
     # GET /my/permits
     # Список всех допусков текущего пользователя
     def index
-      @permits = current_user.user_progresses
+      @permits = Current.user.user_progresses
                              .joins(skill: :skill_category)
                              .where(skill_categories: { is_certificate: true })
                              .includes(:skill)
@@ -34,14 +34,14 @@ module My
     # GET /my/permits/new
     # Форма добавления нового допуска
     def new
-      @permit = current_user.user_progresses.build
+      @permit = Current.user.user_progresses.build
       @permit_skills = available_permit_skills
     end
 
     # POST /my/permits
     # Создание нового допуска
     def create
-      @permit = current_user.user_progresses.build(permit_params)
+      @permit = Current.user.user_progresses.build(permit_params)
       @permit.status = :submitted  # Отправляем на проверку руководителю
 
       if @permit.save
@@ -98,14 +98,14 @@ module My
 
     # Проверка авторизации
     def require_authentication
-      unless current_user
+      unless Current.user
         redirect_to new_session_path, alert: "Необходимо войти в систему"
       end
     end
 
     # Загрузка допуска текущего пользователя
     def set_permit
-      @permit = current_user.user_progresses.find(params[:id])
+      @permit = Current.user.user_progresses.find(params[:id])
     rescue ActiveRecord::RecordNotFound
       redirect_to my_permits_path, alert: "Допуск не найден"
     end
@@ -130,10 +130,10 @@ module My
     # Уведомление руководителей о новом допуске
     def notify_managers_about_new_permit(permit)
       # Получаем организации пользователя
-      current_user.organizations.each do |org|
+      Current.user.organizations.each do |org|
         org.admins.each do |admin|
           # TODO: Отправить email через NotificationMailer
-          Rails.logger.info "📧 Уведомление админу #{admin.email_address} о новом допуске от #{current_user.email_address}"
+          Rails.logger.info "📧 Уведомление админу #{admin.email_address} о новом допуске от #{Current.user.email_address}"
         end
       end
     end
