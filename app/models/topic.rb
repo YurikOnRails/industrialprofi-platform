@@ -10,6 +10,5 @@ class Topic < ApplicationRecord
   def self.ransackable_associations(auth_object = nil)
     [ "roadmap", "skills" ]
   end
-
-  has_many :user_progresses, dependent: :destroy
 end
+
