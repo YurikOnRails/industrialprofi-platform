@@ -1,67 +1,54 @@
 Rails.application.routes.draw do
-  # Монтируем Avo Engine (админ-панель)
-  # Аутентификация и авторизация настроены в config/initializers/avo.rb
+  # ╔═══════════════════════════════════════════════════════════════════════════╗
+  # ║ ADMIN                                                                     ║
+  # ╚═══════════════════════════════════════════════════════════════════════════╝
   mount Avo::Engine, at: Avo.configuration.root_path
 
-  # Ресурсы организаций, сессий и паролей
-  resources :organizations
-  resource :session
+  # ╔═══════════════════════════════════════════════════════════════════════════╗
+  # ║ AUTH                                                                      ║
+  # ╚═══════════════════════════════════════════════════════════════════════════╝
+  resource  :session
   resources :passwords, param: :token
+  resources :organizations
 
-  # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
-  # Can be used by load balancers and uptime monitors to verify that the app is live.
+  # ╔═══════════════════════════════════════════════════════════════════════════╗
+  # ║ PUBLIC                                                                    ║
+  # ╚═══════════════════════════════════════════════════════════════════════════╝
+  root "pages#home"
   get "up" => "rails/health#show", as: :rails_health_check
 
-  # Render dynamic PWA files from app/views/pwa/* (remember to link manifest in application.html.erb)
-  # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
-  # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
-
-  # === ROADMAP ROUTES (Интерактивные дорожные карты профессий) ===
-  # Каталог всех дорожных карт (выбор профессии)
-  get "roadmaps", to: "roadmaps#catalog", as: :roadmaps
-
-  # Динамический роут для всех профессий (Show Roadmap for Profession)
+  # ╔═══════════════════════════════════════════════════════════════════════════╗
+  # ║ ROADMAPS (Дорожные карты профессий)                                       ║
+  # ╚═══════════════════════════════════════════════════════════════════════════╝
+  get "roadmaps",                to: "roadmaps#catalog",         as: :roadmaps
   get "roadmaps/:profession_id", to: "roadmaps#show_profession", as: :profession_roadmap
+  get "skills/:id/preview",      to: "roadmaps#preview",         as: :skill_preview
 
-  # Preview навыка для Turbo Frame sidebar
-  get "skills/:id/preview", to: "roadmaps#preview", as: :skill_preview
+  # ╔═══════════════════════════════════════════════════════════════════════════╗
+  # ║ MY (Личный кабинет сотрудника)                                            ║
+  # ╚═══════════════════════════════════════════════════════════════════════════╝
+  resource :dashboard, only: [:show]
 
-  # === USER PROGRESS ROUTES (Отслеживание прогресса навыков) ===
-  resources :user_progresses, only: [ :create, :destroy ] do
-    member do
-      patch :mark_completed  # Инженер отмечает "Изучено"
-      patch :verify          # Менеджер подтверждает
-      patch :reject          # Менеджер отклоняет
-    end
-  end
-
-  # === MY NAMESPACE (Личный кабинет сотрудника) ===
-  # UC-6: Ввод данных допуска сотрудником
   namespace :my do
-    resources :permits, only: [ :index, :new, :create, :edit, :update, :destroy ]
+    resources :permits, only: [:index, :new, :create, :edit, :update, :destroy]  # UC-6
   end
 
-  # === DASHBOARD ROUTES (Личный кабинет пользователя) ===
-  resource :dashboard, only: [ :show ]
-
-  # === COMPETENCY MATRIX ROUTES (Матрица компетенций для менеджеров) ===
-  resource :competency_matrix, only: [ :show ] do
-    collection do
-      get :certificates
-    end
-
+  resources :user_progresses, only: [:create, :destroy] do
     member do
-      get :find_experts
-      post :create_competency
-    end
-
-    collection do
-      patch "update_competency/:id", to: "competency_matrices#update_competency", as: :update_competency
+      patch :mark_completed   # Сотрудник: "Изучил"
+      patch :verify           # Руководитель: подтвердить
+      patch :reject           # Руководитель: отклонить
     end
   end
 
-
-
-  # Главная страница
-  root "pages#home"
+  # ╔═══════════════════════════════════════════════════════════════════════════╗
+  # ║ MANAGER (Матрица компетенций)                                             ║
+  # ╚═══════════════════════════════════════════════════════════════════════════╝
+  resource :competency_matrix, only: [:show] do
+    get   :certificates,    on: :collection
+    get   :find_experts,    on: :member
+    post  :create_competency, on: :member
+    patch "update_competency/:id", to: "competency_matrices#update_competency",
+                                   as: :update_competency, on: :collection
+  end
 end
