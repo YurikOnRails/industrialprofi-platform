@@ -1,0 +1,19 @@
+<%# Профиль пользователя в sidebar %>
+<div class="-mx-2 flex items-center gap-x-4 rounded-lg px-2 py-3 hover:bg-gray-50">
+  <% if Current.user&.avatar&.attached? %>
+    <%= image_tag Current.user.avatar.variant(:small), class: "size-10 rounded-full bg-gray-50" %>
+  <% else %>
+    <div class="size-10 rounded-full bg-indigo-600 flex items-center justify-center">
+      <span class="text-sm font-medium text-white"><%= Current.user&.full_name&.first(2)&.upcase || "U" %></span>
+    </div>
+  <% end %>
+  <div class="min-w-0 flex-1">
+    <p class="text-sm font-medium text-gray-900 truncate"><%= Current.user&.full_name || "Пользователь" %></p>
+    <p class="text-xs text-gray-500 truncate"><%= Current.user&.email_address %></p>
+  </div>
+  <%= button_to session_path(Current.session), method: :delete, class: "text-gray-400 hover:text-gray-600", data: { turbo_method: :delete } do %>
+    <svg class="size-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15m3 0 3-3m0 0-3-3m3 3H9" />
+    </svg>
+  <% end %>
+</div>

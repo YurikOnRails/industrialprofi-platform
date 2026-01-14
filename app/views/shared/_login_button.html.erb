@@ -1,0 +1,24 @@
+<%# Кнопка входа для гостей в sidebar
+    Параметры:
+    - mobile: boolean — добавляет data-action для закрытия меню
+%>
+<% mobile_close = local_assigns[:mobile] ? { action: "click->mobile-menu#close" } : {} %>
+<% turbo_top = { turbo_frame: "_top" } %>
+<% link_data = mobile_close.merge(turbo_top) %>
+
+<%= link_to new_session_path, 
+    class: "-mx-2 flex items-center gap-x-3 rounded-lg p-3 bg-indigo-600 hover:bg-indigo-700 transition-colors",
+    data: link_data do %>
+  <div class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-white/20">
+    <svg class="size-5 text-white" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
+    </svg>
+  </div>
+  <div class="min-w-0 flex-1">
+    <p class="text-sm font-semibold text-white">Войти в систему</p>
+    <p class="text-xs text-indigo-200">Для отслеживания прогресса</p>
+  </div>
+  <svg class="size-5 text-white/70" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+    <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+  </svg>
+<% end %>
