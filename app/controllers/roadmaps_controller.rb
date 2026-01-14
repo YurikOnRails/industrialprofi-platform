@@ -21,6 +21,7 @@ class RoadmapsController < ApplicationController
 
     # Используем GraphBuilder для генерации JSON
     @graph_data = Roadmaps::GraphBuilder.new(Current.user, @roadmap).call
+    @use_cytoscape = @graph_data.present?
 
     expires_in 5.minutes, public: Current.user.blank?
   rescue ActiveRecord::RecordNotFound
