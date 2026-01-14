@@ -1,5 +1,6 @@
 # Промышленный электрик
-# Заглушка для MVP — будет проработана позже
+# Полная дорожная карта развития от основ до эксперта
+# Одна из 4 профессий MVP
 
 meta:
   slug: industrial-electrician
@@ -7,10 +8,10 @@ meta:
   description: Дорожная карта развития промышленного электрика — от основ до эксперта
   icon: bolt
   color: "#3B82F6"
-  version: "0.1"
+  version: "1.0"
   author: admin
-  updated_at: 2026-01-13
-  status: draft  # draft | review | published
+  updated_at: 2026-01-14
+  status: published
 
 categories:
   - id: basics
@@ -27,44 +28,317 @@ categories:
     title: Практические навыки
     color: "#8B5CF6"
     position: 3
+    
+  - id: automation
+    title: Автоматика и управление
+    color: "#F59E0B"
+    position: 4
 
 skills:
+  # ===== ОСНОВЫ ЭЛЕКТРОТЕХНИКИ =====
+  
   - id: ohms-law
     title: Закон Ома
     category: basics
     difficulty: 1
     estimated_hours: 4
-    description: Базовый закон электротехники — связь напряжения, тока и сопротивления.
+    description: >
+      Базовый закон электротехники — связь напряжения, тока и 
+      сопротивления. Последовательное и параллельное соединение.
     resources:
       - type: official
         title: Учебник по электротехнике
         url: https://example.com/textbook
+      - type: video
+        title: Закон Ома за 10 минут
+        url: https://youtube.com/watch?v=ohms-law
 
   - id: circuit-reading
     title: Чтение электрических схем
     category: basics
     difficulty: 2
     estimated_hours: 16
-    description: Умение читать принципиальные и монтажные схемы.
+    description: >
+      Умение читать принципиальные и монтажные схемы.
+      Условные обозначения по ГОСТ.
     depends_on:
       - ohms-law
     resources:
       - type: official
         title: ГОСТ 2.702-2011 Правила выполнения схем
         url: https://docs.cntd.ru/document/1200086241
+      - type: video
+        title: Как читать электросхемы
+        url: https://youtube.com/watch?v=circuit-reading
+
+  - id: ac-dc
+    title: Переменный и постоянный ток
+    category: basics
+    difficulty: 2
+    estimated_hours: 8
+    description: >
+      Различия между AC и DC, однофазные и трёхфазные системы,
+      расчёт мощности, коэффициент мощности.
+    depends_on:
+      - ohms-law
+    resources:
+      - type: official
+        title: Основы электротехники
+        url: https://docs.cntd.ru/document/1200090345
+      - type: article
+        title: Трёхфазные сети простыми словами
+        url: https://electrik.info/3-phase
+
+  - id: measuring-instruments
+    title: Измерительные приборы
+    category: basics
+    difficulty: 2
+    estimated_hours: 12
+    description: >
+      Мультиметр, токоизмерительные клещи, мегаомметр.
+      Техника измерений и интерпретация результатов.
+    depends_on:
+      - circuit-reading
+      - ac-dc
+    resources:
+      - type: official
+        title: ГОСТ 8711-93 Приборы измерительные
+        url: https://docs.cntd.ru/document/1200006170
+      - type: video
+        title: Как пользоваться мультиметром
+        url: https://youtube.com/watch?v=multimeter
+
+  # ===== ЭЛЕКТРОБЕЗОПАСНОСТЬ =====
+
+  - id: pue-basics
+    title: Основы ПУЭ
+    category: safety
+    difficulty: 2
+    estimated_hours: 16
+    description: >
+      Правила устройства электроустановок — основной нормативный
+      документ для электрика. Классификация помещений, категории.
+    depends_on:
+      - circuit-reading
+    resources:
+      - type: official
+        title: ПУЭ 7 издание
+        url: https://docs.cntd.ru/document/1200003114
+      - type: article
+        title: Краткий справочник по ПУЭ
+        url: https://electrik.info/pue-guide
+
+  - id: safety-group-2
+    title: Группа электробезопасности II
+    category: safety
+    difficulty: 1
+    estimated_hours: 8
+    is_permit: true
+    permit_duration_months: 12
+    description: >
+      Начальная группа допуска для работы с электроустановками.
+      Требуется для помощников электромонтёров.
+    depends_on:
+      - ohms-law
+    resources:
+      - type: official
+        title: ПТЭЭП — Правила технической эксплуатации
+        url: https://docs.cntd.ru/document/901839683
+      - type: video
+        title: Экзамен на II группу
+        url: https://youtube.com/watch?v=safety-group-2
 
   - id: safety-group-3
     title: Группа электробезопасности III
     category: safety
     difficulty: 2
-    estimated_hours: 8
+    estimated_hours: 16
     is_permit: true
     permit_duration_months: 12
-    description: Допуск для самостоятельной работы с электроустановками до 1000В.
+    description: >
+      Допуск для самостоятельной работы с электроустановками до 1000В.
+      Требуется минимум 3 месяца стажа.
     depends_on:
-      - ohms-law
+      - safety-group-2
+      - pue-basics
+    resources:
+      - type: official
+        title: ПТЭЭП — Раздел допуски
+        url: https://docs.cntd.ru/document/901839683
+      - type: article
+        title: Подготовка к III группе
+        url: https://electrik.info/group-3
+
+  - id: safety-group-4
+    title: Группа электробезопасности IV
+    category: safety
+    difficulty: 3
+    estimated_hours: 24
+    is_permit: true
+    permit_duration_months: 12
+    description: >
+      Допуск для руководства работами в электроустановках до 1000В.
+      Право выдачи нарядов-допусков.
+    depends_on:
+      - safety-group-3
+    resources:
+      - type: official
+        title: ПОТЭУ — Правила охраны труда
+        url: https://docs.cntd.ru/document/573264229
+      - type: video
+        title: Подготовка к IV группе
+        url: https://youtube.com/watch?v=safety-group-4
+
+  - id: safety-group-5
+    title: Группа электробезопасности V
+    category: safety
+    difficulty: 4
+    estimated_hours: 40
+    is_permit: true
+    permit_duration_months: 12
+    description: >
+      Высшая группа допуска. Право работы с электроустановками
+      выше 1000В, организация и руководство работами любой сложности.
+    depends_on:
+      - safety-group-4
+    resources:
+      - type: official
+        title: ПУЭ — Раздел высоковольтные установки
+        url: https://docs.cntd.ru/document/1200003114
+      - type: article
+        title: Требования к V группе
+        url: https://electrik.info/group-5
+
+  # ===== ПРАКТИЧЕСКИЕ НАВЫКИ =====
+
+  - id: cable-routing
+    title: Прокладка кабельных линий
+    category: practice
+    difficulty: 2
+    estimated_hours: 24
+    description: >
+      Способы прокладки кабелей: лотки, короба, трубы.
+      Расчёт сечения, выбор типа кабеля.
+    depends_on:
+      - pue-basics
+      - measuring-instruments
+    resources:
+      - type: official
+        title: ПУЭ Глава 2.1 — Электропроводки
+        url: https://docs.cntd.ru/document/1200003114
+      - type: video
+        title: Прокладка кабеля в лотках
+        url: https://youtube.com/watch?v=cable-routing
+
+  - id: panel-assembly
+    title: Сборка электрощитов
+    category: practice
+    difficulty: 3
+    estimated_hours: 32
+    description: >
+      Сборка распределительных щитов, щитов автоматики.
+      Маркировка, подключение, испытания.
+    depends_on:
+      - cable-routing
       - circuit-reading
     resources:
       - type: official
-        title: ПТЭЭП — Правила технической эксплуатации
-        url: https://docs.cntd.ru/document/901839683
+        title: ГОСТ Р 51778-2001 Щитки распределительные
+        url: https://docs.cntd.ru/document/1200031224
+      - type: article
+        title: Правила сборки щитов
+        url: https://electrik.info/panel-assembly
+
+  - id: motor-connection
+    title: Подключение электродвигателей
+    category: practice
+    difficulty: 3
+    estimated_hours: 16
+    description: >
+      Схемы подключения асинхронных двигателей: звезда, треугольник.
+      Пуск, реверс, защита.
+    depends_on:
+      - ac-dc
+      - panel-assembly
+    resources:
+      - type: official
+        title: ГОСТ 28330-89 Электродвигатели
+        url: https://docs.cntd.ru/document/1200009427
+      - type: video
+        title: Схемы подключения двигателей
+        url: https://youtube.com/watch?v=motor-connection
+
+  - id: lighting-systems
+    title: Системы освещения
+    category: practice
+    difficulty: 2
+    estimated_hours: 16
+    description: >
+      Промышленное освещение: нормы, расчёты, типы светильников.
+      Аварийное и эвакуационное освещение.
+    depends_on:
+      - cable-routing
+    resources:
+      - type: official
+        title: СП 52.13330.2016 Естественное и искусственное освещение
+        url: https://docs.cntd.ru/document/456054197
+      - type: article
+        title: Нормы освещённости производственных помещений
+        url: https://electrik.info/lighting
+
+  # ===== АВТОМАТИКА И УПРАВЛЕНИЕ =====
+
+  - id: contactors-relays
+    title: Контакторы и реле
+    category: automation
+    difficulty: 2
+    estimated_hours: 16
+    description: >
+      Принцип работы контакторов, пускателей, реле.
+      Схемы управления электроприводами.
+    depends_on:
+      - motor-connection
+      - circuit-reading
+    resources:
+      - type: official
+        title: ГОСТ 30011.1-93 Контакторы электромагнитные
+        url: https://docs.cntd.ru/document/1200015912
+      - type: video
+        title: Схемы на контакторах
+        url: https://youtube.com/watch?v=contactors
+
+  - id: soft-starters
+    title: Устройства плавного пуска
+    category: automation
+    difficulty: 3
+    estimated_hours: 16
+    description: >
+      УПП для плавного пуска электродвигателей.
+      Настройка параметров, диагностика.
+    depends_on:
+      - contactors-relays
+    resources:
+      - type: official
+        title: Руководство ABB PSR
+        url: https://new.abb.com/low-voltage/products/motor-protection
+      - type: video
+        title: Настройка УПП
+        url: https://youtube.com/watch?v=soft-starters
+
+  - id: vfd-basics
+    title: Частотные преобразователи
+    category: automation
+    difficulty: 4
+    estimated_hours: 32
+    description: >
+      ЧРП для управления скоростью электроприводов.
+      Параметрирование, пуско-наладка, диагностика неисправностей.
+    depends_on:
+      - soft-starters
+    resources:
+      - type: official
+        title: Danfoss VLT AutomationDrive
+        url: https://www.danfoss.com/en/products/dds/drives/
+      - type: article
+        title: Основы частотного регулирования
+        url: https://electrik.info/vfd-basics

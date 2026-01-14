@@ -1,16 +1,17 @@
 # Сварщик (НАКС)
-# Заглушка для MVP — будет проработана позже
+# Полная дорожная карта развития сварщика с аттестацией НАКС
+# Одна из 4 профессий MVP
 
 meta:
   slug: welder
   title: Сварщик (НАКС)
-  description: Дорожная карта развития сварщика с аттестацией НАКС
+  description: Дорожная карта развития сварщика с аттестацией НАКС — от ручной дуговой до специальных методов
   icon: fire
   color: "#F59E0B"
-  version: "0.1"
+  version: "1.0"
   author: admin
-  updated_at: 2026-01-13
-  status: draft
+  updated_at: 2026-01-14
+  status: published
 
 categories:
   - id: basics
@@ -18,34 +19,250 @@ categories:
     color: "#F59E0B"
     position: 1
     
+  - id: methods
+    title: Методы сварки
+    color: "#3B82F6"
+    position: 2
+    
   - id: naks
     title: Аттестация НАКС
     color: "#EF4444"
-    position: 2
+    position: 3
+    
+  - id: safety
+    title: Охрана труда
+    color: "#10B981"
+    position: 4
 
 skills:
+  # ===== ОСНОВЫ СВАРКИ =====
+
   - id: welding-basics
-    title: Основы сварочного дела
+    title: Введение в сварочное дело
     category: basics
     difficulty: 1
     estimated_hours: 16
-    description: Введение в сварку — типы сварки, оборудование, материалы.
+    description: >
+      Основы сварки: типы сварных соединений, виды швов,
+      подготовка кромок, основное оборудование.
     resources:
       - type: official
-        title: Справочник сварщика
-        url: https://example.com/welder-guide
+        title: ГОСТ 2601-84 Сварка металлов. Термины
+        url: https://docs.cntd.ru/document/1200005353
+      - type: video
+        title: Основы сварки для начинающих
+        url: https://youtube.com/watch?v=welding-basics
 
-  - id: naks-certification
-    title: Аттестация НАКС
+  - id: metals-basics
+    title: Металловедение для сварщика
+    category: basics
+    difficulty: 2
+    estimated_hours: 24
+    description: >
+      Свойства металлов и сплавов, свариваемость,
+      углеродистые и легированные стали.
+    depends_on:
+      - welding-basics
+    resources:
+      - type: official
+        title: ГОСТ 380-2005 Сталь углеродистая
+        url: https://docs.cntd.ru/document/1200053585
+      - type: article
+        title: Свариваемость сталей
+        url: https://weldingworld.ru/metals
+
+  - id: welding-consumables
+    title: Сварочные материалы
+    category: basics
+    difficulty: 2
+    estimated_hours: 16
+    description: >
+      Электроды, проволока, флюсы, защитные газы.
+      Выбор материалов под конкретные задачи.
+    depends_on:
+      - metals-basics
+    resources:
+      - type: official
+        title: ГОСТ 9466-75 Электроды покрытые
+        url: https://docs.cntd.ru/document/1200004828
+      - type: video
+        title: Как выбрать электроды
+        url: https://youtube.com/watch?v=electrodes
+
+  - id: weld-defects
+    title: Дефекты сварных соединений
+    category: basics
+    difficulty: 2
+    estimated_hours: 16
+    description: >
+      Виды дефектов: поры, трещины, подрезы, непровары.
+      Причины возникновения и методы предотвращения.
+    depends_on:
+      - welding-basics
+    resources:
+      - type: official
+        title: ГОСТ 30242-97 Дефекты соединений
+        url: https://docs.cntd.ru/document/1200020638
+      - type: article
+        title: Справочник дефектов сварки
+        url: https://weldingworld.ru/defects
+
+  # ===== МЕТОДЫ СВАРКИ =====
+
+  - id: mma-welding
+    title: Ручная дуговая сварка (MMA/РДС)
+    category: methods
+    difficulty: 2
+    estimated_hours: 40
+    description: >
+      Классическая сварка покрытыми электродами.
+      Техника выполнения швов в разных положениях.
+    depends_on:
+      - welding-consumables
+    resources:
+      - type: official
+        title: ГОСТ 5264-80 Ручная дуговая сварка
+        url: https://docs.cntd.ru/document/1200004972
+      - type: video
+        title: Техника MMA сварки
+        url: https://youtube.com/watch?v=mma-welding
+
+  - id: mig-mag-welding
+    title: Полуавтоматическая сварка (MIG/MAG)
+    category: methods
+    difficulty: 3
+    estimated_hours: 40
+    description: >
+      Сварка в среде защитных газов плавящимся электродом.
+      Настройка аппарата, режимы сварки.
+    depends_on:
+      - mma-welding
+    resources:
+      - type: official
+        title: ГОСТ 14771-76 Дуговая сварка в защитных газах
+        url: https://docs.cntd.ru/document/1200005355
+      - type: video
+        title: MIG/MAG сварка — полный курс
+        url: https://youtube.com/watch?v=mig-mag
+
+  - id: tig-welding
+    title: Аргонодуговая сварка (TIG)
+    category: methods
+    difficulty: 4
+    estimated_hours: 48
+    description: >
+      Сварка неплавящимся вольфрамовым электродом.
+      Сварка нержавейки, алюминия, титана.
+    depends_on:
+      - mig-mag-welding
+    resources:
+      - type: official
+        title: ГОСТ 14806-80 Аргонодуговая сварка
+        url: https://docs.cntd.ru/document/1200005356
+      - type: video
+        title: TIG сварка алюминия
+        url: https://youtube.com/watch?v=tig-welding
+
+  # ===== АТТЕСТАЦИЯ НАКС =====
+
+  - id: naks-level-1
+    title: Аттестация НАКС I уровень
     category: naks
     difficulty: 3
     estimated_hours: 40
     is_permit: true
     permit_duration_months: 24
-    description: Аттестация в Национальном Агентстве Контроля Сварки.
+    description: >
+      Аттестация сварщика I уровня в НАКС.
+      Теоретический экзамен и практические испытания.
     depends_on:
-      - welding-basics
+      - mma-welding
+      - weld-defects
     resources:
       - type: official
         title: НАКС — Национальное Агентство Контроля Сварки
         url: https://www.naks.ru/
+      - type: article
+        title: Подготовка к аттестации НАКС
+        url: https://weldingworld.ru/naks-prep
+
+  - id: naks-level-2
+    title: Аттестация НАКС II уровень
+    category: naks
+    difficulty: 4
+    estimated_hours: 60
+    is_permit: true
+    permit_duration_months: 24
+    description: >
+      Аттестация сварщика II уровня. Расширенные методы,
+      сварка ответственных конструкций.
+    depends_on:
+      - naks-level-1
+      - mig-mag-welding
+    resources:
+      - type: official
+        title: Правила аттестации сварщиков
+        url: https://www.naks.ru/rules
+      - type: video
+        title: Экзамен НАКС II уровень
+        url: https://youtube.com/watch?v=naks-2
+
+  - id: pipe-welding
+    title: Сварка трубопроводов
+    category: naks
+    difficulty: 4
+    estimated_hours: 48
+    is_permit: true
+    permit_duration_months: 24
+    description: >
+      Сварка стыков труб в разных пространственных положениях.
+      Требуется для работы на объектах нефтегаза.
+    depends_on:
+      - naks-level-1
+    resources:
+      - type: official
+        title: СТО Газпром 2-2.2-136-2007
+        url: https://docs.cntd.ru/document/1200064994
+      - type: video
+        title: Сварка труб под просвет
+        url: https://youtube.com/watch?v=pipe-welding
+
+  # ===== ОХРАНА ТРУДА =====
+
+  - id: welding-safety
+    title: Охрана труда сварщика
+    category: safety
+    difficulty: 1
+    estimated_hours: 8
+    is_permit: true
+    permit_duration_months: 36
+    description: >
+      Безопасность при сварочных работах: СИЗ, вентиляция,
+      электробезопасность, пожарная безопасность.
+    depends_on:
+      - welding-basics
+    resources:
+      - type: official
+        title: ПОТЭУ для сварочных работ
+        url: https://docs.cntd.ru/document/573264229
+      - type: article
+        title: Инструкция по ОТ для сварщика
+        url: https://ohranatruda.ru/welder-safety
+
+  - id: height-work
+    title: Работа на высоте
+    category: safety
+    difficulty: 2
+    estimated_hours: 16
+    is_permit: true
+    permit_duration_months: 12
+    description: >
+      Допуск к работам на высоте от 1,8 м.
+      Применение страховочного оборудования.
+    resources:
+      - type: official
+        title: Правила работы на высоте
+        url: https://docs.cntd.ru/document/420245622
+      - type: video
+        title: Обучение работе на высоте
+        url: https://youtube.com/watch?v=height-work

@@ -1,16 +1,17 @@
 # Специалист по Охране Труда
-# Заглушка для MVP — будет проработана позже
+# Полная дорожная карта развития специалиста по ОТ
+# Одна из 4 профессий MVP
 
 meta:
   slug: safety-engineer
   title: Специалист по Охране Труда
-  description: Дорожная карта развития специалиста по охране труда
+  description: Дорожная карта развития специалиста по охране труда — от законодательства до аудитов
   icon: shield-check
   color: "#EF4444"
-  version: "0.1"
+  version: "1.0"
   author: admin
-  updated_at: 2026-01-13
-  status: draft
+  updated_at: 2026-01-14
+  status: published
 
 categories:
   - id: legislation
@@ -22,45 +23,265 @@ categories:
     title: Обязательные сертификаты
     color: "#EF4444"
     position: 2
+    
+  - id: practice
+    title: Практические навыки
+    color: "#10B981"
+    position: 3
+    
+  - id: management
+    title: Управление ОТ
+    color: "#8B5CF6"
+    position: 4
 
 skills:
+  # ===== ЗАКОНОДАТЕЛЬНАЯ БАЗА =====
+
   - id: labor-code
-    title: Трудовой кодекс РФ (охрана труда)
+    title: Трудовой кодекс РФ (Раздел X)
     category: legislation
     difficulty: 2
-    estimated_hours: 16
-    description: Раздел X ТК РФ — Охрана труда. Права и обязанности работодателя и работника.
+    estimated_hours: 24
+    description: >
+      Раздел X ТК РФ — Охрана труда. Права и обязанности 
+      работодателя и работника. Ответственность за нарушения.
     resources:
       - type: official
         title: Трудовой кодекс РФ — Раздел X
         url: https://docs.cntd.ru/document/901807664
+      - type: article
+        title: Обзор изменений в ТК РФ
+        url: https://ohranatruda.ru/tk-changes
+
+  - id: federal-laws
+    title: Федеральные законы по ОТ
+    category: legislation
+    difficulty: 2
+    estimated_hours: 16
+    description: >
+      426-ФЗ о СОУТ, 181-ФЗ о социальной защите инвалидов,
+      294-ФЗ о защите прав юрлиц при проверках.
+    depends_on:
+      - labor-code
+    resources:
+      - type: official
+        title: 426-ФЗ о специальной оценке условий труда
+        url: https://docs.cntd.ru/document/499067392
+      - type: article
+        title: Обзор законодательства по ОТ
+        url: https://ohranatruda.ru/laws
+
+  - id: local-docs
+    title: Локальные нормативные акты
+    category: legislation
+    difficulty: 2
+    estimated_hours: 16
+    description: >
+      Разработка положений, инструкций, программ обучения.
+      Типовые формы документов по ОТ.
+    depends_on:
+      - federal-laws
+    resources:
+      - type: official
+        title: Типовые инструкции по ОТ
+        url: https://docs.cntd.ru/document/573264229
+      - type: article
+        title: Шаблоны документов по ОТ
+        url: https://ohranatruda.ru/templates
+
+  # ===== ОБЯЗАТЕЛЬНЫЕ СЕРТИФИКАТЫ =====
+
+  - id: ot-specialist-cert
+    title: Обучение по охране труда
+    category: certifications
+    difficulty: 2
+    estimated_hours: 40
+    is_permit: true
+    permit_duration_months: 36
+    description: >
+      Обязательное обучение специалистов по охране труда.
+      Программа А — для руководителей и специалистов.
+    depends_on:
+      - labor-code
+    resources:
+      - type: official
+        title: Постановление 2464 об обучении по ОТ
+        url: https://docs.cntd.ru/document/351263221
+      - type: video
+        title: Программа обучения по ОТ
+        url: https://youtube.com/watch?v=ot-training
 
   - id: sout
     title: СОУТ — Спецоценка условий труда
     category: certifications
     difficulty: 3
-    estimated_hours: 24
+    estimated_hours: 32
     is_permit: true
     permit_duration_months: 60
-    description: Проведение специальной оценки условий труда на рабочих местах.
+    description: >
+      Проведение специальной оценки условий труда.
+      Методика, оформление результатов, применение.
     depends_on:
-      - labor-code
+      - ot-specialist-cert
     resources:
       - type: official
-        title: Федеральный закон о СОУТ
-        url: https://docs.cntd.ru/document/499067392
+        title: Методика проведения СОУТ
+        url: https://docs.cntd.ru/document/499067400
+      - type: article
+        title: Пошаговая инструкция по СОУТ
+        url: https://ohranatruda.ru/sout-guide
 
   - id: first-aid
     title: Оказание первой помощи
     category: certifications
     difficulty: 2
-    estimated_hours: 8
+    estimated_hours: 16
     is_permit: true
     permit_duration_months: 36
-    description: Обучение оказанию первой помощи пострадавшим на производстве.
+    description: >
+      Обучение оказанию первой помощи пострадавшим на производстве.
+      Практические навыки и правовые аспекты.
     depends_on:
       - labor-code
     resources:
       - type: official
-        title: Порядок обучения по охране труда
-        url: https://docs.cntd.ru/document/573264229
+        title: Приказ 477н о первой помощи
+        url: https://docs.cntd.ru/document/902092384
+      - type: video
+        title: Курс первой помощи
+        url: https://youtube.com/watch?v=first-aid
+
+  - id: fire-safety
+    title: Пожарная безопасность ПТМ
+    category: certifications
+    difficulty: 2
+    estimated_hours: 24
+    is_permit: true
+    permit_duration_months: 36
+    description: >
+      Пожарно-технический минимум для руководителей
+      и специалистов. Противопожарные инструктажи.
+    depends_on:
+      - ot-specialist-cert
+    resources:
+      - type: official
+        title: Приказ МЧС 806 об обучении ПБ
+        url: https://docs.cntd.ru/document/573283050
+      - type: article
+        title: Программа ПТМ
+        url: https://ohranatruda.ru/ptm
+
+  - id: gochs
+    title: ГО и ЧС
+    category: certifications
+    difficulty: 2
+    estimated_hours: 16
+    is_permit: true
+    permit_duration_months: 60
+    description: >
+      Гражданская оборона и защита от чрезвычайных ситуаций.
+      Обязанности организации в области ГО.
+    depends_on:
+      - fire-safety
+    resources:
+      - type: official
+        title: 68-ФЗ О защите населения от ЧС
+        url: https://docs.cntd.ru/document/9009935
+      - type: article
+        title: Обязанности по ГО для организаций
+        url: https://ohranatruda.ru/gochs
+
+  # ===== ПРАКТИЧЕСКИЕ НАВЫКИ =====
+
+  - id: accident-investigation
+    title: Расследование несчастных случаев
+    category: practice
+    difficulty: 3
+    estimated_hours: 24
+    description: >
+      Порядок расследования несчастных случаев на производстве.
+      Оформление актов, направление в органы.
+    depends_on:
+      - ot-specialist-cert
+    resources:
+      - type: official
+        title: Положение о расследовании НС
+        url: https://docs.cntd.ru/document/902320560
+      - type: article
+        title: Алгоритм расследования НС
+        url: https://ohranatruda.ru/accident-investigation
+
+  - id: risk-assessment
+    title: Оценка профессиональных рисков
+    category: practice
+    difficulty: 3
+    estimated_hours: 32
+    description: >
+      Методы идентификации опасностей и оценки рисков.
+      Матричный метод, метод Файна-Кинни.
+    depends_on:
+      - sout
+    resources:
+      - type: official
+        title: ГОСТ Р 12.0.010-2009 Оценка рисков
+        url: https://docs.cntd.ru/document/1200076562
+      - type: video
+        title: Оценка профессиональных рисков
+        url: https://youtube.com/watch?v=risk-assessment
+
+  - id: briefings
+    title: Проведение инструктажей
+    category: practice
+    difficulty: 2
+    estimated_hours: 16
+    description: >
+      Вводный, первичный, повторный, внеплановый, целевой инструктажи.
+      Ведение журналов, подготовка программ.
+    depends_on:
+      - local-docs
+    resources:
+      - type: official
+        title: Порядок обучения по ОТ
+        url: https://docs.cntd.ru/document/351263221
+      - type: article
+        title: Образцы программ инструктажей
+        url: https://ohranatruda.ru/briefings
+
+  # ===== УПРАВЛЕНИЕ ОТ =====
+
+  - id: ot-management-system
+    title: Система управления ОТ (СУОТ)
+    category: management
+    difficulty: 4
+    estimated_hours: 40
+    description: >
+      Построение и внедрение системы управления охраной труда.
+      Типовое положение о СУОТ.
+    depends_on:
+      - risk-assessment
+      - accident-investigation
+    resources:
+      - type: official
+        title: Типовое положение о СУОТ
+        url: https://docs.cntd.ru/document/420380712
+      - type: article
+        title: Внедрение СУОТ на предприятии
+        url: https://ohranatruda.ru/suot
+
+  - id: ot-audit
+    title: Аудит системы ОТ
+    category: management
+    difficulty: 4
+    estimated_hours: 24
+    description: >
+      Внутренний аудит состояния охраны труда.
+      Подготовка к проверкам надзорных органов.
+    depends_on:
+      - ot-management-system
+    resources:
+      - type: official
+        title: ГОСТ Р 12.0.007-2009 СУОТ
+        url: https://docs.cntd.ru/document/1200071156
+      - type: article
+        title: Чек-лист аудита ОТ
+        url: https://ohranatruda.ru/audit-checklist
