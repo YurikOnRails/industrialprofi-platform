@@ -4,3 +4,6 @@ import "controllers"
 
 import "trix"
 import "@rails/actiontext"
+
+// Flowbite - UI компоненты (dropdowns, modals, accordions, navbars, etc.)
+import "flowbite"
