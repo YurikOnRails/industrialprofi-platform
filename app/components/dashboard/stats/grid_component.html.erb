@@ -1,0 +1,46 @@
+<div class="grid w-full grid-cols-1 gap-4 mt-4 lg:grid-cols-3">
+  <%# Completed Skills %>
+  <%= render Shared::StatCardComponent.new(
+        title: "Завершено навыков", 
+        value: @stats[:completed_skills_count], 
+        color: :blue
+      ) do |c| %>
+    <% c.with_icon do %>
+      <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+      </svg>
+    <% end %>
+  <% end %>
+
+  <%# Pending Verification %>
+  <%= render Shared::StatCardComponent.new(
+        title: "Ожидает проверки", 
+        value: @stats[:pending_verification_count], 
+        color: :yellow
+      ) do |c| %>
+    <% c.with_icon do %>
+      <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+      </svg>
+    <% end %>
+    
+    <% if @stats[:pending_verification_count].positive? %>
+      <span class="bg-yellow-100 text-yellow-800 text-xs font-medium ms-2 px-2.5 py-0.5 rounded dark:bg-yellow-900 dark:text-yellow-300">Pending</span>
+    <% end %>
+  <% end %>
+
+  <%# Difficulty %>
+  <%= render Shared::StatCardComponent.new(
+        title: "Сложность", 
+        value: @stats[:average_difficulty], 
+        color: :gray
+      ) do |c| %>
+    <% c.with_icon do %>
+      <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+      </svg>
+    <% end %>
+    
+    <span class="ml-2 text-sm text-gray-500 dark:text-gray-400">/ 5.0</span>
+  <% end %>
+</div>

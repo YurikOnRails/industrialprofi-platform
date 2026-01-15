@@ -6,7 +6,7 @@
   <body class="bg-gray-50 dark:bg-gray-900">
     <%= render "dashboards/navbar" %>
     
-    <%= render "dashboards/sidebar" %>
+    <%= render Layout::SidebarComponent.new(organization: @organization) %>
 
     <div class="p-4 sm:ml-64">
        <div class="p-4 mt-14">

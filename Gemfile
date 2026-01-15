@@ -73,3 +73,5 @@ end
 
 gem "avo", "~> 3.28"
 gem "ransack"
+
+gem "view_component", "~> 4.1"

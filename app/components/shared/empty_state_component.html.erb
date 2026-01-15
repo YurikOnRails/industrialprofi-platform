@@ -1,0 +1,16 @@
+<div class="mb-8 rounded-lg bg-white px-6 py-14 text-center border border-gray-200 shadow dark:bg-gray-800 dark:border-gray-700">
+  <% if icon? %>
+    <div class="mx-auto w-12 h-12 text-gray-400 dark:text-gray-500">
+      <%= icon %>
+    </div>
+  <% end %>
+  
+  <h3 class="mt-4 text-sm font-semibold text-gray-900 dark:text-white"><%= @title %></h3>
+  <p class="mt-2 text-sm text-gray-500 dark:text-gray-400"><%= @description %></p>
+  
+  <% if action? %>
+    <div class="mt-6">
+      <%= action %>
+    </div>
+  <% end %>
+</div>
