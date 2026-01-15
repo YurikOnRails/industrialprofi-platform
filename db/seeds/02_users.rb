@@ -105,7 +105,7 @@ def generate_russian_name(gender = :male)
   first_names = gender == :male ? MALE_NAMES : FEMALE_NAMES
   name = first_names.sample
   surname = LAST_NAMES.sample
-  
+
   # Для женских фамилий добавляем окончание "а"
   surname_ru = surname[:ru]
   surname_en = surname[:en]
@@ -113,9 +113,9 @@ def generate_russian_name(gender = :male)
     surname_ru = surname[:ru] + "а"
     surname_en = surname[:en] + "a"
   end
-  
-  { 
-    first_name: name[:ru], 
+
+  {
+    first_name: name[:ru],
     last_name: surname_ru,
     email_prefix: "#{name[:en]}.#{surname_en}"
   }
@@ -145,7 +145,7 @@ def create_user(email:, password:, first_name:, last_name:, memberships:, descri
           m.role = membership_data[:role]
         end
       end
-      
+
       user
     else
       puts "     ❌ #{email}: #{user.errors.full_messages.join(', ')}"

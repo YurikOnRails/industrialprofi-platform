@@ -35,7 +35,7 @@ end
 # Хелпер для создания допуска
 def create_certificate(user:, skill:, expiry_date:, verified_by:, status: :completed)
   progress = UserProgress.find_or_initialize_by(user: user, skill: skill)
-  
+
   progress.assign_attributes(
     status: status,
     competency_level: rand(3..5),
@@ -44,7 +44,7 @@ def create_certificate(user:, skill:, expiry_date:, verified_by:, status: :compl
     verified_at: 1.month.ago,
     verified_by: verified_by&.id
   )
-  
+
   progress.save!
   progress
 end
@@ -67,7 +67,7 @@ electricians = User.joins(:memberships)
 electricians.find_each do |user|
   # Каждому электрику — 1-3 допуска с разными сроками
   skills_to_use = safety_group_skills.present? ? safety_group_skills.sample(rand(1..3)) : permit_skills.sample(2)
-  
+
   skills_to_use.each_with_index do |skill, idx|
     # Создаём допуски с разными сроками:
     # - Действующий (истекает через 6+ месяцев)
@@ -109,7 +109,7 @@ welders = User.joins(:memberships)
 
 welders.find_each do |user|
   skills_to_use = naks_skills.present? ? naks_skills.sample(rand(1..2)) : permit_skills.sample(1)
-  
+
   skills_to_use.each_with_index do |skill, idx|
     case idx % 3
     when 0
@@ -134,7 +134,7 @@ end
 
 puts "\n  🛡️ Допуски по охране труда..."
 
-ot_skills = Skill.where("title LIKE ? OR title LIKE ? OR title LIKE ?", 
+ot_skills = Skill.where("title LIKE ? OR title LIKE ? OR title LIKE ?",
                         "%охран%труда%", "%первой помощи%", "%пожарн%")
 
 # Выбираем случайных пользователей
@@ -142,7 +142,7 @@ random_users = User.all.sample(12)
 
 random_users.each do |user|
   skills_to_use = ot_skills.present? ? ot_skills.sample(rand(1..3)) : permit_skills.sample(2)
-  
+
   skills_to_use.each_with_index do |skill, idx|
     case idx % 4
     when 0
@@ -173,7 +173,7 @@ puts "\n  📊 Статистика допусков:"
 
 total_certificates = UserProgress.where.not(certificate_expiry_date: nil).count
 expired = UserProgress.where("certificate_expiry_date < ?", Date.current).count
-expiring_soon = UserProgress.where("certificate_expiry_date BETWEEN ? AND ?", 
+expiring_soon = UserProgress.where("certificate_expiry_date BETWEEN ? AND ?",
                                     Date.current, 30.days.from_now).count
 valid = UserProgress.where("certificate_expiry_date > ?", 30.days.from_now).count
 
