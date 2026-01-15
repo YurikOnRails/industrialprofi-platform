@@ -1,0 +1,90 @@
+2026/01/15 15:18:27 socat[11192] N listening on AF=10 [0000:0000:0000:0000:0000:0000:0000:0000]:9222
+2026/01/15 15:18:28 socat[11192] N accepting connection from AF=10 [0000:0000:0000:0000:0000:0000:0000:0001]:51382 on AF=10 [0000:0000:0000:0000:0000:0000:0000:0001]:9222
+2026/01/15 15:18:28 socat[11192] N forked off child process 11223
+2026/01/15 15:18:28 socat[11192] N listening on AF=10 [0000:0000:0000:0000:0000:0000:0000:0000]:9222
+2026/01/15 15:18:28 socat[11223] N opening connection to AF=2 172.23.48.1:9222
+2026/01/15 15:18:28 socat[11223] N successfully connected from local address AF=2 172.23.58.176:34594
+2026/01/15 15:18:28 socat[11223] N starting data transfer loop with FDs [6,6] and [5,5]
+2026/01/15 15:18:28 socat[11223] N write(5, 0x56270889c000, 89) completed
+2026/01/15 15:18:28 socat[11192] N accepting connection from AF=10 [0000:0000:0000:0000:0000:0000:0000:0001]:51384 on AF=10 [0000:0000:0000:0000:0000:0000:0000:0001]:9222
+2026/01/15 15:18:28 socat[11192] N forked off child process 11224
+2026/01/15 15:18:28 socat[11192] N listening on AF=10 [0000:0000:0000:0000:0000:0000:0000:0000]:9222
+2026/01/15 15:18:28 socat[11224] N opening connection to AF=2 172.23.48.1:9222
+2026/01/15 15:18:28 socat[11192] N accepting connection from AF=10 [0000:0000:0000:0000:0000:0000:0000:0001]:51398 on AF=10 [0000:0000:0000:0000:0000:0000:0000:0001]:9222
+2026/01/15 15:18:28 socat[11192] N forked off child process 11225
+2026/01/15 15:18:28 socat[11192] N listening on AF=10 [0000:0000:0000:0000:0000:0000:0000:0000]:9222
+2026/01/15 15:18:28 socat[11224] N successfully connected from local address AF=2 172.23.58.176:34600
+2026/01/15 15:18:28 socat[11224] N starting data transfer loop with FDs [6,6] and [5,5]
+2026/01/15 15:18:28 socat[11224] N write(5, 0x56270889c000, 697) completed
+2026/01/15 15:18:28 socat[11225] N opening connection to AF=2 172.23.48.1:9222
+2026/01/15 15:18:28 socat[11225] N successfully connected from local address AF=2 172.23.58.176:34612
+2026/01/15 15:18:28 socat[11225] N starting data transfer loop with FDs [6,6] and [5,5]
+2026/01/15 15:18:30 socat[11223] E read(5, 0x56270889c000, 8192): Connection reset by peer
+2026/01/15 15:18:30 socat[11223] N exit(1)
+2026/01/15 15:18:30 socat[11192] N childdied(): handling signal 17
+2026/01/15 15:18:30 socat[11224] E read(5, 0x56270889c000, 8192): Connection reset by peer
+2026/01/15 15:18:30 socat[11224] N exit(1)
+2026/01/15 15:18:30 socat[11225] N socket 2 (fd 5) is at EOF
+2026/01/15 15:18:30 socat[11192] N childdied(): handling signal 17
+2026/01/15 15:18:30 socat[11225] N socket 1 (fd 6) is at EOF
+2026/01/15 15:18:30 socat[11225] N exiting with status 0
+2026/01/15 15:18:30 socat[11192] N childdied(): handling signal 17
+2026/01/15 15:18:32 socat[11192] N accepting connection from AF=10 [0000:0000:0000:0000:0000:0000:0000:0001]:51410 on AF=10 [0000:0000:0000:0000:0000:0000:0000:0001]:9222
+2026/01/15 15:18:32 socat[11192] N forked off child process 11302
+2026/01/15 15:18:32 socat[11192] N listening on AF=10 [0000:0000:0000:0000:0000:0000:0000:0000]:9222
+2026/01/15 15:18:32 socat[11302] N opening connection to AF=2 172.23.48.1:9222
+2026/01/15 15:18:32 socat[11302] N successfully connected from local address AF=2 172.23.58.176:34628
+2026/01/15 15:18:32 socat[11302] N starting data transfer loop with FDs [6,6] and [5,5]
+2026/01/15 15:18:32 socat[11302] N write(5, 0x56270889c000, 723) completed
+2026/01/15 15:18:32 socat[11192] N accepting connection from AF=10 [0000:0000:0000:0000:0000:0000:0000:0001]:51414 on AF=10 [0000:0000:0000:0000:0000:0000:0000:0001]:9222
+2026/01/15 15:18:32 socat[11192] N forked off child process 11303
+2026/01/15 15:18:32 socat[11192] N listening on AF=10 [0000:0000:0000:0000:0000:0000:0000:0000]:9222
+2026/01/15 15:18:32 socat[11303] N opening connection to AF=2 172.23.48.1:9222
+2026/01/15 15:18:32 socat[11303] N successfully connected from local address AF=2 172.23.58.176:34638
+2026/01/15 15:18:32 socat[11303] N starting data transfer loop with FDs [6,6] and [5,5]
+2026/01/15 15:18:34 socat[11303] N socket 2 (fd 5) is at EOF
+2026/01/15 15:18:34 socat[11302] E read(5, 0x56270889c000, 8192): Connection reset by peer
+2026/01/15 15:18:34 socat[11302] N exit(1)
+2026/01/15 15:18:34 socat[11303] N socket 1 (fd 6) is at EOF
+2026/01/15 15:18:34 socat[11303] N exiting with status 0
+2026/01/15 15:18:34 socat[11192] N childdied(): handling signal 17
+2026/01/15 15:18:34 socat[11192] N childdied(): handling signal 17
+2026/01/15 15:18:43 socat[11192] N accepting connection from AF=10 [0000:0000:0000:0000:0000:0000:0000:0001]:39376 on AF=10 [0000:0000:0000:0000:0000:0000:0000:0001]:9222
+2026/01/15 15:18:43 socat[11192] N forked off child process 11411
+2026/01/15 15:18:43 socat[11192] N listening on AF=10 [0000:0000:0000:0000:0000:0000:0000:0000]:9222
+2026/01/15 15:18:43 socat[11192] N accepting connection from AF=10 [0000:0000:0000:0000:0000:0000:0000:0001]:39392 on AF=10 [0000:0000:0000:0000:0000:0000:0000:0001]:9222
+2026/01/15 15:18:43 socat[11411] N opening connection to AF=2 172.23.48.1:9222
+2026/01/15 15:18:43 socat[11192] N forked off child process 11412
+2026/01/15 15:18:43 socat[11192] N listening on AF=10 [0000:0000:0000:0000:0000:0000:0000:0000]:9222
+2026/01/15 15:18:43 socat[11412] N opening connection to AF=2 172.23.48.1:9222
+2026/01/15 15:18:43 socat[11411] N successfully connected from local address AF=2 172.23.58.176:45816
+2026/01/15 15:18:43 socat[11412] N successfully connected from local address AF=2 172.23.58.176:45822
+2026/01/15 15:18:43 socat[11411] N starting data transfer loop with FDs [6,6] and [5,5]
+2026/01/15 15:18:43 socat[11412] N starting data transfer loop with FDs [6,6] and [5,5]
+2026/01/15 15:18:43 socat[11411] N write(5, 0x56270889c000, 723) completed
+2026/01/15 15:18:45 socat[11412] N socket 2 (fd 5) is at EOF
+2026/01/15 15:18:45 socat[11411] E read(5, 0x56270889c000, 8192): Connection reset by peer
+2026/01/15 15:18:45 socat[11411] N exit(1)
+2026/01/15 15:18:45 socat[11412] N socket 1 (fd 6) is at EOF
+2026/01/15 15:18:45 socat[11412] N exiting with status 0
+2026/01/15 15:18:46 socat[11192] N childdied(): handling signal 17
+2026/01/15 15:19:16 socat[11192] N accepting connection from AF=10 [0000:0000:0000:0000:0000:0000:0000:0001]:52772 on AF=10 [0000:0000:0000:0000:0000:0000:0000:0001]:9222
+2026/01/15 15:19:16 socat[11192] N forked off child process 11915
+2026/01/15 15:19:16 socat[11192] N listening on AF=10 [0000:0000:0000:0000:0000:0000:0000:0000]:9222
+2026/01/15 15:19:16 socat[11915] N opening connection to AF=2 172.23.48.1:9222
+2026/01/15 15:19:16 socat[11192] N accepting connection from AF=10 [0000:0000:0000:0000:0000:0000:0000:0001]:52776 on AF=10 [0000:0000:0000:0000:0000:0000:0000:0001]:9222
+2026/01/15 15:19:16 socat[11192] N forked off child process 11917
+2026/01/15 15:19:16 socat[11192] N listening on AF=10 [0000:0000:0000:0000:0000:0000:0000:0000]:9222
+2026/01/15 15:19:16 socat[11915] N successfully connected from local address AF=2 172.23.58.176:54026
+2026/01/15 15:19:16 socat[11915] N starting data transfer loop with FDs [6,6] and [5,5]
+2026/01/15 15:19:16 socat[11915] N write(5, 0x56270889c000, 723) completed
+2026/01/15 15:19:16 socat[11917] N opening connection to AF=2 172.23.48.1:9222
+2026/01/15 15:19:16 socat[11917] N successfully connected from local address AF=2 172.23.58.176:54040
+2026/01/15 15:19:16 socat[11917] N starting data transfer loop with FDs [6,6] and [5,5]
+2026/01/15 15:19:18 socat[11915] E read(5, 0x56270889c000, 8192): Connection reset by peer
+2026/01/15 15:19:18 socat[11915] N exit(1)
+2026/01/15 15:19:18 socat[11917] N socket 2 (fd 5) is at EOF
+2026/01/15 15:19:18 socat[11192] N childdied(): handling signal 17
+2026/01/15 15:19:18 socat[11917] N socket 1 (fd 6) is at EOF
+2026/01/15 15:19:18 socat[11917] N exiting with status 0
+2026/01/15 15:19:18 socat[11192] N childdied(): handling signal 17

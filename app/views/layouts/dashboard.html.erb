@@ -3,9 +3,15 @@
   <head>
     <%= render "layouts/head" %>
   </head>
-  <body class="bg-gray-50 h-full">
-    <%= render "dashboards/sidebar" do %>
-      <%= yield %>
-    <% end %>
+  <body class="bg-gray-50 dark:bg-gray-900">
+    <%= render "dashboards/navbar" %>
+    
+    <%= render "dashboards/sidebar" %>
+
+    <div class="p-4 sm:ml-64">
+       <div class="p-4 mt-14">
+          <%= yield %>
+       </div>
+    </div>
   </body>
 </html>

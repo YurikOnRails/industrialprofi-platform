@@ -1,61 +1,50 @@
 <%# Modern Corporate Dashboard - Employee Personal Cabinet %>
-<%= render "sidebar" %>
 
-<div class="lg:pl-72">
-  <%# Desktop-only Top Navigation Bar %>
-  <header class="sticky top-0 z-40 hidden h-16 shrink-0 items-center gap-x-4 border-b border-gray-200 bg-white px-4 shadow-sm sm:gap-x-6 sm:px-6 lg:flex lg:px-8">
-    <div class="flex flex-1 gap-x-4 self-stretch lg:gap-x-6">
-      <%# Breadcrumbs %>
+<%# Breadcrumb %>
+<nav class="flex mb-4" aria-label="Breadcrumb">
+  <ol class="inline-flex items-center space-x-1 md:space-x-3 rtl:space-x-reverse">
+    <li class="inline-flex items-center">
+      <%= link_to root_path, class: "inline-flex items-center text-sm font-medium text-gray-700 hover:text-blue-600 dark:text-gray-400 dark:hover:text-white" do %>
+        <svg class="w-3 h-3 me-2.5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20">
+          <path d="m19.707 9.293-2-2-7-7a1 1 0 0 0-1.414 0l-7 7-2 2a1 1 0 0 0 1.414 1.414L2 10.414V18a2 2 0 0 0 2 2h3a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h3a2 2 0 0 0 2-2v-7.586l.293.293a1 1 0 0 0 1.414-1.414Z"/>
+        </svg>
+        Главная
+      <% end %>
+    </li>
+    <li aria-current="page">
       <div class="flex items-center">
-        <nav class="flex" aria-label="Breadcrumb">
-          <ol role="list" class="flex items-center space-x-2">
-            <li>
-              <div class="flex items-center">
-                <span class="text-sm font-medium text-gray-500">Личный кабинет</span>
-              </div>
-            </li>
-            <li>
-              <div class="flex items-center">
-                <svg class="size-5 shrink-0 text-gray-400" viewBox="0 0 20 20" fill="currentColor">
-                  <path fill-rule="evenodd" d="M8.22 5.22a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.75.75 0 0 1-1.06-1.06L11.94 10 8.22 6.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd" />
-                </svg>
-                <span class="ml-2 text-sm font-medium text-gray-900"><%= user_display_name(@presenter.user) %></span>
-              </div>
-            </li>
-          </ol>
-        </nav>
+        <svg class="w-3 h-3 text-gray-400 mx-1 rtl:rotate-180" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 6 10">
+          <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 9 4-4-4-4"/>
+        </svg>
+        <span class="ms-1 text-sm font-medium text-gray-500 md:ms-2 dark:text-gray-400">Личный кабинет</span>
       </div>
+    </li>
+  </ol>
+</nav>
 
-      <%# Right side - Organization Badge %>
-      <div class="ml-auto flex items-center gap-x-4 lg:gap-x-6">
-        <% if @presenter.primary_organization %>
-          <span class="inline-flex items-center rounded-md bg-gray-50 px-2 py-1 text-xs font-medium text-gray-600 ring-1 ring-inset ring-gray-500/10">
-            <%= @presenter.primary_organization.name %>
-          </span>
-        <% end %>
-      </div>
-    </div>
-  </header>
+<div class="mb-4">
+    <h1 class="text-2xl font-bold tracking-tight text-gray-900 dark:text-white">Добро пожаловать, <%= user_display_name(@presenter.user) %>!</h1>
+    <% if @presenter.primary_organization %>
+        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400"><%= @presenter.primary_organization.name %></p>
+    <% end %>
+</div>
 
-  <%# Main Content %>
-  <main class="py-8">
-    <div class="px-4 sm:px-6 lg:px-8">
-      <%# Stats Cards %>
-      <%= render "stats_cards", stats: @presenter.stats %>
+<%# Main Content %>
+<div class="space-y-6">
+    <%# Stats Cards %>
+    <%= render "stats_cards", stats: @presenter.stats %>
 
-      <%# Active Roadmaps Section %>
-      <% if @presenter.has_active_roadmaps? %>
-        <%= render "active_roadmaps", presenter: @presenter %>
-      <% else %>
-        <%= render "empty_roadmaps" %>
-      <% end %>
+    <%# Active Roadmaps Section %>
+    <% if @presenter.has_active_roadmaps? %>
+    <%= render "active_roadmaps", presenter: @presenter %>
+    <% else %>
+    <%= render "empty_roadmaps" %>
+    <% end %>
 
-      <%# Recent Activities Table %>
-      <% if @presenter.has_recent_activities? %>
-        <%= render "recent_activities", activities: @presenter.recent_activities %>
-      <% else %>
-        <%= render "empty_activities" %>
-      <% end %>
-    </div>
-  </main>
+    <%# Recent Activities Table %>
+    <% if @presenter.has_recent_activities? %>
+    <%= render "recent_activities", activities: @presenter.recent_activities %>
+    <% else %>
+    <%= render "empty_activities" %>
+    <% end %>
 </div>
