@@ -96,12 +96,7 @@ module My
 
     private
 
-    # Проверка авторизации
-    def require_authentication
-      unless Current.user
-        redirect_to new_session_path, alert: "Необходимо войти в систему"
-      end
-    end
+
 
     # Загрузка допуска текущего пользователя
     def set_permit

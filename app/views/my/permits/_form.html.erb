@@ -1,5 +1,5 @@
 <%# Shared Form Partial for Permits - Used by new and edit %>
-<%= form_with(model: [:my, @permit], class: "space-y-6") do |form| %>
+<%= form_with(model: @permit, url: @permit.new_record? ? my_permits_path : my_permit_path(@permit), class: "space-y-6") do |form| %>
   <% if @permit.errors.any? %>
     <div class="rounded-md bg-red-50 p-4">
       <div class="flex">
