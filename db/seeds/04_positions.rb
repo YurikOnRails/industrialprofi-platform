@@ -56,7 +56,7 @@ positions_data.each do |org_key, position_names|
   next unless org
 
   puts "\n     🏢 #{org.name}:"
-  
+
   position_names.each do |pos_name|
     position = Position.find_or_create_by!(
       name: pos_name,
