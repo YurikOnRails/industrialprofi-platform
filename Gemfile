@@ -71,5 +71,5 @@ group :test do
   gem "selenium-webdriver"
 end
 
-gem "avo", "~> 3.28"
+gem "avo", "~> 3.29"
 gem "ransack"
